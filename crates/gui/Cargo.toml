@@ -53,7 +53,7 @@ eframe = { workspace = true, features = ["wgpu"] }
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
 
 [dev-dependencies]
-zip = { version = "8.6.0", default-features = false }
+zip = { version = "9.10.0", default-features = false }
 desilt-core = { workspace = true, features = ["testing"] }
 egui_kittest = "0.38.1"
 png = "0.18.1"
