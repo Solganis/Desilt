@@ -1,0 +1,474 @@
+Settings|設定
+Browse rules|ルールを参照
+Preferences|環境設定
+History|履歴
+Back to settings|設定に戻る
+Back to list|一覧に戻る
+Back to rules|ルールに戻る
+Rule bases|ルールセット
+Own rules|カスタムルール
+Cleaning|クリーンアップ
+Rule updates|ルールの更新
+Window|ウィンドウ
+Log folder|ログフォルダー
+Theme|テーマ
+System|システム
+Light|ライト
+Dark|ダーク
+Tray|タスクトレイ
+None|なし
+Not here|見つかりません
+Not downloaded|未ダウンロード
+Not loaded|未読み込み
+Default rules for Windows|Windows の既定のルール
+Aggressive cleaning with manual rule selection|ルールを手動で選んで徹底的に削除
+Select developer tool caches manually|開発ツールのキャッシュを手動で選択
+Add your own rules or override existing ones|ルールの追加や上書きができます
+Closing the window ends Desilt|ウィンドウを閉じると Desilt を終了します
+Closing the window hides it in the tray|閉じるとタスクトレイに格納します
+Check GitHub manually|GitHub で手動確認
+Check GitHub at startup|起動時に GitHub で確認
+Asking GitHub|GitHub に問い合わせ中
+Rules are up to date|ルールは最新です
+Use the installer or portable ZIP for app updates|インストーラーかポータブル版 ZIP で更新してください
+Open|開く
+Open log|ログを開く
+Open settings|設定を開く
+Change|変更
+Add|追加
+Check now|今すぐ確認
+Check app|アプリ更新を確認
+About Desilt|Desilt について
+Auto-update|自動更新
+Update manually from GitHub|GitHub から手動で更新
+Check at start and install on exit|起動時に確認し、終了時にインストール
+Download|ダウンロード
+Update|更新
+Retry|再試行
+Checking GitHub|GitHub で確認中
+Restart & install|再起動してインストール
+Installing on exit|終了時にインストール
+Close|閉じる
+Scan for junk files|不要なファイルをスキャン
+Nothing is deleted until you choose|削除する項目は自分で選べます
+No rules loaded|ルールが読み込まれていません
+Check the rule bases in Settings|設定でルールセットを確認してください
+Scan|スキャン
+Scan again|再スキャン
+Scanning|スキャン中
+files found|検出ファイル数
+progress|進捗
+so far|現在まで
+Stopping|停止中
+Finishing the current rule|現在のルールを処理中
+Stop|停止
+The scan was stopped|スキャンを停止しました
+Nothing found before the stop was kept|停止前の結果は破棄しました
+The scan failed|スキャンに失敗しました
+The scan failed without deleting any files|スキャンに失敗しましたが、ファイルは削除されていません
+No junk found|不要なファイルはありません
+All|すべて
+Selected|選択済み
+Junk|不要
+Personal|個人
+Unsorted|未分類
+Rule|ルール
+Class|分類
+Files|ファイル
+Size|サイズ
+Path|パス
+Find a rule|ルールを検索
+Find a file|ファイルを検索
+Choose a rule to see its files|ルールを選ぶとファイルが表示されます
+Sorting by size|サイズ順に並べ替え中
+Exclude rule|ルールを除外
+Open folder|フォルダーを開く
+Always exclude file|常にこのファイルを除外
+Always exclude folder|常にこのフォルダーを除外
+Junk: caches, temporary files, logs|不要：キャッシュ、一時ファイル、ログ
+Personal: history, cookies, sessions (not selected by default)|個人：履歴、Cookie、セッション（既定では未選択）
+Unsorted: no category in the rule base (not selected by default)|未分類：ルールセットで分類されていない項目（既定では未選択）
+Removing session data may sign you out|セッションデータを削除するとログアウトする場合があります
+Apps may need to rebuild or download these caches again|アプリがキャッシュを再作成または再ダウンロードする場合があります
+These records help diagnose past failures|過去の障害の調査に役立つ記録です
+Previously visited items may disappear from your history|過去に開いた項目が履歴から消える場合があります
+Check the paths before cleaning because some files cannot be recreated|再作成できないファイルがあるため、削除前にパスを確認してください
+Language|言語
+Auto-selection|自動選択
+How auto-selection works|自動選択の仕組み
+Change profile|プロファイルを変更
+Desilt preselects reviewed rules unless they require your approval|確認済みのルールのうち、個別の同意が不要なものを自動選択します
+Desilt selects only eligible rules with “cache” in their name|自動選択の対象となるルールのうち、名前に「cache」を含むものだけを選択します
+You choose what to clean · Nothing is selected automatically|削除するファイルは自分で選びます · 自動選択はオフです
+For browsers, only ordinary caches are preselected|ブラウザーでは通常のキャッシュのみを自動選択します
+Personal data, unclassified items and Developer rules require manual selection|個人データ、未分類の項目、Developer ルールは手動で選択してください
+Changing the profile requires a new scan|プロファイルの変更後は再スキャンが必要です
+No files found|ファイルが見つかりません
+Show all rules|すべてのルールを表示
+No rules selected|ルールが選択されていません
+No Developer files found|Developer ルールに該当するファイルはありません
+Selected manually|手動で選択しました
+Deselected manually|手動で選択を解除しました
+Partially selected · Manual changes|一部を選択 · 手動で変更済み
+Automatically selected · Reviewed cache rule|自動選択 · 確認済みのキャッシュルール
+Automatically selected · Reviewed rule|自動選択 · 確認済みのルール
+Partially selected · Only ordinary caches|一部を選択 · 通常のキャッシュのみ
+Developer rules require manual selection|Developer ルールは手動で選択してください
+Not automatically selected · Personal data|自動選択の対象外 · 個人データ
+Not automatically selected · Unclassified|自動選択の対象外 · 未分類
+New or changed rule · Select manually|新規または変更されたルール · 手動で選択してください
+Requires manual selection|手動で選択してください
+Not selected · Manual profile|未選択 · 「手動」プロファイル
+No ordinary browser caches found|通常のブラウザーキャッシュが見つかりません
+Not selected · Caches only profile|未選択 · 「キャッシュのみ」プロファイル
+Profile|プロファイル
+Reviewed|確認済み
+Caches only|キャッシュのみ
+Manual|手動
+The profile sets the initial selection but never selects Developer rules|初期選択はプロファイルで決まりますが、Developer ルールは自動選択されません
+Group rules by application|アプリごとにルールをまとめる
+Move files to Desilt Trash|Desilt のごみ箱に移動
+In History, restore files or delete them permanently to free up space|履歴からファイルを復元するか、完全に削除して空き容量を増やせます
+Exclusions|除外設定
+Add file|ファイルを追加
+Add folder|フォルダーを追加
+Add project|プロジェクトを追加
+Remove|外す
+Exclude|除外
+Include|含める
+Exclude rules in the list or results, or right-click a file to exclude it|ルールは一覧や結果から、ファイルは右クリックで除外できます
+Enable Developer to find builds and dependencies with no activity for 90 days|Developer を有効にすると、90 日間利用履歴のないビルド成果物や依存関係を検索できます
+Desilt checks added projects for builds and dependencies inactive for 90 days|追加したプロジェクトで、90 日間利用履歴のないビルド成果物や依存関係を探します
+No matching rules installed|一致するルールがインストールされていません
+No cleaning history|クリーンアップ履歴はありません
+Restore file|ファイルを復元
+Restore|復元
+Delete|削除
+Delete permanently|完全に削除
+Cancel|キャンセル
+Desilt Trash|Desilt のごみ箱
+Deleting files|ファイルを削除中
+Moving files to Desilt Trash|Desilt のごみ箱に移動中
+files deleted|削除したファイル数
+size of deleted files|削除したファイルのサイズ
+files moved|移動したファイル数
+size in Desilt Trash|Desilt のごみ箱の使用量
+Files still take up space until you delete them from Desilt Trash in History|履歴から Desilt のごみ箱内のファイルを削除するまで、空き容量は増えません
+No space freed · Restore files in Settings › History|空き容量は増えていませんが、設定 › 履歴からファイルを復元できます
+Desilt deletes files permanently without using the Recycle Bin and keeps protected files such as saved passwords and keys|ファイルはごみ箱に移さず完全に削除しますが、保存済みのパスワードや鍵などの保護対象は必ず残します
+Desilt deletes only files from this scan and folders left empty where rules allow, skipping new, replaced or resized files|今回のスキャンで検出したファイルのうち、新規作成、置換、サイズ変更されたものを除いて削除します（ルールによっては空になったフォルダーも削除します）
+Only the files the scan listed are deleted, so the totals can be lower than it showed|スキャンで列挙したファイルのみ削除するため、合計が減ることがあります
+Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt のごみ箱内のファイルは引き続き容量を占めますが、履歴から復元または完全に削除できます
+Only files on this drive with the same ID and size are moved, leaving folders in place|フォルダーは残し、このドライブ上で ID とサイズが変わっていないファイルだけを移動します
+I’ve closed the tools and stopped all builds|ツールを閉じ、すべてのビルドを停止しました
+Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|次の対象からサイトのログイン情報、履歴、ごみ箱の中身などの個人データも削除：
+I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|次の各ルールの削除対象を確認し、作者が危険と明記したルールの使用に同意します：
+Scan again to check for new or changed files and those no longer eligible for cleaning|もう一度スキャンして、新規作成、変更、または削除対象外となったファイルを確認してください
+Unprocessed files were left in place|未処理のファイルはそのまま残っています
+Use these rules|このルールを使用
+Downloading the rule base|ルールセットをダウンロード中
+The rule base was not taken|ルールセットを適用できませんでした
+Managed caches|管理対象キャッシュ
+Keyboard|キーボード
+Scans or stops a scan|スキャンの開始と停止
+Stops what runs or empties the search|処理を停止または検索をクリア
+Goes to the search|検索欄に移動
+Selects all visible rules|表示中のルールをすべて選択
+Asks before cleaning|削除前に確認
+Closes the window|ウィンドウを閉じる
+Fast junk file cleaner for Windows|Windows 用の高速不要ファイル削除ツール
+Version|バージョン
+Could not check running applications|実行中のアプリを確認できませんでした
+Clear search|検索をクリア
+No rules match|一致するルールはありません
+A log write error stopped cleaning and may have left the last entries incomplete|ログに書き込めずクリーンアップが停止したため、最後の数件の記録が不完全な場合があります
+Cleaning stopped unexpectedly, so the totals and log may omit the last rule|クリーンアップが予期せず停止したため、最後のルールが集計とログに含まれていない場合があります
+ · not as in the rule base Desilt came with| · Desilt 同梱版とは異なります
+ · from| · 提供元
+ · your own rule| · カスタムルール
+ · your own rule, in place of one of a rule base| · 既存のルールを上書きするカスタムルール
+ · a rule of Desilt itself| · Desilt 内蔵ルール
+Show|表示
+Hide|非表示
+ that found nothing| · 検出なし
+File action completed but the record could not be saved|ファイル操作は完了しましたが、記録を保存できませんでした
+Inspection commands and project paths|確認コマンドとプロジェクトのパス
+file|ファイル
+rule|ルール
+folder|フォルダー
+problem|件の問題
+issue|件の警告
+junk rule|件の削除ルール
+more rule|件のその他のルール
+folder read error|件のフォルダー読み取りエラー
+folder removal error|件のフォルダー削除エラー
+unresolved path|件の未解決パス
+protected item|件の保護対象
+and|と
+your own rules|カスタムルール
+In|場所
+Off|オフ
+{} selected|選択済み：{}
+Clean {}|{} を削除
+{} in {} · Found {}, {} in {}|選択：{}（{}） · 検出：{}、{}（{}）
+Move {} to Desilt Trash?|{} を Desilt のごみ箱に移動しますか？
+Permanently delete {}?|{} を完全に削除しますか？
+Move to Trash · {}|ごみ箱に移動 · {}
+Delete {}|削除 · {}
+Close matching apps first|先に関連アプリを閉じてください
+Nothing was deleted: {}|削除したファイルはありません：{}
+Last cleanup|前回のクリーンアップ
+Manage|管理
+{} of {} rules checked|確認済みのルール：{} / {}
+{} checked · Nothing to clean|{} を確認しましたが、削除対象はありません
+Rule {} of {}|ルール {} / {}
+Moved to Desilt Trash ·|Desilt のごみ箱に移動済み ·
+Deleted|削除済み
+Stopped · {}|停止しました（{}）
+{} could not be moved|{} を移動できませんでした
+{} could not be deleted and was kept|{} は削除できなかったため残しました
+{} could not be deleted and were kept|{} は削除できなかったため残しました
+Cleaning incomplete · {} · See log|クリーンアップ未完了（{}）の詳細はログをご覧ください
+Log:|ログ：
+Select file {}|ファイル {} を選択
+{} skipped|{} をスキップ
+Line {}|{} 行目
+Outside a rule|ルールの外部
+Desilt could not read the following lines in the rule file|ルールファイルの次の行を読み取れませんでした
+Desilt skips an entire rule if it cannot safely interpret every instruction|安全に解釈できない命令があると、Desilt はルール全体をスキップします
+Missing file mask before {}|{} の前にファイルマスクがありません
+Expected a folder followed by a file mask|フォルダーの後にファイルマスクが必要です
+Unmatched % sign in the path|パス内の % が対になっていません
+Invalid character in the path|パスに無効な文字があります
+Could not reach GitHub|GitHub に接続できません
+No published package found|公開済みパッケージがありません
+Package verification failed|パッケージの検証に失敗しました
+Download failed|ダウンロードに失敗しました
+Could not start the installer|インストーラーを起動できません
+{} is up to date|{} は最新です
+Desilt {} available · {}|Desilt {} が利用可能 · {}
+Downloading Desilt · {}%|Desilt をダウンロード中 · {}%
+Desilt {} ready|Desilt {} の準備完了
+Edition of {} is out|{} 版が公開されました
+No answer: {}|応答なし：{}
+Not opened: {}|開けません：{}
+Not in the tray: {}|トレイに表示できません：{}
+{} shows and hides it|{} で表示を切り替え
+{} of {}|{} / {}
+{} is available in Settings|設定から {} を入手できます
+{} are available in Settings|設定から {} を入手できます
+{}: {} new, {} changed, {} gone|{}：追加 {}、変更 {}、削除 {}
+{} new or changed since Desilt was built · Select them manually|{} は Desilt のビルド後に追加または変更されたため、手動で選択してください
+The authors call these rules dangerous and aggressive, so all start unchecked until you review what each one deletes|作者が危険で強力とするルールはすべて既定で未選択のため、選択前に各ルールの削除対象を確認してください
+The authors of {} call these rules dangerous, so check what this rule deletes before selecting it|{} の作者が危険と明記しているため、選択前にこのルールの削除対象を確認してください
+From {}: {}|提供元 {}：{}
+{} could not be read: {}|{} を読み取れません：{}
+View details|詳細を表示
+Copy path|パスをコピー
+Copied|コピーしました
+Protected files are kept|保護対象は削除されません
+{} could not be examined, so every recursive target was skipped|{} を調べられなかったため、再帰処理の対象をすべてスキップしました
+Desilt Trash unavailable · {}|Desilt のごみ箱は利用できません · {}
+Unreadable Desilt Trash records · {}|読み取れない Desilt のごみ箱の記録 · {}
+Could not save settings to {} · {}|設定を {} に保存できませんでした（{}）
+Your own rules were not loaded: {}|カスタムルールを読み込めませんでした：{}
+{} was not loaded: {}|{} を読み込めませんでした：{}
+{} of {} left out: a rule base before it has rules of those names|先のルールセットに同名のルールがあるため {} / {} を除外しました
+{} in your own rules, the first: {}|カスタムルールに {}、最初の項目：{}
+, {} in place of others|、うち {} は上書き
+Auto-update Desilt|Desilt を自動更新
+Ask at start|起動時に確認
+Keep in the tray|トレイに常駐
+Use {}|{} を使用
+Also delete personal data|個人データも削除
+Also delete with rules called dangerous|危険とされるルールでも削除
+Incomplete results|結果は不完全です
+Could not read local data|ローカルデータを読み取れません
+No log folder|ログフォルダーがありません
+No local folder for Desilt Trash|Desilt のごみ箱用のローカルフォルダーがありません
+Preview limited to the first 32 KiB · Open the log for the full record|プレビューは先頭 32 KiB に限られるため、全文はログで確認してください
+Minimize|最小化
+Maximize|最大化
+Restore down|元のサイズに戻す
+Select all|すべて選択
+Deselect all|すべて解除
+Select shown|表示中の項目を選択
+Deselect shown|表示中の項目を解除
+Also delete developer files|開発用ファイルも削除
+View rule details|ルールの詳細を表示
+Opens its page on GitHub|GitHub のページを開く
+Show / Hide|表示 / 非表示
+Quit|終了
+Desilt: scanning|Desilt · スキャン中
+Desilt: cleaning|Desilt · クリーンアップ中
+Enable a rule base to start scanning|スキャンを開始するにはルールセットを 1 つ以上有効にしてください
+Empties your Recycle Bin on every fixed drive · Deleted items cannot be restored|すべての固定ドライブにある自分のごみ箱を空にします（復元できません）
+Empties Recycle Bins for accounts without a profile on this PC, including removed accounts and accounts from other Windows installations or computers · Deleted items cannot be restored|削除済みのアカウントや別の Windows 環境または他の PC のアカウントなど、この PC にプロファイルのないアカウントのごみ箱を空にします（復元できません）
+Close Cargo before clearing cached archives (downloads may be needed and offline builds may fail)|先に Cargo を終了してください（削除したアーカイブの再ダウンロードが必要になり、オフラインビルドが失敗する場合があります）
+Stop Go builds and tests before clearing the cache (Go may recompile packages)|先に Go のビルドとテストを停止してください（パッケージの再コンパイルが必要になる場合があります）
+Stop Gradle daemons before removing logs unchanged for at least 14 days, which may help diagnose build failures|先に Gradle デーモンを停止してください（14 日以上更新のないログもビルド失敗の調査に役立つ場合があります）
+Close all JetBrains IDEs first as rebuilding caches may slow down the next startup|先にすべての JetBrains IDE を終了してください（キャッシュの再作成で次回の起動が遅くなる場合があります）
+Close all JetBrains IDEs before removing rotated logs that may help diagnose problems|先にすべての JetBrains IDE を終了してください（ローテーション済みのログも問題の調査に役立つ場合があります）
+Close all JetBrains IDEs before clearing temporary files unchanged for at least 7 days|先にすべての JetBrains IDE を終了してください（7 日以上更新のない一時ファイルだけが対象です）
+Stop npm installs before clearing cached dependencies (downloads may be needed and offline installs may fail)|先に npm のインストール処理を停止してください（依存関係の再ダウンロードが必要になり、オフラインでのインストールが失敗する場合があります）
+Stop npm before removing logs that may help diagnose install failures|先に npm を停止してください（ログはインストール失敗の調査に役立ちます）
+Close all npx tools first, even those with no activity recorded for 90 days, as they may still be in use and require another download|先にすべての npx ツールを終了してください（90 日間活動記録がなくても使用中の可能性があり、次回の実行時に再ダウンロードが必要になる場合があります）
+Close pip before clearing cached HTTP responses (downloads may be needed and offline installs may fail)|先に pip を終了してください（HTTP 応答の再ダウンロードが必要になり、オフラインでのインストールが失敗する場合があります）
+Stop builds and the sccache server before clearing the cache (later builds may need to recompile)|先にビルドと sccache サーバーを停止してください（次回以降のビルドで再コンパイルが必要になる場合があります）
+Stop vcpkg installs before removing packages that may need rebuilding or downloading again|先に vcpkg のインストール処理を停止してください（パッケージの再ビルドや再ダウンロードが必要になる場合があります）
+Close Yarn Classic before clearing cached packages (downloads may be needed and offline installs may fail)|先に Yarn Classic を終了してください（パッケージの再ダウンロードが必要になり、オフラインでのインストールが失敗する場合があります）
+Close NuGet and Visual Studio before removing cached responses older than 30 days that may need downloading again|NuGet と Visual Studio を終了してください（30 日を超えたキャッシュ済みの応答は再ダウンロードが必要になる場合があります）
+Close VS Code before removing old logs that may help diagnose failures|先に VS Code を終了してください（古いログも障害の調査に役立つ場合があります）
+Close rustup before clearing old incomplete downloads that may need to restart|rustup を終了してください（以前の未完了のダウンロードを最初からやり直す必要が生じる場合があります）
+Review the project before removing Node dependencies you may need to reinstall · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がありませんが、先にプロジェクトを確認してください（Node の依存関係の再インストールが必要になる場合があります）
+Review the project first as Cargo will need to rebuild it · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がありませんが、先にプロジェクトを確認してください（Cargo による再ビルドが必要です）
+Locally installed packages may be lost, so check the project before deleting its Python environment · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がなくても、Python 環境を削除する前にプロジェクトを確認してください（ローカルにインストールしたパッケージが失われる場合があります）
+Review the project before clearing bytecode that Python will regenerate · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がありませんが、先にプロジェクトを確認してください（Python がバイトコードを再生成します）
+Review the project first as test run state and last failures may be lost · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がありませんが、先にプロジェクトを確認してください（テスト実行状態や直近の失敗記録が失われる場合があります）
+Review the project first as Ruff will repeat its analysis · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がありませんが、先にプロジェクトを確認してください（Ruff が再解析します）
+Review the project before removing compiled objects you may need to rebuild · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がありませんが、先にプロジェクトを確認してください（コンパイル済みのオブジェクトの再ビルドが必要になる場合があります）
+Check each distribution archive first as it may be your only copy · No recorded artifact activity for 90 days|成果物に 90 日間の活動記録がなくても、配布用アーカイブは唯一のコピーかもしれないため、先に一つずつ確認してください
+System caches|システムキャッシュ
+Application caches|アプリのキャッシュ
+Local cache rules for this system|このシステムのローカルキャッシュ用ルール
+Select application caches manually|アプリのキャッシュを手動で選択
+Fast junk file cleaner for Linux|Linux 用の高速不要ファイル削除ツール
+Fast junk file cleaner for macOS|macOS 用の高速不要ファイル削除ツール
+Extract the new archive to update Desilt|新しいアーカイブを展開して Desilt を更新してください
+Open the project page|プロジェクトページを開く
+cannot read `{}`: {}|「{}」を読み取れません：{}
+No absolute application data directory is available|アプリデータの絶対パスがありません
+%LocalAppData% is not set|%LocalAppData% が未設定です
+no folder was named for the log|ログフォルダーが未指定です
+this rule base comes with the program and is published nowhere|このルールセットはプログラムに同梱され、単独では公開されていません
+the asking ended with no answer|応答がないまま要求が終了しました
+line {} [{}]: {}|{} 行目 [{}]：{}
+line {}: {}|{} 行目：{}
+`{}` is not a comment, an entry header or a `key=value` pair|「{}」はコメント、項目見出し、`key=value` のいずれでもありません
+`{}` is not a well formed `[name]` entry header|「{}」は `[name]` 形式の見出しではありません
+key `{}` comes before the first entry header|キー「{}」が最初の見出しの前にあります
+key `{}` is not known|不明なキー「{}」
+key `{}` is not supported yet|キー「{}」にはまだ対応していません
+key `{}` sets something an earlier key of the entry already set|キー「{}」はこの項目で設定済みの値を再設定しています
+key `{}` breaks the numbering of its kind, which has to go 1, 2, 3 without gaps|キー「{}」の番号が連続していないため、同じ種類のキーには 1、2、3 と順に番号を付けてください
+`{}={}`: {}|`{}={}`：{}
+the entry has no `FileKey` and no `RegKey`|項目に `FileKey` も `RegKey` もありません
+the entry has no `Detect` and no `DetectFile`|項目に `Detect` も `DetectFile` もありません
+expected `{}`, optionally followed by `{}` or `{}`|`{}` が必要です（後ろに任意で `{}` または `{}` を指定できます）
+expected `{}` or `{}`|`{}` または `{}` が必要です
+expected `{}`, `{}` or `{}`|`{}`、`{}`、`{}` のいずれかが必要です
+the registry path contains `{}`|レジストリパスに `{}` が含まれています
+the path contains one of the characters {}|パスに次のいずれかの文字があります：{}
+the file is not XML: {}|XML ファイルではありません：{}
+the command `{}` is not one this program carries out, only `delete` is|コマンド `{}` は未対応です（実行できるのは `delete` のみ）
+the search `{}` is not one this program carries out|検索方法 `{}` は未対応です
+the action narrows what it deletes with `{}`, which this program cannot follow|削除対象の絞り込みに未対応の `{}` を使用しています
+a variable of the path `{}` is not closed with `$$`|パス `{}` の変数が `$$` で閉じられていません
+the variable `{}` is not defined for this operating system|この OS では変数「{}」が定義されていません
+the built-in variable `{}` cannot be redefined|組み込み変数 `{}` は再定義できません
+the glob variable `{}` must occupy a whole path component|ワイルドカードを含む変数 `{}` はパスの区切りごとに単独で指定してください
+a Windows path component ends with whitespace|Windows パスの構成要素の末尾に空白文字があります
+the path `{}` names no file in a directory|パス `{}` がフォルダー内のファイルを指定していません
+the path `{}` ends as a directory does where a file is asked for|パス `{}` はフォルダーで終わっていますが、ファイルが必要です
+a single file is asked for by a name with a wildcard, `{}`|単一ファイル名にワイルドカードがあります：`{}`
+the pattern `{}` has a set of characters in brackets|パターン `{}` に角括弧の文字集合があります
+the path `{}` cannot be used: {}|パス `{}` を使用できません：{}
+variable `%{}%` has no value on this machine|このコンピューターでは変数 `%{}%` が未設定です
+`{}` is not an absolute path|`{}` は絶対パスではありません
+`{}` has an unsafe path component|`{}` に安全でないパス要素があります
+`{}`: {}|`{}`：{}
+cannot read `{}`|`{}` を読み取れません
+`{}` is protected and no rule may clean it|`{}` は保護されており、どのルールでも削除できません
+cannot delete `{}`|`{}` を削除できません
+cannot remove folder `{}`|フォルダー `{}` を削除できません
+cannot create the journal `{}`: {}|ログ `{}` を作成できません：{}
+the rule server did not answer in time|ルールサーバーの応答がタイムアウトしました
+the rule base is larger than {} bytes|ルールセットが {} バイトを超えています
+the server of the rule base answered {}|ルールサーバーの応答：{}
+cannot reach the rule base: {}|ルールセットに接続できません：{}
+the edition must appear in the first {} bytes of the rule base|ルールセットの先頭 {} バイト以内に版の記載が必要です
+more than one rule is named `{}`|`{}` という名前のルールが複数あります
+what came is the edition of {}, no newer than that of {}|受信した {} 版は {} 版より新しくありません
+what came has {} rules where the rule base in use has {}|受信したルール数：{}、使用中：{}
+what came says it is {}, not {}|受信内容の識別名は {}、期待した名前は {} です
+`{}` says it is {}, so it is not read as {}|`{}` の識別名は {} のため、{} としては読み込みません
+`{}` has no rule in it|`{}` にルールがありません
+Could not find `{}` (download {} in Settings or use --rules)|プログラムのフォルダーにもリポジトリのルートにも `{}` がないため、設定で {} をダウンロードするか、--rules でファイルを指定してください
+the download ended with no answer|応答がないままダウンロードが終了しました
+there is no folder to keep it in|保存先フォルダーがありません
+cannot keep it: {}|保存できません：{}
+Could not read rule base {} at `{}`: {}|ルールセット {} を `{}` から読み取れません：{}
+Could not read history in `{}`: {}|`{}` の履歴を読み取れません：{}
+Could not read Desilt Trash in `{}`: {}|`{}` の Desilt のごみ箱を読み取れません：{}
+Could not permanently delete `{}`: {}|`{}` を完全に削除できません：{}
+Could not restore `{}`: {}|`{}` を復元できません：{}
+Could not read the journal `{}`: {}|ログ `{}` を読み取れません：{}
+the text contains a control character|テキストに制御文字があります
+the path is empty|パスが空です
+the path has a `%` that no second `%` closes|パス内の % が別の % で閉じられていません
+the file mask is empty|ファイルマスクが空です
+the file mask contains a path separator|ファイルマスクにパス区切り文字があります
+the registry path does not start with HKCR, HKCU, HKLM or HKU|レジストリパスの先頭が HKCR、HKCU、HKLM、HKU のいずれでもありません
+the registry path names a whole hive, not a key inside it|レジストリパスが配下のキーではなくハイブ全体を指定しています
+a flag follows the directory with no masks in between|フォルダーとフラグの間にマスクがありません
+the flag is neither `RECURSE` nor `REMOVESELF`|フラグが `RECURSE` と `REMOVESELF` のどちらでもありません
+the registry value name is empty|レジストリの値の名前が空です
+expected a whole number|整数が必要です
+expected `True` or `False`|`True` または `False` が必要です
+unknown Developer filter|不明な Developer フィルター
+the file is larger than 4194304 bytes|ファイルが 4194304 バイトを超えています
+the file does not open with a `cleaner`|ファイルが `cleaner` で始まっていません
+the cleaner does not support this operating system|このクリーナーはお使いの OS に対応していません
+unsupported CleanerML path `{}` (use a specific folder under home or XDG)|未対応の CleanerML パス「{}」（ホームまたは XDG ディレクトリ内のサブフォルダーを指定してください）
+the action has no path|操作にパスがありません
+the variables of the path stand for more than 64 paths|変数を展開すると 64 個を超えるパスになります
+the rule would have more than 1024 targets|ルールの対象が 1024 件を超えます
+none of its actions is one this program carries out|対応している操作がありません
+what came is not text|受信したデータがテキストではありません
+what came does not say which edition it is|受信したデータに版の記載がありません
+what came has no rule in it|受信したデータにルールがありません
+`{}` names no keys|`{}` にキーの指定がありません
+{} is not free, another program may hold it|{} は利用できません（他のアプリが使用中の可能性があります）
+Show Desilt|Desilt を表示
+Waiting for shortcut permission|ショートカットの許可待ち
+Global shortcut unavailable|グローバルショートカットは利用できません
+Global shortcut: {}|グローバルショートカット：{}
+Show Desilt in the system tray|タスクトレイに Desilt を表示
+Rules for the same app appear together in scan results|スキャン結果で同じアプリのルールをまとめて表示します
+Cleaning logs|クリーンアップログ
+Kept|保持
+Unconfirmed|未確認
+Cleaning stopped|クリーンアップを停止しました
+Log incomplete|不完全なログ
+Empty log|空のログ
+Removed folder|削除したフォルダー
+Required font: {}|必要なフォント：{}
+Other tools and locations|その他のツールと保存場所
+Inspect|確認
+Unused uv cache entries|未使用の uv キャッシュ
+Conda package archives|Conda パッケージのアーカイブ
+Dangling Docker build cache|未使用の Docker ビルドキャッシュ
+Local Ollama models|ローカルの Ollama モデル
+Cache size · {}|キャッシュサイズ · {}
+Estimated space · {}|解放できる容量の目安 · {}
+Loaded|読み込み済み
+Idle|未使用
+Nothing to remove|削除できる項目はありません
+Remove permanently without using Desilt Trash?|Desilt のごみ箱を経由せずに完全に削除しますか？
+The size may change when the tool checks again|ツールが再確認した際に容量が変わる場合があります
+Tool not found|ツールが見つかりません
+Local service unavailable|ローカルサービスを利用できません
+The tool failed or returned invalid data|ツールの実行に失敗したか、応答が無効です
+The operation timed out|操作がタイムアウトしました
+Inspect the data again because it has changed|データが変更されたため、もう一度確認してください
+Operation complete|操作が完了しました
+Could not refresh|情報を更新できません
+Could not finish the record|ログの記録を完了できません
+Only ordinary caches are eligible for automatic selection|通常のキャッシュだけが自動的に選択されます
+Review sensitive files|重要なファイルの選択を確認
+I reviewed the selected files, which may include site data, settings or recovery files|サイトのデータ、設定、復元用ファイルが含まれる可能性を踏まえ、選択したファイルを確認しました
+Back to preferences|環境設定に戻る
+Enable Developer in Settings to inspect caches|キャッシュを確認するには設定で Developer を有効にしてください
+Cleanup is disabled because this uv cache contains project environments|uv キャッシュにプロジェクト環境があるため、クリーンアップできません
+Saving the cleaning log|クリーンアップのログを保存中
+Saving the cleaning log before closing|ログを保存してからウィンドウを閉じます

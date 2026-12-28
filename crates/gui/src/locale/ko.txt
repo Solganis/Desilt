@@ -1,0 +1,474 @@
+Settings|설정
+Browse rules|규칙 둘러보기
+Preferences|환경 설정
+History|기록
+Back to settings|설정으로 돌아가기
+Back to list|목록으로 돌아가기
+Back to rules|규칙으로 돌아가기
+Rule bases|규칙 모음
+Own rules|사용자 규칙
+Cleaning|정리
+Rule updates|규칙 업데이트
+Window|창
+Log folder|로그 폴더
+Theme|테마
+System|시스템
+Light|밝게
+Dark|어둡게
+Tray|시스템 트레이
+None|없음
+Not here|찾을 수 없음
+Not downloaded|다운로드 안 됨
+Not loaded|불러오지 않음
+Default rules for Windows|Windows 기본 규칙
+Aggressive cleaning with manual rule selection|수동으로 규칙을 선택하는 강력한 정리
+Select developer tool caches manually|개발 도구 캐시를 직접 선택
+Add your own rules or override existing ones|규칙 추가 또는 기존 규칙 덮어쓰기
+Closing the window ends Desilt|창을 닫으면 Desilt 종료
+Closing the window hides it in the tray|창을 닫으면 트레이로 숨김
+Check GitHub manually|GitHub에서 수동 확인
+Check GitHub at startup|시작 시 GitHub에서 확인
+Asking GitHub|GitHub 확인 중
+Rules are up to date|규칙이 최신 상태임
+Use the installer or portable ZIP for app updates|설치 프로그램이나 포터블 ZIP으로 앱을 업데이트하세요
+Open|열기
+Open log|로그 열기
+Open settings|설정 열기
+Change|변경
+Add|추가
+Check now|지금 확인
+Check app|앱 업데이트 확인
+About Desilt|Desilt 정보
+Auto-update|자동 업데이트
+Update manually from GitHub|GitHub에서 수동 업데이트
+Check at start and install on exit|시작 시 확인하고 종료 시 설치
+Download|다운로드
+Update|업데이트
+Retry|다시 시도
+Checking GitHub|GitHub 확인 중
+Restart & install|다시 시작 후 설치
+Installing on exit|종료 시 설치
+Close|닫기
+Scan for junk files|불필요한 파일 검사
+Nothing is deleted until you choose|직접 선택하기 전에는 아무것도 삭제되지 않습니다
+No rules loaded|불러온 규칙 없음
+Check the rule bases in Settings|설정에서 규칙 모음을 확인하세요
+Scan|검사
+Scan again|다시 검사
+Scanning|검사 중
+files found|찾은 파일
+progress|진행률
+so far|현재까지
+Stopping|중지 중
+Finishing the current rule|현재 규칙 마무리 중
+Stop|중지
+The scan was stopped|검사 중지됨
+Nothing found before the stop was kept|중지 전의 검사 결과는 저장되지 않았습니다
+The scan failed|검사 실패
+The scan failed without deleting any files|검사에 실패했지만 삭제된 파일은 없습니다
+No junk found|불필요한 파일 없음
+All|전체
+Selected|선택됨
+Junk|불필요
+Personal|개인
+Unsorted|미분류
+Rule|규칙
+Class|분류
+Files|파일
+Size|크기
+Path|경로
+Find a rule|규칙 찾기
+Find a file|파일 찾기
+Choose a rule to see its files|규칙을 선택하면 파일이 표시됩니다
+Sorting by size|크기순 정렬 중
+Exclude rule|규칙 제외
+Open folder|폴더 열기
+Always exclude file|항상 이 파일 제외
+Always exclude folder|항상 이 폴더 제외
+Junk: caches, temporary files, logs|불필요: 캐시, 임시 파일, 로그
+Personal: history, cookies, sessions (not selected by default)|개인: 기록, 쿠키, 세션(기본적으로 선택되지 않음)
+Unsorted: no category in the rule base (not selected by default)|미분류: 규칙 모음에서 분류하지 않은 항목(기본적으로 선택되지 않음)
+Removing session data may sign you out|세션 데이터를 삭제하면 로그아웃될 수 있습니다
+Apps may need to rebuild or download these caches again|앱에서 캐시를 다시 만들거나 다운로드해야 할 수 있습니다
+These records help diagnose past failures|이 기록은 이전 오류의 원인 파악에 도움이 됩니다
+Previously visited items may disappear from your history|방문한 항목이 기록에서 사라질 수 있습니다
+Check the paths before cleaning because some files cannot be recreated|다시 만들 수 없는 파일이 있으므로 정리 전에 경로를 확인하세요
+Language|언어
+Auto-selection|자동 선택
+How auto-selection works|자동 선택 방식
+Change profile|프로필 변경
+Desilt preselects reviewed rules unless they require your approval|Desilt는 별도 동의가 필요 없는 검토된 규칙을 미리 선택합니다
+Desilt selects only eligible rules with “cache” in their name|자동 선택이 가능한 규칙 중 이름에 “cache”가 포함된 규칙만 선택합니다
+You choose what to clean · Nothing is selected automatically|정리할 파일을 직접 선택합니다 · 자동 선택 꺼짐
+For browsers, only ordinary caches are preselected|브라우저에서는 일반 캐시만 미리 선택합니다
+Personal data, unclassified items and Developer rules require manual selection|개인 데이터, 미분류 항목, Developer 규칙은 직접 선택해야 합니다
+Changing the profile requires a new scan|프로필을 변경하면 다시 검사해야 합니다
+No files found|파일을 찾을 수 없습니다
+Show all rules|모든 규칙 표시
+No rules selected|선택한 규칙 없음
+No Developer files found|Developer 규칙에 해당하는 파일이 없습니다
+Selected manually|직접 선택함
+Deselected manually|직접 선택 해제함
+Partially selected · Manual changes|일부 선택됨 · 직접 변경함
+Automatically selected · Reviewed cache rule|자동 선택됨 · 검토된 캐시 규칙
+Automatically selected · Reviewed rule|자동 선택됨 · 검토된 규칙
+Partially selected · Only ordinary caches|일부 선택됨 · 일반 캐시만
+Developer rules require manual selection|Developer 규칙은 직접 선택해야 합니다
+Not automatically selected · Personal data|자동 선택 제외 · 개인 데이터
+Not automatically selected · Unclassified|자동 선택 제외 · 미분류
+New or changed rule · Select manually|새 규칙 또는 변경된 규칙 · 직접 선택하세요
+Requires manual selection|직접 선택해야 합니다
+Not selected · Manual profile|선택 안 됨 · 수동 프로필
+No ordinary browser caches found|일반 브라우저 캐시를 찾을 수 없습니다
+Not selected · Caches only profile|선택 안 됨 · 캐시만 프로필
+Profile|프로필
+Reviewed|검토됨
+Caches only|캐시만
+Manual|수동
+The profile sets the initial selection but never selects Developer rules|프로필에 따라 초기 선택이 결정되지만 Developer 규칙은 자동으로 선택되지 않습니다
+Group rules by application|앱별로 규칙 묶기
+Move files to Desilt Trash|Desilt 휴지통으로 이동
+In History, restore files or delete them permanently to free up space|기록에서 파일을 복원하거나 영구 삭제해 공간을 확보할 수 있습니다
+Exclusions|제외 항목
+Add file|파일 추가
+Add folder|폴더 추가
+Add project|프로젝트 추가
+Remove|제거
+Exclude|제외
+Include|포함
+Exclude rules in the list or results, or right-click a file to exclude it|규칙은 목록이나 결과에서 제외할 수 있고 파일은 마우스 오른쪽 버튼으로 클릭해 제외할 수 있습니다
+Enable Developer to find builds and dependencies with no activity for 90 days|Developer를 켜면 90일 동안 활동이 없는 빌드 결과물과 종속성을 찾습니다
+Desilt checks added projects for builds and dependencies inactive for 90 days|추가한 프로젝트에서 90일 동안 활동이 없는 빌드 결과물과 종속성을 찾습니다
+No matching rules installed|일치하는 설치된 규칙 없음
+No cleaning history|정리 기록 없음
+Restore file|파일 복원
+Restore|복원
+Delete|삭제
+Delete permanently|영구 삭제
+Cancel|취소
+Desilt Trash|Desilt 휴지통
+Deleting files|파일 삭제 중
+Moving files to Desilt Trash|Desilt 휴지통으로 이동 중
+files deleted|삭제한 파일
+size of deleted files|삭제한 파일 크기
+files moved|이동한 파일
+size in Desilt Trash|Desilt 휴지통 사용량
+Files still take up space until you delete them from Desilt Trash in History|기록에서 Desilt 휴지통의 파일을 삭제할 때까지 공간을 차지합니다
+No space freed · Restore files in Settings › History|확보된 공간은 없으며 설정 › 기록에서 파일을 복원할 수 있습니다
+Desilt deletes files permanently without using the Recycle Bin and keeps protected files such as saved passwords and keys|파일은 휴지통을 거치지 않고 영구 삭제되지만 저장된 암호와 키 등 보호된 파일은 항상 보존됩니다
+Desilt deletes only files from this scan and folders left empty where rules allow, skipping new, replaced or resized files|이번 검사에 나온 파일 중 새로 생성되거나 교체되거나 크기가 달라진 파일은 남기고 나머지만 삭제합니다(일부 규칙은 비워진 폴더도 삭제합니다)
+Only the files the scan listed are deleted, so the totals can be lower than it showed|검사에 나온 파일만 삭제하므로 실제 합계가 더 적을 수 있습니다
+Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt 휴지통의 파일은 계속 공간을 차지하며 기록에서 복원하거나 영구 삭제할 수 있습니다
+Only files on this drive with the same ID and size are moved, leaving folders in place|폴더는 그대로 두고 이 드라이브에서 ID와 크기가 바뀌지 않은 파일만 이동합니다
+I’ve closed the tools and stopped all builds|도구를 닫고 모든 빌드를 중지했습니다
+Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|다음 항목에서 웹사이트 로그인 정보, 기록, 휴지통 내용 등 개인 데이터도 삭제:
+I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|다음 규칙이 삭제하는 항목을 확인했으며 작성자가 위험하다고 명시한 규칙 사용에 동의합니다:
+Scan again to check for new or changed files and those no longer eligible for cleaning|다시 검사하여 새로 생겼거나 변경되었거나 정리 대상에서 제외된 파일을 확인하세요
+Unprocessed files were left in place|처리하지 않은 파일은 그대로 남아 있습니다
+Use these rules|이 규칙 사용
+Downloading the rule base|규칙 모음 다운로드 중
+The rule base was not taken|규칙 모음을 적용하지 못함
+Managed caches|관리형 캐시
+Keyboard|키보드
+Scans or stops a scan|검사 시작 또는 중지
+Stops what runs or empties the search|작업 중지 또는 검색어 지우기
+Goes to the search|검색으로 이동
+Selects all visible rules|표시된 규칙 모두 선택
+Asks before cleaning|정리 전 확인 요청
+Closes the window|창 닫기
+Fast junk file cleaner for Windows|Windows용 빠른 불필요 파일 정리 도구
+Version|버전
+Could not check running applications|실행 중인 앱을 확인할 수 없음
+Clear search|검색어 지우기
+No rules match|일치하는 규칙 없음
+A log write error stopped cleaning and may have left the last entries incomplete|로그를 쓸 수 없어 정리가 중지되었으며 마지막 몇 개의 기록이 불완전할 수 있습니다
+Cleaning stopped unexpectedly, so the totals and log may omit the last rule|정리가 예기치 않게 중지되어 마지막 규칙이 집계와 로그에서 누락되었을 수 있습니다
+ · not as in the rule base Desilt came with| · Desilt 기본 버전과 다름
+ · from| · 출처
+ · your own rule| · 사용자 규칙
+ · your own rule, in place of one of a rule base| · 기존 규칙을 대체한 사용자 규칙
+ · a rule of Desilt itself| · Desilt 기본 제공 규칙
+Show|표시
+Hide|숨기기
+ that found nothing| · 결과 없음
+File action completed but the record could not be saved|파일 작업은 완료되었지만 기록을 저장하지 못했습니다
+Inspection commands and project paths|확인 명령 및 프로젝트 경로
+file|개 파일
+rule|개 규칙
+folder|개 폴더
+problem|개 문제
+issue|개 경고
+junk rule|개 정리 규칙
+more rule|개 기타 규칙
+folder read error|개 폴더 읽기 오류
+folder removal error|개 폴더 삭제 오류
+unresolved path|개 미확인 경로
+protected item|개 보호 항목
+and|및
+your own rules|사용자 규칙
+In|위치
+Off|끔
+{} selected|선택됨: {}
+Clean {}|{} 정리
+{} in {} · Found {}, {} in {}|선택: {} ({}) · 발견: {}, {} ({})
+Move {} to Desilt Trash?|{} 항목을 Desilt 휴지통으로 이동할까요?
+Permanently delete {}?|{} 항목을 영구 삭제할까요?
+Move to Trash · {}|휴지통으로 · {}
+Delete {}|삭제 · {}
+Close matching apps first|먼저 관련 앱을 닫으세요
+Nothing was deleted: {}|삭제된 파일 없음: {}
+Last cleanup|마지막 정리
+Manage|관리
+{} of {} rules checked|확인한 규칙: {} / {}
+{} checked · Nothing to clean|확인 완료: {} · 정리할 항목 없음
+Rule {} of {}|규칙 {} / {}
+Moved to Desilt Trash ·|Desilt 휴지통으로 이동함 ·
+Deleted|삭제됨
+Stopped · {}|중지됨 · {}
+{} could not be moved|{} 이동 실패
+{} could not be deleted and was kept|{} 삭제 실패로 보존됨
+{} could not be deleted and were kept|{} 삭제 실패로 보존됨
+Cleaning incomplete · {} · See log|정리 미완료 · {} · 자세한 내용은 로그를 확인하세요
+Log:|로그:
+Select file {}|파일 {} 선택
+{} skipped|{} 건너뜀
+Line {}|{}행
+Outside a rule|규칙 외부
+Desilt could not read the following lines in the rule file|Desilt가 규칙 파일에서 다음 줄을 읽지 못했습니다
+Desilt skips an entire rule if it cannot safely interpret every instruction|명령 하나라도 안전하게 해석할 수 없으면 Desilt가 해당 규칙 전체를 건너뜁니다
+Missing file mask before {}|{} 앞에 파일 마스크 누락
+Expected a folder followed by a file mask|폴더 다음에 파일 마스크 필요
+Unmatched % sign in the path|경로에 짝이 없는 % 기호
+Invalid character in the path|경로에 잘못된 문자 포함
+Could not reach GitHub|GitHub에 연결할 수 없음
+No published package found|배포된 패키지를 찾을 수 없음
+Package verification failed|패키지 검증 실패
+Download failed|다운로드 실패
+Could not start the installer|설치 프로그램을 시작할 수 없음
+{} is up to date|{} 최신 상태
+Desilt {} available · {}|Desilt {} 사용 가능 · {}
+Downloading Desilt · {}%|Desilt 다운로드 중 · {}%
+Desilt {} ready|Desilt {} 준비됨
+Edition of {} is out|{} 버전 출시됨
+No answer: {}|응답 없음: {}
+Not opened: {}|열 수 없음: {}
+Not in the tray: {}|트레이에 표시할 수 없음: {}
+{} shows and hides it|{} 키로 표시 또는 숨기기
+{} of {}|{} / {}
+{} is available in Settings|설정에서 {} 항목을 받을 수 있습니다
+{} are available in Settings|설정에서 {} 항목을 받을 수 있습니다
+{}: {} new, {} changed, {} gone|{}: 추가 {}, 변경 {}, 삭제 {}
+{} new or changed since Desilt was built · Select them manually|{} 항목은 Desilt 빌드 후 추가되거나 변경되었으므로 직접 선택하세요
+The authors call these rules dangerous and aggressive, so all start unchecked until you review what each one deletes|작성자가 위험하고 공격적이라고 명시한 규칙은 기본적으로 모두 선택 해제되어 있으니 선택 전에 각 규칙의 삭제 대상을 확인하세요
+The authors of {} call these rules dangerous, so check what this rule deletes before selecting it|{} 작성자가 위험하다고 명시한 규칙이므로 선택 전에 이 규칙의 삭제 대상을 확인하세요
+From {}: {}|출처 {}: {}
+{} could not be read: {}|{} 읽기 실패: {}
+View details|자세히 보기
+Copy path|경로 복사
+Copied|복사됨
+Protected files are kept|보호된 항목은 삭제되지 않습니다
+{} could not be examined, so every recursive target was skipped|{} 확인 실패로 모든 재귀 대상을 건너뛰었습니다
+Desilt Trash unavailable · {}|Desilt 휴지통 사용 불가 · {}
+Unreadable Desilt Trash records · {}|읽을 수 없는 Desilt 휴지통 기록 · {}
+Could not save settings to {} · {}|설정을 {} 경로에 저장하지 못했습니다 · {}
+Your own rules were not loaded: {}|사용자 규칙을 불러오지 못함: {}
+{} was not loaded: {}|{} 불러오기 실패: {}
+{} of {} left out: a rule base before it has rules of those names|{} / {} 제외(앞선 규칙 모음에 같은 이름의 규칙이 있음)
+{} in your own rules, the first: {}|사용자 규칙에 {}, 첫 항목: {}
+, {} in place of others|, {} 항목이 기존 규칙 대체
+Auto-update Desilt|Desilt 자동 업데이트
+Ask at start|시작 시 확인
+Keep in the tray|트레이에 유지
+Use {}|{} 사용
+Also delete personal data|개인 데이터도 삭제
+Also delete with rules called dangerous|위험 표시된 규칙으로도 삭제
+Incomplete results|불완전한 결과
+Could not read local data|로컬 데이터 읽기 실패
+No log folder|로그 폴더 없음
+No local folder for Desilt Trash|Desilt 휴지통용 로컬 폴더 없음
+Preview limited to the first 32 KiB · Open the log for the full record|미리보기에는 처음 32 KiB만 표시되므로 전체 기록은 로그에서 확인하세요
+Minimize|최소화
+Maximize|최대화
+Restore down|이전 크기로
+Select all|모두 선택
+Deselect all|모두 선택 해제
+Select shown|표시된 항목 선택
+Deselect shown|표시된 항목 선택 해제
+Also delete developer files|개발 파일도 삭제
+View rule details|규칙 세부 정보 보기
+Opens its page on GitHub|GitHub 페이지 열기
+Show / Hide|표시 / 숨기기
+Quit|종료
+Desilt: scanning|Desilt · 검사 중
+Desilt: cleaning|Desilt · 정리 중
+Enable a rule base to start scanning|검사를 시작하려면 규칙 모음을 하나 이상 켜세요
+Empties your Recycle Bin on every fixed drive · Deleted items cannot be restored|모든 고정 드라이브에서 내 휴지통을 비우며 삭제한 항목은 복원할 수 없습니다
+Empties Recycle Bins for accounts without a profile on this PC, including removed accounts and accounts from other Windows installations or computers · Deleted items cannot be restored|삭제된 계정이나 다른 Windows 설치 또는 다른 컴퓨터의 계정 등 이 PC에 프로필이 없는 계정의 휴지통을 비우며 삭제한 항목은 복원할 수 없습니다
+Close Cargo before clearing cached archives (downloads may be needed and offline builds may fail)|먼저 Cargo를 종료하세요 (삭제한 압축 파일을 다시 다운로드해야 할 수 있으며 오프라인 빌드가 실패할 수 있습니다)
+Stop Go builds and tests before clearing the cache (Go may recompile packages)|먼저 Go 빌드와 테스트를 중지하세요 (패키지를 다시 컴파일해야 할 수 있습니다)
+Stop Gradle daemons before removing logs unchanged for at least 14 days, which may help diagnose build failures|먼저 Gradle 데몬을 중지하세요 (14일 이상 변경되지 않은 로그도 빌드 오류 진단에 유용할 수 있습니다)
+Close all JetBrains IDEs first as rebuilding caches may slow down the next startup|먼저 모든 JetBrains IDE를 닫으세요 (캐시를 다시 만들면 다음 시작이 느려질 수 있습니다)
+Close all JetBrains IDEs before removing rotated logs that may help diagnose problems|먼저 모든 JetBrains IDE를 닫으세요 (순환 보관된 로그가 문제 진단에 유용할 수 있습니다)
+Close all JetBrains IDEs before clearing temporary files unchanged for at least 7 days|먼저 모든 JetBrains IDE를 닫으세요 (7일 이상 변경되지 않은 임시 파일만 포함됩니다)
+Stop npm installs before clearing cached dependencies (downloads may be needed and offline installs may fail)|먼저 npm 설치를 중지하세요 (종속성을 다시 다운로드해야 할 수 있으며 오프라인 설치가 실패할 수 있습니다)
+Stop npm before removing logs that may help diagnose install failures|먼저 npm을 중지하세요 (로그는 설치 오류 진단에 도움이 됩니다)
+Close all npx tools first, even those with no activity recorded for 90 days, as they may still be in use and require another download|먼저 모든 npx 도구를 닫으세요(90일 동안 활동 기록이 없어도 사용 중일 수 있으며 다시 실행하려면 다운로드가 필요할 수 있습니다)
+Close pip before clearing cached HTTP responses (downloads may be needed and offline installs may fail)|먼저 pip를 닫으세요 (캐시된 HTTP 응답을 다시 다운로드해야 할 수 있으며 오프라인 설치가 실패할 수 있습니다)
+Stop builds and the sccache server before clearing the cache (later builds may need to recompile)|먼저 빌드와 sccache 서버를 중지하세요 (이후 빌드에서 다시 컴파일해야 할 수 있습니다)
+Stop vcpkg installs before removing packages that may need rebuilding or downloading again|먼저 vcpkg 설치를 중지하세요 (패키지를 다시 빌드하거나 다운로드해야 할 수 있습니다)
+Close Yarn Classic before clearing cached packages (downloads may be needed and offline installs may fail)|먼저 Yarn Classic을 닫으세요 (패키지를 다시 다운로드해야 할 수 있으며 오프라인 설치가 실패할 수 있습니다)
+Close NuGet and Visual Studio before removing cached responses older than 30 days that may need downloading again|NuGet과 Visual Studio를 닫으세요 (캐시된 지 30일이 지난 응답을 다시 다운로드해야 할 수 있습니다)
+Close VS Code before removing old logs that may help diagnose failures|먼저 VS Code를 닫으세요 (이전 로그가 오류 진단에 유용할 수 있습니다)
+Close rustup before clearing old incomplete downloads that may need to restart|rustup을 닫으세요 (이전에 완료하지 못한 다운로드를 처음부터 다시 시작해야 할 수 있습니다)
+Review the project before removing Node dependencies you may need to reinstall · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 먼저 프로젝트를 확인하세요(Node 종속성을 다시 설치해야 할 수 있습니다)
+Review the project first as Cargo will need to rebuild it · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 먼저 프로젝트를 확인하세요(Cargo가 프로젝트를 다시 빌드해야 합니다)
+Locally installed packages may be lost, so check the project before deleting its Python environment · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 Python 환경을 삭제하기 전에 프로젝트를 확인하세요(로컬에 설치한 패키지가 손실될 수 있습니다)
+Review the project before clearing bytecode that Python will regenerate · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 먼저 프로젝트를 확인하세요(Python이 바이트 코드를 다시 생성합니다)
+Review the project first as test run state and last failures may be lost · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 먼저 프로젝트를 확인하세요(테스트 실행 상태와 최근 실패 기록이 손실될 수 있습니다)
+Review the project first as Ruff will repeat its analysis · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 먼저 프로젝트를 확인하세요(Ruff가 다시 분석합니다)
+Review the project before removing compiled objects you may need to rebuild · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 먼저 프로젝트를 확인하세요(컴파일된 개체 파일을 다시 빌드해야 할 수 있습니다)
+Check each distribution archive first as it may be your only copy · No recorded artifact activity for 90 days|결과물에 90일간 활동 기록이 없어도 배포용 압축 파일이 유일한 사본일 수 있으므로 먼저 각 파일을 확인하세요
+System caches|시스템 캐시
+Application caches|앱 캐시
+Local cache rules for this system|이 시스템의 로컬 캐시 규칙
+Select application caches manually|앱 캐시 직접 선택
+Fast junk file cleaner for Linux|Linux용 빠른 불필요 파일 정리 도구
+Fast junk file cleaner for macOS|macOS용 빠른 불필요 파일 정리 도구
+Extract the new archive to update Desilt|새 압축 파일을 풀어 Desilt를 업데이트하세요
+Open the project page|프로젝트 페이지 열기
+cannot read `{}`: {}|‘{}’ 읽기 실패: {}
+No absolute application data directory is available|앱 데이터 디렉터리 절대 경로 없음
+%LocalAppData% is not set|%LocalAppData%가 설정되지 않음
+no folder was named for the log|로그 폴더가 지정되지 않음
+this rule base comes with the program and is published nowhere|이 규칙 모음은 프로그램에 포함되며 별도로 배포되지 않습니다
+the asking ended with no answer|응답 없이 요청 종료
+line {} [{}]: {}|{}행 [{}]: {}
+line {}: {}|{}행: {}
+`{}` is not a comment, an entry header or a `key=value` pair|‘{}’은(는) 주석, 항목 헤더 또는 `key=value` 쌍이 아닙니다
+`{}` is not a well formed `[name]` entry header|‘{}’은(는) 올바른 `[name]` 형식의 항목 헤더가 아닙니다
+key `{}` comes before the first entry header|첫 항목 헤더 앞에 ‘{}’ 키가 있습니다
+key `{}` is not known|알 수 없는 키 ‘{}’
+key `{}` is not supported yet|‘{}’ 키는 아직 지원되지 않습니다
+key `{}` sets something an earlier key of the entry already set|‘{}’ 키가 이 항목에서 이미 설정한 값을 다시 지정합니다
+key `{}` breaks the numbering of its kind, which has to go 1, 2, 3 without gaps|‘{}’ 키의 번호가 연속적이지 않으므로 같은 유형의 키에는 1, 2, 3 순서로 빠짐없이 번호를 지정하세요
+`{}={}`: {}|`{}={}`: {}
+the entry has no `FileKey` and no `RegKey`|항목에 `FileKey`와 `RegKey`가 모두 없음
+the entry has no `Detect` and no `DetectFile`|항목에 `Detect`와 `DetectFile`이 모두 없음
+expected `{}`, optionally followed by `{}` or `{}`|`{}` 필수(뒤에 `{}` 또는 `{}` 지정 가능)
+expected `{}` or `{}`|`{}` 또는 `{}` 필요
+expected `{}`, `{}` or `{}`|`{}`, `{}` 또는 `{}` 필요
+the registry path contains `{}`|레지스트리 경로에 `{}` 포함
+the path contains one of the characters {}|경로에 다음 문자 중 하나가 포함됨: {}
+the file is not XML: {}|XML 파일이 아님: {}
+the command `{}` is not one this program carries out, only `delete` is|`{}` 명령은 지원되지 않으며 `delete`만 실행할 수 있습니다
+the search `{}` is not one this program carries out|`{}` 검색은 지원되지 않습니다
+the action narrows what it deletes with `{}`, which this program cannot follow|지원되지 않는 `{}` 필터로 삭제 대상을 제한하는 작업입니다
+a variable of the path `{}` is not closed with `$$`|`{}` 경로의 변수가 `$$`로 닫히지 않음
+the variable `{}` is not defined for this operating system|이 운영 체제에는 ‘{}’ 변수가 정의되어 있지 않습니다
+the built-in variable `{}` cannot be redefined|기본 제공 변수 `{}`을(를) 다시 정의할 수 없습니다
+the glob variable `{}` must occupy a whole path component|와일드카드가 포함된 변수 `{}`는 경로 구성 요소 전체를 차지해야 합니다
+a Windows path component ends with whitespace|Windows 경로의 구성 요소가 공백 문자로 끝납니다
+the path `{}` names no file in a directory|`{}` 경로가 디렉터리 안의 파일을 지정하지 않음
+the path `{}` ends as a directory does where a file is asked for|`{}` 경로가 디렉터리로 끝나지만 파일이 필요합니다
+a single file is asked for by a name with a wildcard, `{}`|단일 파일 이름에 와일드카드 포함: `{}`
+the pattern `{}` has a set of characters in brackets|`{}` 패턴에 대괄호로 묶인 문자 집합 포함
+the path `{}` cannot be used: {}|`{}` 경로 사용 불가: {}
+variable `%{}%` has no value on this machine|이 컴퓨터에 `%{}%` 변수 값이 없음
+`{}` is not an absolute path|`{}`은(는) 절대 경로가 아닙니다
+`{}` has an unsafe path component|`{}`에 안전하지 않은 경로 구성 요소 포함
+`{}`: {}|`{}`: {}
+cannot read `{}`|`{}` 읽기 실패
+`{}` is protected and no rule may clean it|`{}`은(는) 보호되어 어떤 규칙으로도 삭제할 수 없습니다
+cannot delete `{}`|`{}` 삭제 실패
+cannot remove folder `{}`|`{}` 폴더 삭제 실패
+cannot create the journal `{}`: {}|`{}` 로그 생성 실패: {}
+the rule server did not answer in time|규칙 서버 응답 시간 초과
+the rule base is larger than {} bytes|규칙 모음이 {}바이트를 초과함
+the server of the rule base answered {}|규칙 서버 응답: {}
+cannot reach the rule base: {}|규칙 모음 연결 실패: {}
+the edition must appear in the first {} bytes of the rule base|규칙 모음의 처음 {}바이트 안에 버전이 있어야 합니다
+more than one rule is named `{}`|`{}` 이름을 가진 규칙이 여러 개입니다
+what came is the edition of {}, no newer than that of {}|받은 {} 버전이 {} 버전보다 최신이 아닙니다
+what came has {} rules where the rule base in use has {}|받은 규칙 수: {}, 현재 규칙 수: {}
+what came says it is {}, not {}|받은 규칙 모음의 이름은 {}, 예상한 이름은 {}입니다
+`{}` says it is {}, so it is not read as {}|`{}`의 이름이 {}이므로 {} 형식으로 읽지 않습니다
+`{}` has no rule in it|`{}`에 규칙 없음
+Could not find `{}` (download {} in Settings or use --rules)|프로그램 폴더와 저장소 루트에 `{}` 파일이 없으므로 설정에서 {} 항목을 다운로드하거나 --rules로 파일을 지정하세요
+the download ended with no answer|응답 없이 다운로드 종료
+there is no folder to keep it in|저장할 폴더 없음
+cannot keep it: {}|저장 실패: {}
+Could not read rule base {} at `{}`: {}|규칙 모음 {} 읽기 실패, 경로 `{}`: {}
+Could not read history in `{}`: {}|`{}` 기록 읽기 실패: {}
+Could not read Desilt Trash in `{}`: {}|`{}`의 Desilt 휴지통 읽기 실패: {}
+Could not permanently delete `{}`: {}|`{}` 영구 삭제 실패: {}
+Could not restore `{}`: {}|`{}` 복원 실패: {}
+Could not read the journal `{}`: {}|`{}` 로그 읽기 실패: {}
+the text contains a control character|텍스트에 제어 문자 포함
+the path is empty|경로가 비어 있음
+the path has a `%` that no second `%` closes|경로에 두 번째 %로 닫히지 않은 %가 있음
+the file mask is empty|파일 마스크가 비어 있음
+the file mask contains a path separator|파일 마스크에 경로 구분 기호 포함
+the registry path does not start with HKCR, HKCU, HKLM or HKU|레지스트리 경로가 HKCR, HKCU, HKLM 또는 HKU로 시작하지 않음
+the registry path names a whole hive, not a key inside it|레지스트리 경로가 내부 키 대신 하이브 전체를 지정함
+a flag follows the directory with no masks in between|디렉터리와 플래그 사이에 마스크 없음
+the flag is neither `RECURSE` nor `REMOVESELF`|플래그가 `RECURSE`도 `REMOVESELF`도 아님
+the registry value name is empty|레지스트리 값 이름이 비어 있음
+expected a whole number|정수 필요
+expected `True` or `False`|`True` 또는 `False` 필요
+unknown Developer filter|알 수 없는 Developer 필터
+the file is larger than 4194304 bytes|파일이 4194304바이트를 초과함
+the file does not open with a `cleaner`|파일이 `cleaner`로 시작하지 않음
+the cleaner does not support this operating system|이 정리 규칙은 현재 운영 체제를 지원하지 않습니다
+unsupported CleanerML path `{}` (use a specific folder under home or XDG)|지원하지 않는 CleanerML 경로 ‘{}’(홈 또는 XDG 디렉터리 아래의 하위 폴더를 지정하세요)
+the action has no path|작업에 경로 없음
+the variables of the path stand for more than 64 paths|변수를 확장하면 경로가 64개를 초과함
+the rule would have more than 1024 targets|규칙 대상이 1024개를 초과함
+none of its actions is one this program carries out|지원되는 작업이 없음
+what came is not text|받은 데이터가 텍스트가 아님
+what came does not say which edition it is|받은 데이터에 버전이 없음
+what came has no rule in it|받은 데이터에 규칙이 없음
+`{}` names no keys|`{}`에 키 지정 없음
+{} is not free, another program may hold it|{} 사용 불가(다른 프로그램에서 사용 중일 수 있음)
+Show Desilt|Desilt 표시
+Waiting for shortcut permission|단축키 권한 대기 중
+Global shortcut unavailable|전역 단축키 사용 불가
+Global shortcut: {}|전역 단축키: {}
+Show Desilt in the system tray|시스템 트레이에 Desilt 표시
+Rules for the same app appear together in scan results|검사 결과에서 같은 앱의 규칙을 함께 표시합니다
+Cleaning logs|정리 로그
+Kept|보존됨
+Unconfirmed|미확인
+Cleaning stopped|정리 중지됨
+Log incomplete|불완전한 로그
+Empty log|빈 로그
+Removed folder|제거한 폴더
+Required font: {}|필요한 글꼴: {}
+Other tools and locations|기타 도구 및 위치
+Inspect|확인
+Unused uv cache entries|사용하지 않는 uv 캐시
+Conda package archives|Conda 패키지 압축 파일
+Dangling Docker build cache|사용하지 않는 Docker 빌드 캐시
+Local Ollama models|로컬 Ollama 모델
+Cache size · {}|캐시 크기 · {}
+Estimated space · {}|확보 가능한 예상 공간 · {}
+Loaded|로드됨
+Idle|대기 중
+Nothing to remove|삭제할 항목이 없습니다
+Remove permanently without using Desilt Trash?|Desilt 휴지통을 거치지 않고 영구 삭제할까요?
+The size may change when the tool checks again|도구에서 다시 확인할 때 크기가 달라질 수 있습니다
+Tool not found|도구를 찾을 수 없습니다
+Local service unavailable|로컬 서비스를 사용할 수 없습니다
+The tool failed or returned invalid data|도구가 실패했거나 잘못된 데이터를 반환했습니다
+The operation timed out|작업 시간이 초과되었습니다
+Inspect the data again because it has changed|데이터가 변경되었으니 다시 확인하세요
+Operation complete|작업 완료
+Could not refresh|새로 고칠 수 없습니다
+Could not finish the record|로그 기록을 완료할 수 없습니다
+Only ordinary caches are eligible for automatic selection|일반 캐시만 자동으로 선택됩니다
+Review sensitive files|민감한 파일 선택 확인
+I reviewed the selected files, which may include site data, settings or recovery files|선택한 파일에 사이트 데이터, 설정 또는 복구 파일이 포함될 수 있음을 알고 파일을 검토했습니다
+Back to preferences|환경 설정으로 돌아가기
+Enable Developer in Settings to inspect caches|캐시를 확인하려면 설정에서 Developer를 켜세요
+Cleanup is disabled because this uv cache contains project environments|uv 캐시에 프로젝트 환경이 있어 정리를 사용할 수 없습니다
+Saving the cleaning log|정리 로그 저장 중
+Saving the cleaning log before closing|창을 닫기 전에 로그 저장 중

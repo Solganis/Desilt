@@ -1,0 +1,474 @@
+Settings|设置
+Browse rules|浏览规则
+Preferences|偏好设置
+History|历史记录
+Back to settings|返回设置
+Back to list|返回列表
+Back to rules|返回规则
+Rule bases|规则库
+Own rules|自定义规则
+Cleaning|清理
+Rule updates|规则更新
+Window|窗口
+Log folder|日志文件夹
+Theme|主题
+System|跟随系统
+Light|浅色
+Dark|深色
+Tray|系统托盘
+None|无
+Not here|此处没有
+Not downloaded|未下载
+Not loaded|未加载
+Default rules for Windows|Windows 默认规则
+Aggressive cleaning with manual rule selection|手动选择规则进行深度清理
+Select developer tool caches manually|手动选择开发工具缓存
+Add your own rules or override existing ones|添加自定义规则或覆盖现有规则
+Closing the window ends Desilt|关闭窗口时退出 Desilt
+Closing the window hides it in the tray|关闭窗口时隐藏到系统托盘
+Check GitHub manually|手动检查 GitHub
+Check GitHub at startup|启动时检查 GitHub
+Asking GitHub|正在检查 GitHub
+Rules are up to date|规则已是最新版本
+Use the installer or portable ZIP for app updates|请使用安装程序或便携版 ZIP 更新应用
+Open|打开
+Open log|打开日志
+Open settings|打开设置
+Change|更改
+Add|添加
+Check now|立即检查
+Check app|检查应用更新
+About Desilt|关于 Desilt
+Auto-update|自动更新
+Update manually from GitHub|从 GitHub 手动更新
+Check at start and install on exit|启动时检查，退出时安装
+Download|下载
+Update|更新
+Retry|重试
+Checking GitHub|正在检查 GitHub
+Restart & install|重启并安装
+Installing on exit|退出时安装
+Close|关闭
+Scan for junk files|扫描垃圾文件
+Nothing is deleted until you choose|由你决定要删除的内容
+No rules loaded|没有加载规则
+Check the rule bases in Settings|请在设置中检查规则库
+Scan|扫描
+Scan again|重新扫描
+Scanning|正在扫描
+files found|个已找到的文件
+progress|进度
+so far|目前为止
+Stopping|正在停止
+Finishing the current rule|正在完成当前规则
+Stop|停止
+The scan was stopped|扫描已停止
+Nothing found before the stop was kept|停止前的扫描结果未保留
+The scan failed|扫描失败
+The scan failed without deleting any files|扫描失败，未删除任何文件
+No junk found|未发现垃圾文件
+All|全部
+Selected|已选
+Junk|垃圾
+Personal|个人
+Unsorted|未分类
+Rule|规则
+Class|类别
+Files|文件
+Size|大小
+Path|路径
+Find a rule|查找规则
+Find a file|查找文件
+Choose a rule to see its files|选择规则以查看文件
+Sorting by size|正在按大小排序
+Exclude rule|排除规则
+Open folder|打开文件夹
+Always exclude file|始终排除此文件
+Always exclude folder|始终排除此文件夹
+Junk: caches, temporary files, logs|垃圾：缓存、临时文件、日志
+Personal: history, cookies, sessions (not selected by default)|个人：历史记录、Cookie、会话，默认不选中
+Unsorted: no category in the rule base (not selected by default)|未分类：规则库未指定类别，默认不选中
+Removing session data may sign you out|删除会话数据可能会让你退出登录
+Apps may need to rebuild or download these caches again|应用可能需要重新生成或下载这些缓存
+These records help diagnose past failures|这些记录有助于诊断过去的故障
+Previously visited items may disappear from your history|访问过的项目可能会从历史记录中消失
+Check the paths before cleaning because some files cannot be recreated|部分文件无法重新生成，请在清理前检查路径
+Language|语言
+Auto-selection|自动选择
+How auto-selection works|自动选择的工作方式
+Change profile|更改配置
+Desilt preselects reviewed rules unless they require your approval|Desilt 会预选已审核且无需单独确认的规则
+Desilt selects only eligible rules with “cache” in their name|在符合自动选择条件的规则中，Desilt 仅选择名称包含“cache”的规则
+You choose what to clean · Nothing is selected automatically|由你决定清理哪些文件 · 已关闭自动选择
+For browsers, only ordinary caches are preselected|对于浏览器，仅预选常规缓存
+Personal data, unclassified items and Developer rules require manual selection|个人数据、未分类项目和 Developer 规则需要手动选择
+Changing the profile requires a new scan|更改配置后需要重新扫描
+No files found|未找到文件
+Show all rules|显示所有规则
+No rules selected|未选择规则
+No Developer files found|Developer 规则未找到文件
+Selected manually|已手动选择
+Deselected manually|已手动取消选择
+Partially selected · Manual changes|已选择部分文件 · 已手动调整
+Automatically selected · Reviewed cache rule|已自动选择 · 已审核的缓存规则
+Automatically selected · Reviewed rule|已自动选择 · 已审核的规则
+Partially selected · Only ordinary caches|已选择部分文件 · 仅常规缓存
+Developer rules require manual selection|Developer 规则需要手动选择
+Not automatically selected · Personal data|未自动选择 · 个人数据
+Not automatically selected · Unclassified|未自动选择 · 未分类
+New or changed rule · Select manually|新增或更改的规则 · 请手动选择
+Requires manual selection|需要手动选择
+Not selected · Manual profile|未选择 · 当前配置为“手动”
+No ordinary browser caches found|未找到常规浏览器缓存
+Not selected · Caches only profile|未选择 · 当前配置为“仅缓存”
+Profile|配置
+Reviewed|已审核
+Caches only|仅缓存
+Manual|手动
+The profile sets the initial selection but never selects Developer rules|配置决定初始选择，始终不选中 Developer 规则
+Group rules by application|按应用分组规则
+Move files to Desilt Trash|移到 Desilt 回收站
+In History, restore files or delete them permanently to free up space|可在历史记录中恢复文件，或永久删除以释放空间
+Exclusions|排除项
+Add file|添加文件
+Add folder|添加文件夹
+Add project|添加项目
+Remove|移除
+Exclude|排除
+Include|包含
+Exclude rules in the list or results, or right-click a file to exclude it|在列表或结果中排除规则，或右键单击文件将其排除
+Enable Developer to find builds and dependencies with no activity for 90 days|启用 Developer 以查找 90 天无活动的构建产物和依赖项
+Desilt checks added projects for builds and dependencies inactive for 90 days|Desilt 会在已添加的项目中查找 90 天无活动的构建产物和依赖项
+No matching rules installed|没有匹配的已安装规则
+No cleaning history|暂无清理记录
+Restore file|恢复文件
+Restore|恢复
+Delete|删除
+Delete permanently|永久删除
+Cancel|取消
+Desilt Trash|Desilt 回收站
+Deleting files|正在删除文件
+Moving files to Desilt Trash|正在移到 Desilt 回收站
+files deleted|个已删除的文件
+size of deleted files|已删除文件大小
+files moved|个已移动的文件
+size in Desilt Trash|Desilt 回收站占用空间
+Files still take up space until you delete them from Desilt Trash in History|文件会继续占用空间，直到你在历史记录中将其从 Desilt 回收站删除
+No space freed · Restore files in Settings › History|可在设置 › 历史记录中恢复文件，未释放磁盘空间
+Desilt deletes files permanently without using the Recycle Bin and keeps protected files such as saved passwords and keys|Desilt 会永久删除文件，不会将其移入回收站，但会保留已保存的密码和密钥等受保护文件
+Desilt deletes only files from this scan and folders left empty where rules allow, skipping new, replaced or resized files|只删除本次扫描列出的文件，新增、被替换或大小有变化的文件将保留，仅在规则要求时删除清理后变空的文件夹
+Only the files the scan listed are deleted, so the totals can be lower than it showed|只删除扫描列出的文件，实际清理量可能较少
+Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt 回收站中的文件仍占用此驱动器的空间，可在历史记录中恢复或永久删除
+Only files on this drive with the same ID and size are moved, leaving folders in place|只能移动同一驱动器上文件 ID 和大小均未变化的文件，文件夹保留在原处
+I’ve closed the tools and stopped all builds|我已关闭工具并停止所有构建
+Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|同时清除以下来源的个人数据，如网站登录信息、历史记录和回收站内容：
+I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|我已确认以下规则会删除哪些内容，并同意使用作者标为危险的规则：
+Scan again to check for new or changed files and those no longer eligible for cleaning|请重新扫描以查看新增、已更改或不再符合清理条件的文件
+Unprocessed files were left in place|未处理的文件保持原样
+Use these rules|使用这些规则
+Downloading the rule base|正在下载规则库
+The rule base was not taken|未采用此规则库
+Managed caches|托管缓存
+Keyboard|键盘
+Scans or stops a scan|开始或停止扫描
+Stops what runs or empties the search|停止操作或清空搜索
+Goes to the search|转到搜索框
+Selects all visible rules|选择所有可见规则
+Asks before cleaning|清理前请求确认
+Closes the window|关闭窗口
+Fast junk file cleaner for Windows|适用于 Windows 的快速垃圾文件清理工具
+Version|版本
+Could not check running applications|无法检查正在运行的应用
+Clear search|清空搜索
+No rules match|无匹配规则
+A log write error stopped cleaning and may have left the last entries incomplete|因无法写入日志，清理已停止，最后几条记录可能不完整
+Cleaning stopped unexpectedly, so the totals and log may omit the last rule|清理意外停止，统计数据和日志可能不包含当时正在处理的规则
+ · not as in the rule base Desilt came with| · 与 Desilt 自带版本不同
+ · from| · 来源
+ · your own rule| · 自定义规则
+ · your own rule, in place of one of a rule base| · 替代规则库规则的自定义规则
+ · a rule of Desilt itself| · Desilt 内置规则
+Show|显示
+Hide|隐藏
+ that found nothing| · 无结果
+File action completed but the record could not be saved|文件操作已完成，但未能保存记录
+Inspection commands and project paths|检查命令和项目路径
+file|个文件
+rule|条规则
+folder|个文件夹
+problem|个问题
+issue|条提示
+junk rule|条清理规则
+more rule|条其他规则
+folder read error|个文件夹读取错误
+folder removal error|个文件夹删除错误
+unresolved path|个未解析的路径
+protected item|个受保护的项目
+and|和
+your own rules|自定义规则
+In|位置
+Off|关闭
+{} selected|已选择 {}
+Clean {}|清理 {}
+{} in {} · Found {}, {} in {}|已选 {}（{}），找到 {}，{}（{}）
+Move {} to Desilt Trash?|将 {} 移到 Desilt 回收站？
+Permanently delete {}?|永久删除 {}？
+Move to Trash · {}|移到回收站 · {}
+Delete {}|删除 {}
+Close matching apps first|请先关闭相关应用
+Nothing was deleted: {}|未删除任何文件：{}
+Last cleanup|上次清理
+Manage|管理
+{} of {} rules checked|已检查 {} / {} 条规则
+{} checked · Nothing to clean|已检查 {}，没有需要清理的内容
+Rule {} of {}|规则 {} / {}
+Moved to Desilt Trash ·|已移到 Desilt 回收站 ·
+Deleted|已删除
+Stopped · {}|已停止，{}
+{} could not be moved|{} 无法移动
+{} could not be deleted and was kept|{} 无法删除，已保留
+{} could not be deleted and were kept|{} 无法删除，已保留
+Cleaning incomplete · {} · See log|清理未完成，{}，详情请查看日志
+Log:|日志：
+Select file {}|选择文件 {}
+{} skipped|已跳过 {}
+Line {}|第 {} 行
+Outside a rule|规则之外
+Desilt could not read the following lines in the rule file|Desilt 无法读取规则文件中的以下行
+Desilt skips an entire rule if it cannot safely interpret every instruction|只要有一条指令无法安全解析，Desilt 就会跳过整条规则
+Missing file mask before {}|{} 前缺少文件掩码
+Expected a folder followed by a file mask|应为文件夹后跟文件掩码
+Unmatched % sign in the path|路径中的 % 不成对
+Invalid character in the path|路径中有无效字符
+Could not reach GitHub|无法连接 GitHub
+No published package found|未找到已发布的软件包
+Package verification failed|软件包验证失败
+Download failed|下载失败
+Could not start the installer|无法启动安装程序
+{} is up to date|{} 已是最新版本
+Desilt {} available · {}|有新版 Desilt {} · {}
+Downloading Desilt · {}%|正在下载 Desilt · {}%
+Desilt {} ready|Desilt {} 已就绪
+Edition of {} is out|{} 版已发布
+No answer: {}|无响应：{}
+Not opened: {}|无法打开：{}
+Not in the tray: {}|无法显示在托盘中：{}
+{} shows and hides it|按 {} 显示或隐藏
+{} of {}|{} / {}
+{} is available in Settings|可在设置中获取 {}
+{} are available in Settings|可在设置中获取 {}
+{}: {} new, {} changed, {} gone|{}：新增 {}，更改 {}，移除 {}
+{} new or changed since Desilt was built · Select them manually|{} 在 Desilt 构建后新增或更改，请手动选择
+The authors call these rules dangerous and aggressive, so all start unchecked until you review what each one deletes|作者认为这些规则危险且激进，因此默认全部未选中，请在选择前逐条检查删除范围
+The authors of {} call these rules dangerous, so check what this rule deletes before selecting it|{} 的作者认为这些规则有危险，请在选择前确认这条规则会删除哪些内容
+From {}: {}|来源 {}：{}
+{} could not be read: {}|无法读取 {}：{}
+View details|查看详情
+Copy path|复制路径
+Copied|已复制
+Protected files are kept|受保护的项目不会被删除
+{} could not be examined, so every recursive target was skipped|无法检查 {}，已跳过所有递归目标
+Desilt Trash unavailable · {}|Desilt 回收站不可用 · {}
+Unreadable Desilt Trash records · {}|无法读取的 Desilt 回收站记录 · {}
+Could not save settings to {} · {}|无法将设置保存到 {}，{}
+Your own rules were not loaded: {}|未加载自定义规则：{}
+{} was not loaded: {}|未加载 {}：{}
+{} of {} left out: a rule base before it has rules of those names|已跳过 {} / {}：前面的规则库中有同名规则
+{} in your own rules, the first: {}|自定义规则中有 {}，第一条：{}
+, {} in place of others|，其中 {} 替代其他规则
+Auto-update Desilt|自动更新 Desilt
+Ask at start|启动时检查
+Keep in the tray|保留在系统托盘
+Use {}|使用 {}
+Also delete personal data|同时删除个人数据
+Also delete with rules called dangerous|也使用标为危险的规则删除
+Incomplete results|结果不完整
+Could not read local data|无法读取本地数据
+No log folder|没有日志文件夹
+No local folder for Desilt Trash|没有可供 Desilt 回收站使用的本地文件夹
+Preview limited to the first 32 KiB · Open the log for the full record|预览仅显示前 32 KiB，请打开日志查看完整记录
+Minimize|最小化
+Maximize|最大化
+Restore down|向下还原
+Select all|全选
+Deselect all|取消全选
+Select shown|选择显示的规则
+Deselect shown|取消选择显示的规则
+Also delete developer files|同时删除开发文件
+View rule details|查看规则详情
+Opens its page on GitHub|打开 GitHub 页面
+Show / Hide|显示 / 隐藏
+Quit|退出
+Desilt: scanning|Desilt · 正在扫描
+Desilt: cleaning|Desilt · 正在清理
+Enable a rule base to start scanning|请至少启用一个规则库以开始扫描
+Empties your Recycle Bin on every fixed drive · Deleted items cannot be restored|清空所有固定驱动器上你账户的回收站，删除后无法恢复
+Empties Recycle Bins for accounts without a profile on this PC, including removed accounts and accounts from other Windows installations or computers · Deleted items cannot be restored|清空本机上没有用户配置文件的账户的回收站，包括已删除的账户及其他 Windows 系统或计算机上的账户，删除后无法恢复
+Close Cargo before clearing cached archives (downloads may be needed and offline builds may fail)|请先关闭 Cargo，删除的归档可能需要重新下载，离线构建可能失败
+Stop Go builds and tests before clearing the cache (Go may recompile packages)|请先停止 Go 构建和测试，Go 可能需要重新编译软件包
+Stop Gradle daemons before removing logs unchanged for at least 14 days, which may help diagnose build failures|请先停止 Gradle 守护进程，至少 14 天未更改的日志可能有助于诊断构建故障
+Close all JetBrains IDEs first as rebuilding caches may slow down the next startup|请先关闭所有 JetBrains IDE，重建缓存可能会导致下次启动变慢
+Close all JetBrains IDEs before removing rotated logs that may help diagnose problems|请先关闭所有 JetBrains IDE，轮换保存的日志可能有助于诊断问题
+Close all JetBrains IDEs before clearing temporary files unchanged for at least 7 days|请先关闭所有 JetBrains IDE，仅包含至少 7 天未更改的临时文件
+Stop npm installs before clearing cached dependencies (downloads may be needed and offline installs may fail)|请先停止 npm 安装，删除缓存的依赖项后可能需要重新下载，导致离线安装失败
+Stop npm before removing logs that may help diagnose install failures|请先停止 npm，日志有助于诊断安装故障
+Close all npx tools first, even those with no activity recorded for 90 days, as they may still be in use and require another download|请先关闭所有 npx 工具，即使 90 天没有活动记录，已安装的工具仍可能在使用，再次运行时可能需要重新下载
+Close pip before clearing cached HTTP responses (downloads may be needed and offline installs may fail)|请先关闭 pip，删除缓存的 HTTP 响应后可能需要重新下载，导致离线安装失败
+Stop builds and the sccache server before clearing the cache (later builds may need to recompile)|请先停止构建和 sccache 服务器，后续构建可能需要重新编译
+Stop vcpkg installs before removing packages that may need rebuilding or downloading again|请先停止 vcpkg 安装，软件包可能需要重新构建或下载
+Close Yarn Classic before clearing cached packages (downloads may be needed and offline installs may fail)|请先关闭 Yarn Classic，删除缓存的软件包后可能需要重新下载，导致离线安装失败
+Close NuGet and Visual Studio before removing cached responses older than 30 days that may need downloading again|请关闭 NuGet 和 Visual Studio，缓存超过 30 天的响应可能需要重新下载
+Close VS Code before removing old logs that may help diagnose failures|请先关闭 VS Code，旧日志可能有助于诊断故障
+Close rustup before clearing old incomplete downloads that may need to restart|请关闭 rustup，之前未完成的下载可能需要重新开始
+Review the project before removing Node dependencies you may need to reinstall · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，请先检查此项目，删除后可能需要重新安装 Node 依赖项
+Review the project first as Cargo will need to rebuild it · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，请先检查此项目，删除后 Cargo 需要重新构建项目
+Locally installed packages may be lost, so check the project before deleting its Python environment · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，删除 Python 环境可能导致本地安装的软件包丢失，请先检查此项目
+Review the project before clearing bytecode that Python will regenerate · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，请先检查此项目，删除后 Python 将重新生成字节码
+Review the project first as test run state and last failures may be lost · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，删除后可能丢失测试运行状态和最近的失败记录，请先检查此项目
+Review the project first as Ruff will repeat its analysis · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，请先检查此项目，删除后 Ruff 将重新分析
+Review the project before removing compiled objects you may need to rebuild · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，请先检查此项目，删除后可能需要重新构建已编译的目标文件
+Check each distribution archive first as it may be your only copy · No recorded artifact activity for 90 days|这些产物已有 90 天无活动记录，分发归档可能是唯一的副本，请先逐个检查
+System caches|系统缓存
+Application caches|应用缓存
+Local cache rules for this system|此系统的本地缓存规则
+Select application caches manually|手动选择应用缓存
+Fast junk file cleaner for Linux|适用于 Linux 的快速垃圾文件清理工具
+Fast junk file cleaner for macOS|适用于 macOS 的快速垃圾文件清理工具
+Extract the new archive to update Desilt|解压新归档以更新 Desilt
+Open the project page|打开项目页面
+cannot read `{}`: {}|无法读取“{}”：{}
+No absolute application data directory is available|没有可用的应用数据目录绝对路径
+%LocalAppData% is not set|未设置 %LocalAppData%
+no folder was named for the log|未指定日志文件夹
+this rule base comes with the program and is published nowhere|此规则库随程序提供，未单独发布
+the asking ended with no answer|请求结束，未收到响应
+line {} [{}]: {}|第 {} 行 [{}]：{}
+line {}: {}|第 {} 行：{}
+`{}` is not a comment, an entry header or a `key=value` pair|“{}”不是注释、条目标题或 `key=value` 键值对
+`{}` is not a well formed `[name]` entry header|“{}”不符合 `[name]` 条目标题格式
+key `{}` comes before the first entry header|键“{}”出现在首个条目标题之前
+key `{}` is not known|未知键“{}”
+key `{}` is not supported yet|暂不支持键“{}”
+key `{}` sets something an earlier key of the entry already set|键“{}”重复设置了此条目中已设置的值
+key `{}` breaks the numbering of its kind, which has to go 1, 2, 3 without gaps|键“{}”的同类编号必须从 1、2、3 连续递增，不能跳号
+`{}={}`: {}|`{}={}`：{}
+the entry has no `FileKey` and no `RegKey`|条目中没有 `FileKey` 或 `RegKey`
+the entry has no `Detect` and no `DetectFile`|条目中没有 `Detect` 或 `DetectFile`
+expected `{}`, optionally followed by `{}` or `{}`|应为 `{}`，后面可跟 `{}` 或 `{}`
+expected `{}` or `{}`|应为 `{}` 或 `{}`
+expected `{}`, `{}` or `{}`|应为 `{}`、`{}` 或 `{}`
+the registry path contains `{}`|注册表路径包含 `{}`
+the path contains one of the characters {}|路径包含以下字符之一：{}
+the file is not XML: {}|文件不是 XML：{}
+the command `{}` is not one this program carries out, only `delete` is|不支持命令 `{}`，仅支持 `delete`
+the search `{}` is not one this program carries out|不支持搜索方式 `{}`
+the action narrows what it deletes with `{}`, which this program cannot follow|操作使用不支持的 `{}` 限制删除范围
+a variable of the path `{}` is not closed with `$$`|路径 `{}` 中的变量未以 `$$` 结束
+the variable `{}` is not defined for this operating system|此操作系统未定义变量“{}”
+the built-in variable `{}` cannot be redefined|无法重新定义内置变量 `{}`
+the glob variable `{}` must occupy a whole path component|含通配符的变量 `{}` 必须占据完整的路径段
+a Windows path component ends with whitespace|Windows 路径中的某个名称以空白字符结尾
+the path `{}` names no file in a directory|路径 `{}` 未指定目录中的文件
+the path `{}` ends as a directory does where a file is asked for|路径 `{}` 以目录结尾，此处需要文件
+a single file is asked for by a name with a wildcard, `{}`|单个文件名包含通配符：`{}`
+the pattern `{}` has a set of characters in brackets|模式 `{}` 包含方括号字符集
+the path `{}` cannot be used: {}|无法使用路径 `{}`：{}
+variable `%{}%` has no value on this machine|此计算机上未设置变量 `%{}%`
+`{}` is not an absolute path|`{}` 不是绝对路径
+`{}` has an unsafe path component|`{}` 含有不安全的路径部分
+`{}`: {}|`{}`：{}
+cannot read `{}`|无法读取 `{}`
+`{}` is protected and no rule may clean it|`{}` 受保护，任何规则都不能删除
+cannot delete `{}`|无法删除 `{}`
+cannot remove folder `{}`|无法删除文件夹 `{}`
+cannot create the journal `{}`: {}|无法创建日志 `{}`：{}
+the rule server did not answer in time|规则服务器响应超时
+the rule base is larger than {} bytes|规则库超过 {} 字节
+the server of the rule base answered {}|规则服务器返回 {}
+cannot reach the rule base: {}|无法访问规则库：{}
+the edition must appear in the first {} bytes of the rule base|版本必须出现在规则库的前 {} 字节中
+more than one rule is named `{}`|多条规则名为 `{}`
+what came is the edition of {}, no newer than that of {}|收到的 {} 版不比 {} 版新
+what came has {} rules where the rule base in use has {}|收到 {} 条规则，当前使用的规则库有 {} 条
+what came says it is {}, not {}|收到的规则库自称为 {}，预期为 {}
+`{}` says it is {}, so it is not read as {}|`{}` 自称为 {}，因此未按 {} 读取
+`{}` has no rule in it|`{}` 不包含规则
+Could not find `{}` (download {} in Settings or use --rules)|程序目录和源码根目录中均未找到 `{}`，请在设置中下载 {}，或使用 --rules 指定文件
+the download ended with no answer|下载结束，未收到响应
+there is no folder to keep it in|没有可供保存的文件夹
+cannot keep it: {}|无法保存：{}
+Could not read rule base {} at `{}`: {}|无法读取规则库 {}，路径 `{}`：{}
+Could not read history in `{}`: {}|无法读取 `{}` 中的历史记录：{}
+Could not read Desilt Trash in `{}`: {}|无法读取 `{}` 中的 Desilt 回收站：{}
+Could not permanently delete `{}`: {}|无法永久删除 `{}`：{}
+Could not restore `{}`: {}|无法恢复 `{}`：{}
+Could not read the journal `{}`: {}|无法读取日志 `{}`：{}
+the text contains a control character|文本包含控制字符
+the path is empty|路径为空
+the path has a `%` that no second `%` closes|路径中的 % 缺少对应的结束符 %
+the file mask is empty|文件掩码为空
+the file mask contains a path separator|文件掩码包含路径分隔符
+the registry path does not start with HKCR, HKCU, HKLM or HKU|注册表路径未以 HKCR、HKCU、HKLM 或 HKU 开头
+the registry path names a whole hive, not a key inside it|注册表路径指向整个配置单元，而非其中的键
+a flag follows the directory with no masks in between|目录和标志之间缺少掩码
+the flag is neither `RECURSE` nor `REMOVESELF`|标志不是 `RECURSE` 或 `REMOVESELF`
+the registry value name is empty|注册表值名称为空
+expected a whole number|应为整数
+expected `True` or `False`|应为 `True` 或 `False`
+unknown Developer filter|未知的 Developer 筛选器
+the file is larger than 4194304 bytes|文件超过 4194304 字节
+the file does not open with a `cleaner`|文件未以 `cleaner` 开头
+the cleaner does not support this operating system|此清理规则不支持当前操作系统
+unsupported CleanerML path `{}` (use a specific folder under home or XDG)|不支持 CleanerML 路径“{}”（请指定用户主目录或 XDG 目录下的子文件夹）
+the action has no path|操作未指定路径
+the variables of the path stand for more than 64 paths|变量展开后超过 64 个路径
+the rule would have more than 1024 targets|此规则的目标将超过 1024 个
+none of its actions is one this program carries out|此程序不支持其中的任何操作
+what came is not text|收到的内容不是文本
+what came does not say which edition it is|收到的内容未注明版本
+what came has no rule in it|收到的内容没有规则
+`{}` names no keys|`{}` 未指定按键
+{} is not free, another program may hold it|{} 不可用，可能被其他程序占用
+Show Desilt|显示 Desilt
+Waiting for shortcut permission|正在等待快捷键权限
+Global shortcut unavailable|全局快捷键不可用
+Global shortcut: {}|全局快捷键：{}
+Show Desilt in the system tray|在系统托盘显示 Desilt
+Rules for the same app appear together in scan results|扫描结果中同一应用的规则会显示在一起
+Cleaning logs|清理日志
+Kept|已保留
+Unconfirmed|未确认
+Cleaning stopped|清理已停止
+Log incomplete|日志不完整
+Empty log|空日志
+Removed folder|已删除文件夹
+Required font: {}|所需字体：{}
+Other tools and locations|其他工具和位置
+Inspect|检查
+Unused uv cache entries|未使用的 uv 缓存
+Conda package archives|Conda 软件包归档
+Dangling Docker build cache|未使用的 Docker 构建缓存
+Local Ollama models|本地 Ollama 模型
+Cache size · {}|缓存大小 · {}
+Estimated space · {}|预计可释放 {}
+Loaded|已加载
+Idle|空闲
+Nothing to remove|没有可删除的内容
+Remove permanently without using Desilt Trash?|跳过 Desilt 回收站并永久删除？
+The size may change when the tool checks again|工具重新检查时，大小可能会变化
+Tool not found|未找到工具
+Local service unavailable|本地服务不可用
+The tool failed or returned invalid data|工具运行失败或返回的数据无效
+The operation timed out|操作超时
+Inspect the data again because it has changed|数据已更改，请重新检查
+Operation complete|操作完成
+Could not refresh|无法刷新
+Could not finish the record|无法完成日志记录
+Only ordinary caches are eligible for automatic selection|仅自动选择常规缓存
+Review sensitive files|确认敏感文件
+I reviewed the selected files, which may include site data, settings or recovery files|我已检查所选文件，其中可能包含网站数据、设置或恢复文件
+Back to preferences|返回偏好设置
+Enable Developer in Settings to inspect caches|请在设置中启用 Developer 以检查缓存
+Cleanup is disabled because this uv cache contains project environments|uv 缓存包含项目环境，已禁用清理
+Saving the cleaning log|正在保存清理日志
+Saving the cleaning log before closing|正在保存日志，完成后将关闭窗口

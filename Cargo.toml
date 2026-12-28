@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/cli", "crates/gui", "crates/update"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.101"
+authors = ["Solganis <solganis.dev@gmail.com>"]
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+desilt-core = { path = "crates/core" }
+desilt-update = { path = "crates/update" }
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "default_fonts"] }
+proptest = "1.12.0"
+rstest = "0.29.1"
+tempfile = "3.27.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+allow_attributes_without_reason = "warn"
+dbg_macro = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"

@@ -1,0 +1,21 @@
+[package]
+name = "desilt-update"
+description = "Check for a newer Winapp2 rule base and its download"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+desilt-core.workspace = true
+thiserror = "2.0.24"
+ureq = { version = "3.6.1", default-features = false, features = ["native-tls", "win-system-proxy"] }
+
+[dev-dependencies]
+rstest.workspace = true
+tempfile.workspace = true

@@ -1,0 +1,474 @@
+Settings|Einstellungen
+Browse rules|Regelliste
+Preferences|Optionen
+History|Verlauf
+Back to settings|Zu den Einstellungen
+Back to list|Zur Liste
+Back to rules|Zu den Regeln
+Rule bases|Regelquellen
+Own rules|Eigene Regeln
+Cleaning|Bereinigung
+Rule updates|Regelupdates
+Window|Fenster
+Log folder|Protokollordner
+Theme|Design
+System|System
+Light|Hell
+Dark|Dunkel
+Tray|Infobereich
+None|Keine
+Not here|Fehlt
+Not downloaded|Nicht heruntergeladen
+Not loaded|Laden fehlgeschlagen
+Default rules for Windows|Standardregeln für Windows
+Aggressive cleaning with manual rule selection|Aggressive Bereinigung mit manueller Regelauswahl
+Select developer tool caches manually|Entwickler-Caches manuell auswählen
+Add your own rules or override existing ones|Ergänzen oder ersetzen Regeln aus den Quellen
+Closing the window ends Desilt|Beim Schließen des Fensters wird Desilt beendet
+Closing the window hides it in the tray|Beim Schließen wird Desilt in den Infobereich minimiert
+Check GitHub manually|Manuell auf GitHub prüfen
+Check GitHub at startup|Beim Start auf GitHub prüfen
+Asking GitHub|GitHub wird geprüft
+Rules are up to date|Regeln sind aktuell
+Use the installer or portable ZIP for app updates|Zum Aktualisieren Installer oder ZIP-Datei verwenden
+Open|Öffnen
+Open log|Protokoll öffnen
+Open settings|Einstellungen
+Change|Ändern
+Add|Hinzufügen
+Check now|Jetzt prüfen
+Check app|App prüfen
+About Desilt|Über Desilt
+Auto-update|Auto-Update
+Update manually from GitHub|Manuell über GitHub aktualisieren
+Check at start and install on exit|Beim Start prüfen, beim Beenden installieren
+Download|Herunterladen
+Update|Aktualisieren
+Retry|Wiederholen
+Checking GitHub|GitHub wird geprüft
+Restart & install|Installieren & neu starten
+Installing on exit|Installation beim Beenden
+Close|Schließen
+Scan for junk files|Nach Datenmüll suchen
+Nothing is deleted until you choose|Sie entscheiden, welche Dateien gelöscht werden
+No rules loaded|Keine Regeln geladen
+Check the rule bases in Settings|Prüfen Sie die Regelquellen in den Einstellungen
+Scan|Scannen
+Scan again|Erneut scannen
+Scanning|Scan läuft
+files found|Dateien gefunden
+progress|Fortschritt
+so far|bisher gesamt
+Stopping|Scan wird gestoppt
+Finishing the current rule|Aktuelle Regel wird abgeschlossen
+Stop|Stoppen
+The scan was stopped|Scan gestoppt
+Nothing found before the stop was kept|Die bisherigen Ergebnisse wurden verworfen
+The scan failed|Scan fehlgeschlagen
+The scan failed without deleting any files|Der Scan ist fehlgeschlagen, ohne Dateien zu löschen
+No junk found|Kein Datenmüll gefunden
+All|Alle
+Selected|Ausgewählt
+Junk|Datenmüll
+Personal|Persönlich
+Unsorted|Sonstige
+Rule|Regel
+Class|Kategorie
+Files|Dateien
+Size|Größe
+Path|Pfad
+Find a rule|Regelname
+Find a file|Dateiname
+Choose a rule to see its files|Wählen Sie eine Regel, um ihre Dateien zu sehen
+Sorting by size|Nach Größe sortieren
+Exclude rule|Regel ausschließen
+Open folder|Ordner öffnen
+Always exclude file|Datei immer ausschließen
+Always exclude folder|Ordner immer ausschließen
+Junk: caches, temporary files, logs|Datenmüll · Caches, temporäre Dateien und Protokolle
+Personal: history, cookies, sessions (not selected by default)|Persönlich · Verlauf, Cookies und Sitzungen · Nicht vorausgewählt
+Unsorted: no category in the rule base (not selected by default)|Sonstige · ohne Kategorie in der Regelquelle · Nicht vorausgewählt
+Removing session data may sign you out|Nach dem Löschen von Sitzungsdaten müssen Sie sich möglicherweise erneut anmelden
+Apps may need to rebuild or download these caches again|Programme müssen diese Caches eventuell neu erstellen oder herunterladen
+These records help diagnose past failures|Diese Einträge helfen bei der späteren Fehlersuche
+Previously visited items may disappear from your history|Früher geöffnete Einträge können aus dem Verlauf verschwinden
+Check the paths before cleaning because some files cannot be recreated|Prüfen Sie vor der Bereinigung die Pfade, da sich manche Dateien nicht neu erstellen lassen
+Language|Sprache
+Auto-selection|Automatische Auswahl
+How auto-selection works|So funktioniert die automatische Auswahl
+Change profile|Profil ändern
+Desilt preselects reviewed rules unless they require your approval|Desilt wählt geprüfte Regeln vor, sofern sie keine gesonderte Zustimmung erfordern
+Desilt selects only eligible rules with “cache” in their name|Von den für die Vorauswahl zugelassenen Regeln wählt Desilt nur solche mit „cache“ im Namen aus
+You choose what to clean · Nothing is selected automatically|Sie entscheiden, was bereinigt wird · Keine automatische Auswahl
+For browsers, only ordinary caches are preselected|Bei Browsern werden nur gewöhnliche Caches vorausgewählt
+Personal data, unclassified items and Developer rules require manual selection|Persönliche Daten, Sonstiges und Developer-Regeln wählen Sie manuell aus
+Changing the profile requires a new scan|Nach einem Profilwechsel ist ein neuer Scan erforderlich
+No files found|Keine Dateien gefunden
+Show all rules|Alle Regeln anzeigen
+No rules selected|Keine Regeln ausgewählt
+No Developer files found|Keine Dateien für Developer gefunden
+Selected manually|Manuell ausgewählt
+Deselected manually|Manuell abgewählt
+Partially selected · Manual changes|Teilweise ausgewählt · Manuell geändert
+Automatically selected · Reviewed cache rule|Automatisch ausgewählt · Geprüfte Cache-Regel
+Automatically selected · Reviewed rule|Automatisch ausgewählt · Geprüfte Regel
+Partially selected · Only ordinary caches|Teilweise ausgewählt · Nur gewöhnliche Caches
+Developer rules require manual selection|Developer-Regeln müssen manuell ausgewählt werden
+Not automatically selected · Personal data|Nicht automatisch ausgewählt · Persönliche Daten
+Not automatically selected · Unclassified|Nicht automatisch ausgewählt · Ohne Kategorie
+New or changed rule · Select manually|Neue oder geänderte Regel · Manuell auswählen
+Requires manual selection|Manuelle Auswahl erforderlich
+Not selected · Manual profile|Nicht ausgewählt · Profil „Manuell“
+No ordinary browser caches found|Keine gewöhnlichen Browser-Caches gefunden
+Not selected · Caches only profile|Nicht ausgewählt · Profil „Nur Caches“
+Profile|Profil
+Reviewed|Geprüft
+Caches only|Nur Caches
+Manual|Manuell
+The profile sets the initial selection but never selects Developer rules|Das Profil legt die Vorauswahl fest und lässt Developer-Regeln immer abgewählt
+Group rules by application|Regeln nach Programm gruppieren
+Move files to Desilt Trash|Dateien in den Desilt-Papierkorb verschieben
+In History, restore files or delete them permanently to free up space|Im Verlauf können Sie Dateien wiederherstellen oder endgültig löschen, um Platz freizugeben
+Exclusions|Ausschlüsse
+Add file|Datei hinzufügen
+Add folder|Ordner hinzufügen
+Add project|Projekt hinzufügen
+Remove|Entfernen
+Exclude|Ausschließen
+Include|Einbeziehen
+Exclude rules in the list or results, or right-click a file to exclude it|Schließen Sie Regeln in der Liste oder den Ergebnissen aus, Dateien per Rechtsklick
+Enable Developer to find builds and dependencies with no activity for 90 days|Aktivieren Sie Developer, um Builds und Abhängigkeiten ohne Aktivität seit 90 Tagen zu finden
+Desilt checks added projects for builds and dependencies inactive for 90 days|Desilt sucht in hinzugefügten Projekten nach Builds und Abhängigkeiten, die seit 90 Tagen inaktiv sind
+No matching rules installed|Keine passenden Regeln installiert
+No cleaning history|Keine Bereinigungen im Verlauf
+Restore file|Wiederherstellen
+Restore|Wiederherstellen
+Delete|Löschen
+Delete permanently|Endgültig löschen
+Cancel|Abbrechen
+Desilt Trash|Desilt-Papierkorb
+Deleting files|Dateien werden gelöscht
+Moving files to Desilt Trash|Dateien werden in den Desilt-Papierkorb verschoben
+files deleted|Dateien gelöscht
+size of deleted files|Größe gelöschter Dateien
+files moved|Dateien verschoben
+size in Desilt Trash|Größe im Desilt-Papierkorb
+Files still take up space until you delete them from Desilt Trash in History|Dateien belegen Platz, bis Sie sie im Verlauf aus dem Desilt-Papierkorb löschen
+No space freed · Restore files in Settings › History|Dateien unter Einstellungen › Verlauf wiederherstellen · Der Speicherplatz bleibt belegt
+Desilt deletes files permanently without using the Recycle Bin and keeps protected files such as saved passwords and keys|Desilt löscht Dateien endgültig am Papierkorb vorbei, behält aber geschützte Dateien wie gespeicherte Passwörter und Schlüssel
+Desilt deletes only files from this scan and folders left empty where rules allow, skipping new, replaced or resized files|Desilt löscht nur Dateien aus diesem Scan und je nach Regel auch dadurch geleerte Ordner, lässt aber neue, ersetzte oder in der Größe veränderte Dateien unangetastet
+Only the files the scan listed are deleted, so the totals can be lower than it showed|Die Gesamtwerte können niedriger ausfallen, da nur Dateien aus diesem Scan gelöscht werden
+Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Die Dateien im Desilt-Papierkorb belegen weiterhin Platz und lassen sich im Verlauf wiederherstellen oder endgültig löschen
+Only files on this drive with the same ID and size are moved, leaving folders in place|Desilt lässt Ordner an ihrem Platz und verschiebt nur Dateien auf diesem Laufwerk mit unveränderter ID und Größe
+I’ve closed the tools and stopped all builds|Ich habe die Entwicklungswerkzeuge geschlossen und alle Builds gestoppt
+Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Auch persönliche Daten löschen, etwa Website-Anmeldungen, Verlauf und Papierkorbinhalt:
+I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Ich habe geprüft, was diese Regeln löschen, und stimme ihrer Verwendung zu, obwohl die Autoren sie als gefährlich einstufen:
+Scan again to check for new or changed files and those no longer eligible for cleaning|Starten Sie einen neuen Scan, um neue oder geänderte Dateien und solche zu prüfen, die nicht mehr für die Bereinigung infrage kommen
+Unprocessed files were left in place|Noch nicht bearbeitete Dateien blieben unverändert
+Use these rules|Regeln übernehmen
+Downloading the rule base|Regelquelle wird heruntergeladen
+The rule base was not taken|Regelquelle nicht übernommen
+Managed caches|Verwaltete Caches
+Keyboard|Tastenkürzel
+Scans or stops a scan|Scan starten oder stoppen
+Stops what runs or empties the search|Vorgang stoppen oder Suche leeren
+Goes to the search|Zum Suchfeld wechseln
+Selects all visible rules|Alle sichtbaren Regeln auswählen
+Asks before cleaning|Bestätigung zur Bereinigung öffnen
+Closes the window|Fenster schließen
+Fast junk file cleaner for Windows|Schnelle Bereinigung für Windows
+Version|Version
+Could not check running applications|Laufende Programme konnten nicht geprüft werden
+Clear search|Suche leeren
+No rules match|Keine passenden Regeln für
+A log write error stopped cleaning and may have left the last entries incomplete|Ein Schreibfehler im Protokoll hat die Bereinigung gestoppt und die letzten Einträge sind möglicherweise unvollständig
+Cleaning stopped unexpectedly, so the totals and log may omit the last rule|Nach dem unerwarteten Abbruch der Bereinigung kann die letzte Regel in den Gesamtwerten und im Protokoll fehlen
+ · not as in the rule base Desilt came with| · weicht von der mitgelieferten Regel ab
+ · from| · aus
+ · your own rule| · eigene Regel
+ · your own rule, in place of one of a rule base| · eigene Regel statt einer Regel aus der Quelle
+ · a rule of Desilt itself| · integrierte Desilt-Regel
+Show|Einblenden
+Hide|Ausblenden
+ that found nothing| ohne Treffer
+File action completed but the record could not be saved|Die Dateiaktion wurde abgeschlossen, aber der Eintrag konnte nicht gespeichert werden
+Inspection commands and project paths|Prüfbefehle und Projektpfade
+file|Datei/Dateien
+rule|Regel/Regeln
+folder|Ordner/Ordner
+problem|Problem/Probleme
+issue|Hinweis/Hinweise
+junk rule|Bereinigungsregel/Bereinigungsregeln
+more rule|weitere Regel/weitere Regeln
+folder read error|Fehler beim Lesen von Ordnern/Fehler beim Lesen von Ordnern
+folder removal error|Fehler beim Entfernen von Ordnern/Fehler beim Entfernen von Ordnern
+unresolved path|nicht aufgelöster Pfad/nicht aufgelöste Pfade
+protected item|geschütztes Element/geschützte Elemente
+and|und
+your own rules|eigene Regeln
+In|In
+Off|Aus
+{} selected|Ausgewählt · {}
+Clean {}|Bereinigen · {}
+{} in {} · Found {}, {} in {}|Ausgewählt · {} ({}) · Gefunden · {}, {} ({})
+Move {} to Desilt Trash?|{} in den Desilt-Papierkorb verschieben?
+Permanently delete {}?|{} endgültig löschen?
+Move to Trash · {}|In den Papierkorb · {}
+Delete {}|Löschen · {}
+Close matching apps first|Betroffene Programme schließen
+Nothing was deleted: {}|Es wurde nichts gelöscht · {}
+Last cleanup|Letzte Bereinigung
+Manage|Verwalten
+{} of {} rules checked|Geprüfte Regeln · {} von {}
+{} checked · Nothing to clean|{} geprüft · Nichts zu bereinigen
+Rule {} of {}|Regel {} von {}
+Moved to Desilt Trash ·|Im Desilt-Papierkorb ·
+Deleted|Gelöscht
+Stopped · {}|Gestoppt · {}
+{} could not be moved|Nicht verschoben · {}
+{} could not be deleted and was kept|Nicht gelöscht · {}
+{} could not be deleted and were kept|Nicht gelöscht · {}
+Cleaning incomplete · {} · See log|Bereinigung unvollständig · {} · Details stehen im Protokoll
+Log:|Protokoll:
+Select file {}|Datei {} auswählen
+{} skipped|Übersprungen · {}
+Line {}|Zeile {}
+Outside a rule|Außerhalb einer Regel
+Desilt could not read the following lines in the rule file|Desilt konnte folgende Zeilen der Regeldatei nicht lesen
+Desilt skips an entire rule if it cannot safely interpret every instruction|Desilt überspringt die ganze Regel, wenn eine Anweisung nicht sicher interpretiert werden kann
+Missing file mask before {}|Dateimaske vor {} fehlt
+Expected a folder followed by a file mask|Erwartet wird ein Ordner mit anschließender Dateimaske
+Unmatched % sign in the path|Einzelnes Prozentzeichen im Pfad
+Invalid character in the path|Ungültiges Zeichen im Pfad
+Could not reach GitHub|GitHub nicht erreichbar
+No published package found|Kein veröffentlichtes Paket gefunden
+Package verification failed|Paketprüfung fehlgeschlagen
+Download failed|Download fehlgeschlagen
+Could not start the installer|Installer konnte nicht gestartet werden
+{} is up to date|{} ist aktuell
+Desilt {} available · {}|Desilt {} verfügbar · {}
+Downloading Desilt · {}%|Desilt wird heruntergeladen · {} %
+Desilt {} ready|Desilt {} bereit zur Installation
+Edition of {} is out|Version vom {} verfügbar
+No answer: {}|Keine Antwort · {}
+Not opened: {}|Konnte nicht geöffnet werden · {}
+Not in the tray: {}|Infobereich nicht verfügbar · {}
+{} shows and hides it|{} blendet das Fenster ein und aus
+{} of {}|{} vom {}
+{} is available in Settings|{} ist in den Einstellungen verfügbar
+{} are available in Settings|{} sind in den Einstellungen verfügbar
+{}: {} new, {} changed, {} gone|{} · {} neu, {} geändert, {} entfernt
+{} new or changed since Desilt was built · Select them manually|Seit der Auslieferung von Desilt neu oder geändert · {} · Wählen Sie diese Regeln manuell aus
+The authors call these rules dangerous and aggressive, so all start unchecked until you review what each one deletes|Diese von den Autoren als gefährlich und aggressiv eingestuften Regeln sind anfangs alle abgewählt, damit Sie vor der Auswahl prüfen können, was jede Regel löscht
+The authors of {} call these rules dangerous, so check what this rule deletes before selecting it|Da die Autoren von {} diese Regeln als gefährlich einstufen, prüfen Sie vor der Auswahl, was diese Regel löscht
+From {}: {}|Quelle {} · {}
+{} could not be read: {}|{} konnte nicht gelesen werden · {}
+View details|Details anzeigen
+Copy path|Pfad kopieren
+Copied|Kopiert
+Protected files are kept|Geschützte Elemente bleiben erhalten
+{} could not be examined, so every recursive target was skipped|Da {} nicht geprüft werden konnte, wurden alle rekursiven Ziele übersprungen
+Desilt Trash unavailable · {}|Desilt-Papierkorb nicht verfügbar · {}
+Unreadable Desilt Trash records · {}|Unlesbare Einträge im Desilt-Papierkorb · {}
+Could not save settings to {} · {}|Einstellungen konnten nicht in {} gespeichert werden · {}
+Your own rules were not loaded: {}|Eigene Regeln konnten nicht geladen werden · {}
+{} was not loaded: {}|{} konnte nicht geladen werden · {}
+{} of {} left out: a rule base before it has rules of those names|{} aus {} ausgelassen · Eine vorherige Regelquelle enthält bereits diese Namen
+{} in your own rules, the first: {}|Eigene Regeln · {} · Erster Hinweis · {}
+, {} in place of others|, davon {} als Ersatz
+Auto-update Desilt|Desilt automatisch aktualisieren
+Ask at start|Beim Start prüfen
+Keep in the tray|Im Infobereich behalten
+Use {}|{} verwenden
+Also delete personal data|Auch persönliche Daten löschen
+Also delete with rules called dangerous|Auch gefährliche Regeln anwenden
+Incomplete results|Unvollständige Ergebnisse
+Could not read local data|Lokale Daten nicht lesbar
+No log folder|Kein Protokollordner
+No local folder for Desilt Trash|Kein lokaler Ordner für den Desilt-Papierkorb
+Preview limited to the first 32 KiB · Open the log for the full record|Vorschau der ersten 32 KiB · Für alle Einträge das Protokoll öffnen
+Minimize|Minimieren
+Maximize|Maximieren
+Restore down|Verkleinern
+Select all|Alle auswählen
+Deselect all|Auswahl aufheben
+Select shown|Sichtbare auswählen
+Deselect shown|Sichtbare abwählen
+Also delete developer files|Auch Entwicklerdateien löschen
+View rule details|Regeldetails anzeigen
+Opens its page on GitHub|Seite auf GitHub öffnen
+Show / Hide|Anzeigen / Ausblenden
+Quit|Beenden
+Desilt: scanning|Desilt · Suche läuft
+Desilt: cleaning|Desilt · Bereinigung läuft
+Enable a rule base to start scanning|Aktivieren Sie für den Scan mindestens eine Regelquelle
+Empties your Recycle Bin on every fixed drive · Deleted items cannot be restored|Leert Ihren Papierkorb auf allen Festplatten unwiderruflich
+Empties Recycle Bins for accounts without a profile on this PC, including removed accounts and accounts from other Windows installations or computers · Deleted items cannot be restored|Leert Papierkörbe von Konten ohne Profil auf diesem PC unwiderruflich, auch von gelöschten Konten und Konten anderer Windows-Installationen oder Computer
+Close Cargo before clearing cached archives (downloads may be needed and offline builds may fail)|Beenden Sie zuerst Cargo (Gelöschte Archive müssen eventuell erneut heruntergeladen werden und Offline-Builds können fehlschlagen)
+Stop Go builds and tests before clearing the cache (Go may recompile packages)|Stoppen Sie zuerst Go-Builds und -Tests (Go muss Pakete möglicherweise neu kompilieren)
+Stop Gradle daemons before removing logs unchanged for at least 14 days, which may help diagnose build failures|Stoppen Sie zuerst die Gradle-Daemons (Protokolle, die sich seit mindestens 14 Tagen nicht geändert haben, können bei der Diagnose von Build-Fehlern helfen)
+Close all JetBrains IDEs first as rebuilding caches may slow down the next startup|Schließen Sie zuerst alle JetBrains-IDEs (Das erneute Anlegen der Caches kann den nächsten Start verlangsamen)
+Close all JetBrains IDEs before removing rotated logs that may help diagnose problems|Schließen Sie zuerst alle JetBrains-IDEs (Rotierte Protokolle können bei der Fehlersuche helfen)
+Close all JetBrains IDEs before clearing temporary files unchanged for at least 7 days|Schließen Sie zuerst alle JetBrains-IDEs (Erfasst werden nur temporäre Dateien, die seit mindestens 7 Tagen unverändert sind)
+Stop npm installs before clearing cached dependencies (downloads may be needed and offline installs may fail)|Stoppen Sie zuerst laufende npm-Installationen (Abhängigkeiten müssen eventuell erneut heruntergeladen werden und Offline-Installationen können fehlschlagen)
+Stop npm before removing logs that may help diagnose install failures|Beenden Sie zuerst npm (Protokolle können bei der Diagnose von Installationsfehlern helfen)
+Close all npx tools first, even those with no activity recorded for 90 days, as they may still be in use and require another download|Beenden Sie zuerst alle mit npx gestarteten Werkzeuge (Auch Werkzeuge ohne erfasste Aktivität seit 90 Tagen können noch in Gebrauch sein und einen erneuten Download erfordern)
+Close pip before clearing cached HTTP responses (downloads may be needed and offline installs may fail)|Beenden Sie zuerst pip (HTTP-Antworten aus dem Cache müssen eventuell erneut heruntergeladen werden und Offline-Installationen können fehlschlagen)
+Stop builds and the sccache server before clearing the cache (later builds may need to recompile)|Stoppen Sie zuerst laufende Builds und den sccache-Server (Bei späteren Builds kann eine erneute Kompilierung nötig sein)
+Stop vcpkg installs before removing packages that may need rebuilding or downloading again|Stoppen Sie zuerst laufende vcpkg-Installationen (Pakete müssen möglicherweise neu gebaut oder heruntergeladen werden)
+Close Yarn Classic before clearing cached packages (downloads may be needed and offline installs may fail)|Beenden Sie zuerst Yarn Classic (Pakete müssen eventuell erneut heruntergeladen werden und Offline-Installationen können fehlschlagen)
+Close NuGet and Visual Studio before removing cached responses older than 30 days that may need downloading again|Schließen Sie NuGet und Visual Studio (Zwischengespeicherte Antworten, die älter als 30 Tage sind, müssen möglicherweise erneut heruntergeladen werden)
+Close VS Code before removing old logs that may help diagnose failures|Schließen Sie zuerst VS Code (Ältere Protokolle können bei der Diagnose von Fehlern helfen)
+Close rustup before clearing old incomplete downloads that may need to restart|Beenden Sie rustup (Ältere, unvollständige Downloads müssen möglicherweise neu gestartet werden)
+Review the project before removing Node dependencies you may need to reinstall · No recorded artifact activity for 90 days|Prüfen Sie zuerst das Projekt, da Sie Node-Abhängigkeiten eventuell neu installieren müssen · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Review the project first as Cargo will need to rebuild it · No recorded artifact activity for 90 days|Prüfen Sie zuerst das Projekt, da Cargo es neu bauen muss · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Locally installed packages may be lost, so check the project before deleting its Python environment · No recorded artifact activity for 90 days|Prüfen Sie das Projekt vor dem Löschen der Python-Umgebung, da lokal installierte Pakete verloren gehen können · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Review the project before clearing bytecode that Python will regenerate · No recorded artifact activity for 90 days|Prüfen Sie zuerst das Projekt, da Python den Bytecode neu erzeugt · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Review the project first as test run state and last failures may be lost · No recorded artifact activity for 90 days|Prüfen Sie zuerst das Projekt, da der Teststatus und Angaben zu den letzten Fehlversuchen verloren gehen können · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Review the project first as Ruff will repeat its analysis · No recorded artifact activity for 90 days|Prüfen Sie zuerst das Projekt, da Ruff die Analyse wiederholt · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Review the project before removing compiled objects you may need to rebuild · No recorded artifact activity for 90 days|Prüfen Sie zuerst das Projekt, da Objektdateien eventuell neu erstellt werden müssen · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+Check each distribution archive first as it may be your only copy · No recorded artifact activity for 90 days|Prüfen Sie jedes Distributionsarchiv, da es Ihre einzige Kopie sein könnte · Seit 90 Tagen wurde keine Aktivität für diese Artefakte aufgezeichnet
+System caches|Systemcaches
+Application caches|App-Caches
+Local cache rules for this system|Lokale Cacheregeln für dieses System
+Select application caches manually|App-Caches manuell auswählen
+Fast junk file cleaner for Linux|Schnelle Bereinigung unnötiger Dateien unter Linux
+Fast junk file cleaner for macOS|Schnelle Bereinigung unnötiger Dateien unter macOS
+Extract the new archive to update Desilt|Für die Aktualisierung das neue Archiv entpacken
+Open the project page|Projektseite öffnen
+cannot read `{}`: {}|`{}` konnte nicht gelesen werden: {}
+No absolute application data directory is available|Kein absoluter Pfad zum Anwendungsdatenordner verfügbar
+%LocalAppData% is not set|%LocalAppData% ist nicht festgelegt
+no folder was named for the log|Kein Protokollordner angegeben
+this rule base comes with the program and is published nowhere|Diese Regelbasis wird mit dem Programm geliefert und ist online nicht verfügbar
+the asking ended with no answer|Die Anfrage blieb unbeantwortet
+line {} [{}]: {}|Zeile {} [{}]: {}
+line {}: {}|Zeile {}: {}
+`{}` is not a comment, an entry header or a `key=value` pair|`{}` ist weder ein Kommentar noch eine Abschnittsüberschrift oder ein Paar `key=value`
+`{}` is not a well formed `[name]` entry header|`{}` ist keine gültige Abschnittsüberschrift der Form `[Name]`
+key `{}` comes before the first entry header|Schlüssel `{}` steht vor der ersten Abschnittsüberschrift
+key `{}` is not known|Unbekannter Schlüssel `{}`
+key `{}` is not supported yet|Schlüssel `{}` wird noch nicht unterstützt
+key `{}` sets something an earlier key of the entry already set|Schlüssel `{}` legt einen bereits in diesem Abschnitt gesetzten Parameter erneut fest
+key `{}` breaks the numbering of its kind, which has to go 1, 2, 3 without gaps|Schlüssel `{}` unterbricht die fortlaufende Nummerierung dieses Typs (1, 2, 3)
+`{}={}`: {}|`{}={}`: {}
+the entry has no `FileKey` and no `RegKey`|Der Abschnitt enthält weder `FileKey` noch `RegKey`
+the entry has no `Detect` and no `DetectFile`|Der Abschnitt enthält weder `Detect` noch `DetectFile`
+expected `{}`, optionally followed by `{}` or `{}`|Erwartet wird `{}`, optional gefolgt von `{}` oder `{}`
+expected `{}` or `{}`|Erwartet wird `{}` oder `{}`
+expected `{}`, `{}` or `{}`|Erwartet wird `{}`, `{}` oder `{}`
+the registry path contains `{}`|Der Registrierungspfad enthält `{}`
+the path contains one of the characters {}|Der Pfad enthält eines der Zeichen {}
+the file is not XML: {}|Ungültige XML-Datei: {}
+the command `{}` is not one this program carries out, only `delete` is|Befehl `{}` wird nicht unterstützt · Nur `delete` ist zulässig
+the search `{}` is not one this program carries out|Suchmethode `{}` wird nicht unterstützt
+the action narrows what it deletes with `{}`, which this program cannot follow|Die Aktion verwendet den nicht unterstützten Löschfilter `{}`
+a variable of the path `{}` is not closed with `$$`|Im Pfad `{}` fehlt das abschließende `$$` einer Variablen
+the variable `{}` is not defined for this operating system|Variable `{}` ist für dieses Betriebssystem nicht definiert
+the built-in variable `{}` cannot be redefined|Die integrierte Variable `{}` kann nicht neu definiert werden
+the glob variable `{}` must occupy a whole path component|Die Variable `{}` mit Platzhaltern muss einen ganzen Pfadbestandteil bilden
+a Windows path component ends with whitespace|Ein Bestandteil des Windows-Pfads endet mit einem Leerraumzeichen
+the path `{}` names no file in a directory|Im Pfad `{}` fehlt der Ordner der Datei
+the path `{}` ends as a directory does where a file is asked for|Pfad `{}` endet mit einem Ordner · Ein Dateiname ist erforderlich
+a single file is asked for by a name with a wildcard, `{}`|Ein einzelner Dateiname darf keine Platzhalter enthalten: `{}`
+the pattern `{}` has a set of characters in brackets|Muster `{}` enthält eine Zeichenmenge in eckigen Klammern
+the path `{}` cannot be used: {}|Pfad `{}` kann nicht verwendet werden: {}
+variable `%{}%` has no value on this machine|Variable `%{}%` ist auf diesem Gerät nicht gesetzt
+`{}` is not an absolute path|`{}` ist kein absoluter Pfad
+`{}` has an unsafe path component|Pfad `{}` enthält einen unsicheren Bestandteil
+`{}`: {}|`{}`: {}
+cannot read `{}`|`{}` kann nicht gelesen werden
+`{}` is protected and no rule may clean it|`{}` ist geschützt und darf von keiner Regel bereinigt werden
+cannot delete `{}`|`{}` kann nicht gelöscht werden
+cannot remove folder `{}`|Ordner `{}` kann nicht entfernt werden
+cannot create the journal `{}`: {}|Protokoll `{}` kann nicht erstellt werden: {}
+the rule server did not answer in time|Der Regelserver hat nicht rechtzeitig geantwortet
+the rule base is larger than {} bytes|Die Regelbasis ist größer als {} Byte
+the server of the rule base answered {}|Antwort des Regelservers: {}
+cannot reach the rule base: {}|Regelbasis nicht erreichbar: {}
+the edition must appear in the first {} bytes of the rule base|Die Version muss in den ersten {} Byte der Regelbasis stehen
+more than one rule is named `{}`|Mehrere Regeln heißen `{}`
+what came is the edition of {}, no newer than that of {}|Die geladene Version vom {} ist nicht neuer als die vorhandene vom {}
+what came has {} rules where the rule base in use has {}|Regeln in der geladenen Basis: {}, in der aktuellen Basis: {}
+what came says it is {}, not {}|Die geladene Basis ist als {} statt als {} gekennzeichnet
+`{}` says it is {}, so it is not read as {}|`{}` ist als {} gekennzeichnet und wird daher nicht als {} gelesen
+`{}` has no rule in it|`{}` enthält keine Regeln
+Could not find `{}` (download {} in Settings or use --rules)|`{}` fehlt im Programmordner und im Stammordner des Repositorys · Laden Sie {} in den Einstellungen herunter oder geben Sie eine Datei mit --rules an
+the download ended with no answer|Der Download endete ohne Antwort
+there is no folder to keep it in|Kein Ordner zum Speichern verfügbar
+cannot keep it: {}|Speichern fehlgeschlagen: {}
+Could not read rule base {} at `{}`: {}|Regelbasis {} in `{}` konnte nicht gelesen werden: {}
+Could not read history in `{}`: {}|Verlauf in `{}` konnte nicht gelesen werden: {}
+Could not read Desilt Trash in `{}`: {}|Desilt-Papierkorb in `{}` konnte nicht gelesen werden: {}
+Could not permanently delete `{}`: {}|`{}` konnte nicht endgültig gelöscht werden: {}
+Could not restore `{}`: {}|`{}` konnte nicht wiederhergestellt werden: {}
+Could not read the journal `{}`: {}|Protokoll `{}` konnte nicht gelesen werden: {}
+the text contains a control character|Der Text enthält ein Steuerzeichen
+the path is empty|Der Pfad ist leer
+the path has a `%` that no second `%` closes|Im Pfad fehlt zu einem `%` das abschließende `%`
+the file mask is empty|Die Dateimaske ist leer
+the file mask contains a path separator|Die Dateimaske enthält ein Pfadtrennzeichen
+the registry path does not start with HKCR, HKCU, HKLM or HKU|Der Registrierungspfad muss mit HKCR, HKCU, HKLM oder HKU beginnen
+the registry path names a whole hive, not a key inside it|Der Registrierungspfad verweist auf die gesamte Struktur · Ein Unterschlüssel ist erforderlich
+a flag follows the directory with no masks in between|Zwischen Ordner und Flag fehlen die Dateimasken
+the flag is neither `RECURSE` nor `REMOVESELF`|Nur die Flags `RECURSE` und `REMOVESELF` sind zulässig
+the registry value name is empty|Der Name des Registrierungswerts ist leer
+expected a whole number|Eine ganze Zahl wird erwartet
+expected `True` or `False`|Erwartet wird `True` oder `False`
+unknown Developer filter|Unbekannter Developer-Filter
+the file is larger than 4194304 bytes|Die Datei ist größer als 4194304 Byte
+the file does not open with a `cleaner`|Die Datei beginnt nicht mit einem `cleaner`-Element
+the cleaner does not support this operating system|Diese Bereinigungsregel unterstützt dieses Betriebssystem nicht
+unsupported CleanerML path `{}` (use a specific folder under home or XDG)|Ungültiger CleanerML-Pfad `{}` (Unterordner im Home- oder XDG-Verzeichnis wählen)
+the action has no path|Für die Aktion fehlt der Pfad
+the variables of the path stand for more than 64 paths|Die Variablen ergeben mehr als 64 Pfade
+the rule would have more than 1024 targets|Die Regel hätte mehr als 1024 Ziele
+none of its actions is one this program carries out|Keine der Aktionen wird unterstützt
+what came is not text|Die geladene Datei ist keine Textdatei
+what came does not say which edition it is|Die geladene Basis enthält keine Versionsangabe
+what came has no rule in it|Die geladene Basis enthält keine Regeln
+`{}` names no keys|`{}` ist kein gültiges Tastenkürzel
+{} is not free, another program may hold it|{} ist nicht verfügbar · Möglicherweise verwendet ein anderes Programm dieses Kürzel
+Show Desilt|Desilt anzeigen
+Waiting for shortcut permission|Warte auf die Freigabe des Tastenkürzels
+Global shortcut unavailable|Globales Tastenkürzel nicht verfügbar
+Global shortcut: {}|Globales Tastenkürzel: {}
+Show Desilt in the system tray|Desilt im Infobereich anzeigen
+Rules for the same app appear together in scan results|Regeln derselben App stehen in den Ergebnissen zusammen
+Cleaning logs|Bereinigungsprotokolle
+Kept|Behalten
+Unconfirmed|Unbestätigt
+Cleaning stopped|Bereinigung angehalten
+Log incomplete|Unvollständiges Protokoll
+Empty log|Leeres Protokoll
+Removed folder|Ordner entfernt
+Other tools and locations|Weitere Werkzeuge und Pfade
+Inspect|Prüfen
+Unused uv cache entries|Ungenutzte uv-Cacheeinträge
+Conda package archives|Conda-Paketarchive
+Dangling Docker build cache|Ungenutzter Docker-Build-Cache
+Local Ollama models|Lokale Ollama-Modelle
+Cache size · {}|Cachegröße · {}
+Estimated space · {}|Geschätzt freigebbar · {}
+Loaded|Geladen
+Idle|Inaktiv
+Nothing to remove|Nichts zu entfernen
+Remove permanently without using Desilt Trash?|Dauerhaft löschen und den Desilt-Papierkorb umgehen?
+The size may change when the tool checks again|Bei der nächsten Prüfung durch das Werkzeug kann sich die Größe ändern
+Tool not found|Werkzeug nicht gefunden
+Local service unavailable|Lokaler Dienst nicht verfügbar
+The tool failed or returned invalid data|Werkzeugfehler oder ungültige Antwort
+The operation timed out|Zeitüberschreitung
+Inspect the data again because it has changed|Bitte prüfen Sie die Daten erneut, da sie sich geändert haben
+Operation complete|Vorgang abgeschlossen
+Could not refresh|Aktualisierung fehlgeschlagen
+Could not finish the record|Protokolleintrag konnte nicht abgeschlossen werden
+Only ordinary caches are eligible for automatic selection|Nur gewöhnliche Caches werden automatisch ausgewählt
+Review sensitive files|Auswahl sensibler Dateien bestätigen
+I reviewed the selected files, which may include site data, settings or recovery files|Ich habe die ausgewählten Dateien geprüft, die Websitedaten, Einstellungen oder Wiederherstellungsdateien enthalten können
+Required font: {}|Benötigte Schriftart · {}
+Back to preferences|Zurück zu den Optionen
+Enable Developer in Settings to inspect caches|Aktivieren Sie Developer in den Einstellungen, um Caches zu prüfen
+Cleanup is disabled because this uv cache contains project environments|Die Bereinigung ist deaktiviert, weil dieser uv-Cache Projektumgebungen enthält
+Saving the cleaning log|Bereinigungsprotokoll wird gespeichert
+Saving the cleaning log before closing|Protokoll wird vor dem Schließen gespeichert

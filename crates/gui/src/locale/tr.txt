@@ -1,0 +1,474 @@
+Settings|Ayarlar
+Browse rules|Kurallara göz at
+Preferences|Tercihler
+History|Geçmiş
+Back to settings|Ayarlara dön
+Back to list|Listeye dön
+Back to rules|Kurallara dön
+Rule bases|Kural kümeleri
+Own rules|Özel kurallar
+Cleaning|Temizleme
+Rule updates|Kural güncelleme
+Window|Pencere
+Log folder|Günlük klasörü
+Theme|Tema
+System|Sistem
+Light|Açık
+Dark|Koyu
+Tray|Sistem tepsisi
+None|Yok
+Not here|Burada yok
+Not downloaded|İndirilmedi
+Not loaded|Yüklenmedi
+Default rules for Windows|Varsayılan Windows kuralları
+Aggressive cleaning with manual rule selection|Kuralları elle seçerek kapsamlı temizlik
+Select developer tool caches manually|Geliştirici araçlarının önbelleklerini elle seçin
+Add your own rules or override existing ones|Kural ekleyin veya var olanları değiştirin
+Closing the window ends Desilt|Pencere kapanınca Desilt sonlanır
+Closing the window hides it in the tray|Pencere kapanınca Desilt tepsiye gizlenir
+Check GitHub manually|GitHub’ı elle denetle
+Check GitHub at startup|Başlangıçta GitHub’ı denetle
+Asking GitHub|GitHub denetleniyor
+Rules are up to date|Kurallar güncel
+Use the installer or portable ZIP for app updates|Uygulamayı yükleyici veya taşınabilir ZIP ile güncelleyin
+Open|Aç
+Open log|Günlüğü aç
+Open settings|Ayarları aç
+Change|Değiştir
+Add|Ekle
+Check now|Şimdi denetle
+Check app|Uygulamayı denetle
+About Desilt|Desilt hakkında
+Auto-update|Otomatik güncelle
+Update manually from GitHub|GitHub’dan elle güncelle
+Check at start and install on exit|Açılışta denetle, çıkışta kur
+Download|İndir
+Update|Güncelle
+Retry|Yeniden dene
+Checking GitHub|GitHub denetleniyor
+Restart & install|Yeniden başlat ve kur
+Installing on exit|Çıkışta kurulacak
+Close|Kapat
+Scan for junk files|Gereksiz dosyaları tara
+Nothing is deleted until you choose|Siz seçmeden hiçbir şey silinmez
+No rules loaded|Kural yüklenmedi
+Check the rule bases in Settings|Ayarlardan kural kümelerini kontrol edin
+Scan|Tara
+Scan again|Tekrar tara
+Scanning|Taranıyor
+files found|bulunan dosya
+progress|ilerleme
+so far|şu ana kadar
+Stopping|Durduruluyor
+Finishing the current rule|Geçerli kural tamamlanıyor
+Stop|Durdur
+The scan was stopped|Tarama durduruldu
+Nothing found before the stop was kept|Durdurmadan önceki sonuçlar saklanmadı
+The scan failed|Tarama başarısız
+The scan failed without deleting any files|Tarama başarısız oldu ancak hiçbir dosya silinmedi
+No junk found|Gereksiz dosya bulunamadı
+All|Tümü
+Selected|Seçilenler
+Junk|Gereksiz
+Personal|Kişisel
+Unsorted|Sınıfsız
+Rule|Kural
+Class|Sınıf
+Files|Dosyalar
+Size|Boyut
+Path|Yol
+Find a rule|Kural ara
+Find a file|Dosya ara
+Choose a rule to see its files|Dosyaları görmek için bir kural seçin
+Sorting by size|Boyuta göre sıralanıyor
+Exclude rule|Kuralı dışla
+Open folder|Klasörü aç
+Always exclude file|Dosyayı her zaman dışla
+Always exclude folder|Klasörü her zaman dışla
+Junk: caches, temporary files, logs|Gereksiz: önbellekler, geçici dosyalar, günlükler
+Personal: history, cookies, sessions (not selected by default)|Kişisel: geçmiş, çerezler, oturumlar (varsayılan olarak seçilmez)
+Unsorted: no category in the rule base (not selected by default)|Sınıflandırılmamış: kural kümesinde kategorisi olmayan öğeler (varsayılan olarak seçilmez)
+Removing session data may sign you out|Oturum verilerini silmek oturumunuzu kapatabilir
+Apps may need to rebuild or download these caches again|Uygulamaların bu önbellekleri yeniden oluşturması veya indirmesi gerekebilir
+These records help diagnose past failures|Bu kayıtlar önceki hataları tanılamaya yardımcı olur
+Previously visited items may disappear from your history|Ziyaret ettiğiniz öğeler geçmişten silinebilir
+Check the paths before cleaning because some files cannot be recreated|Bazı dosyalar yeniden oluşturulamayacağı için temizlemeden önce yolları kontrol edin
+Language|Dil
+Auto-selection|Otomatik seçim
+How auto-selection works|Otomatik seçim nasıl çalışır
+Change profile|Profili değiştir
+Desilt preselects reviewed rules unless they require your approval|Desilt, ayrıca izin gerektirmeyen onaylı kuralları önceden seçer
+Desilt selects only eligible rules with “cache” in their name|Desilt, otomatik seçime uygun kurallar arasından yalnızca adında “cache” geçenleri seçer
+You choose what to clean · Nothing is selected automatically|Nelerin temizleneceğini siz seçersiniz · Otomatik seçim kapalı
+For browsers, only ordinary caches are preselected|Tarayıcılarda yalnızca standart önbellekler önceden seçilir
+Personal data, unclassified items and Developer rules require manual selection|Kişisel verileri, sınıflandırılmamış öğeleri ve Developer kurallarını elle seçmeniz gerekir
+Changing the profile requires a new scan|Profili değiştirdikten sonra yeniden tarama gerekir
+No files found|Dosya bulunamadı
+Show all rules|Tüm kuralları göster
+No rules selected|Seçili kural yok
+No Developer files found|Developer kurallarıyla dosya bulunamadı
+Selected manually|Elle seçildi
+Deselected manually|Seçim elle kaldırıldı
+Partially selected · Manual changes|Kısmen seçildi · Elle değiştirildi
+Automatically selected · Reviewed cache rule|Otomatik seçildi · Onaylı önbellek kuralı
+Automatically selected · Reviewed rule|Otomatik seçildi · Onaylı kural
+Partially selected · Only ordinary caches|Kısmen seçildi · Yalnızca standart önbellekler
+Developer rules require manual selection|Developer kurallarını elle seçmeniz gerekir
+Not automatically selected · Personal data|Otomatik seçilmedi · Kişisel veriler
+Not automatically selected · Unclassified|Otomatik seçilmedi · Sınıflandırılmamış
+New or changed rule · Select manually|Yeni veya değiştirilmiş kural · Elle seçin
+Requires manual selection|Elle seçilmesi gerekir
+Not selected · Manual profile|Seçilmedi · Elle profili
+No ordinary browser caches found|Standart tarayıcı önbelleği bulunamadı
+Not selected · Caches only profile|Seçilmedi · Yalnızca önbellek profili
+Profile|Profil
+Reviewed|Onaylı
+Caches only|Yalnızca önbellek
+Manual|Elle
+The profile sets the initial selection but never selects Developer rules|Profil ilk seçimi belirler ancak Developer kurallarını hiçbir zaman seçmez
+Group rules by application|Kuralları uygulamaya göre grupla
+Move files to Desilt Trash|Desilt çöp kutusuna taşı
+In History, restore files or delete them permanently to free up space|Geçmişten dosyaları geri yükleyin veya yer açmak için kalıcı olarak silin
+Exclusions|Dışlamalar
+Add file|Dosya ekle
+Add folder|Klasör ekle
+Add project|Proje ekle
+Remove|Kaldır
+Exclude|Dışla
+Include|Ekle
+Exclude rules in the list or results, or right-click a file to exclude it|Kuralları listeden veya sonuçlardan, dosyaları ise sağ tıklayarak hariç tutabilirsiniz
+Enable Developer to find builds and dependencies with no activity for 90 days|90 gündür etkinlik olmayan derleme ve bağımlılıkları bulmak için Developer’ı açın
+Desilt checks added projects for builds and dependencies inactive for 90 days|Desilt eklenen projelerde 90 gündür etkin olmayan derlemeleri ve bağımlılıkları arar
+No matching rules installed|Eşleşen kurulu kural yok
+No cleaning history|Temizleme geçmişi yok
+Restore file|Dosyayı geri yükle
+Restore|Geri yükle
+Delete|Sil
+Delete permanently|Kalıcı olarak sil
+Cancel|İptal
+Desilt Trash|Desilt çöp kutusu
+Deleting files|Dosyalar siliniyor
+Moving files to Desilt Trash|Desilt çöp kutusuna taşınıyor
+files deleted|silinen dosya
+size of deleted files|silinen dosyaların boyutu
+files moved|taşınan dosya
+size in Desilt Trash|Desilt çöp kutusundaki boyut
+Files still take up space until you delete them from Desilt Trash in History|Dosyalar, Geçmiş bölümündeki Desilt çöp kutusundan silinene dek yer kaplar
+No space freed · Restore files in Settings › History|Diskte yer açılmadı ancak dosyaları Ayarlar › Geçmiş bölümünden geri yükleyebilirsiniz
+Desilt deletes files permanently without using the Recycle Bin and keeps protected files such as saved passwords and keys|Dosyalar Geri Dönüşüm Kutusu’na gönderilmeden kalıcı olarak silinir ancak kayıtlı parolalar ve anahtarlar gibi korumalı dosyalar her zaman saklanır
+Desilt deletes only files from this scan and folders left empty where rules allow, skipping new, replaced or resized files|Yalnızca bu taramada listelenen dosyalar silinir, yeni dosyalar ile başka bir dosyayla değiştirilen veya boyutu değişen dosyalar korunur (bazı kurallar boşalan klasörleri de kaldırır)
+Only the files the scan listed are deleted, so the totals can be lower than it showed|Yalnızca taramada listelenen dosyalar silindiğinden toplamlar daha düşük olabilir
+Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt çöp kutusunda hâlâ yer kaplayan dosyaları Geçmiş bölümünden geri yükleyebilir veya kalıcı olarak silebilirsiniz
+Only files on this drive with the same ID and size are moved, leaving folders in place|Yalnızca bu sürücüdeki kimliği ve boyutu değişmeyen dosyalar taşınır, klasörler yerinde kalır
+I’ve closed the tools and stopped all builds|Araçları kapattım ve tüm derlemeleri durdurdum
+Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Şu kaynaklardan site oturumları, geçmiş ve geri dönüşüm kutusu içeriği gibi kişisel verileri de sil:
+I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Aşağıdaki kuralların neleri sildiğini kontrol ettim ve yazarlarının tehlikeli saydığı bu kuralları kullanmayı kabul ediyorum:
+Scan again to check for new or changed files and those no longer eligible for cleaning|Yeni, değişmiş veya artık temizlemeye uygun olmayan dosyaları incelemek için yeniden tarayın
+Unprocessed files were left in place|Henüz işlenmeyen dosyalara dokunulmadı
+Use these rules|Bu kuralları kullan
+Downloading the rule base|Kural kümesi indiriliyor
+The rule base was not taken|Kural kümesi kabul edilmedi
+Managed caches|Yönetilen önbellekler
+Keyboard|Klavye
+Scans or stops a scan|Taramayı başlatır veya durdurur
+Stops what runs or empties the search|İşlemi durdurur veya aramayı temizler
+Goes to the search|Aramaya gider
+Selects all visible rules|Görünen tüm kuralları seçer
+Asks before cleaning|Temizlemeden önce onay ister
+Closes the window|Pencereyi kapatır
+Fast junk file cleaner for Windows|Windows için hızlı gereksiz dosya temizleyici
+Version|Sürüm
+Could not check running applications|Çalışan uygulamalar denetlenemedi
+Clear search|Aramayı temizle
+No rules match|Eşleşen kural yok
+A log write error stopped cleaning and may have left the last entries incomplete|Günlüğe yazılamadığı için temizleme durdu, son kayıtlar eksik olabilir
+Cleaning stopped unexpectedly, so the totals and log may omit the last rule|Temizleme beklenmedik şekilde durduğu için son kural toplamlarda ve günlükte yer almayabilir
+ · not as in the rule base Desilt came with| · Desilt ile gelenden farklı
+ · from| · kaynak
+ · your own rule| · özel kural
+ · your own rule, in place of one of a rule base| · kümedeki kuralı geçersiz kılan özel kural
+ · a rule of Desilt itself| · yerleşik Desilt kuralı
+Show|Göster
+Hide|Gizle
+ that found nothing| · sonuçsuz
+File action completed but the record could not be saved|Dosya işlemi tamamlandı ancak sonuç kaydedilemedi
+Inspection commands and project paths|İnceleme komutları ve proje yolları
+file|dosya
+rule|kural
+folder|klasör
+problem|sorun
+issue|uyarı
+junk rule|temizlik kuralı
+more rule|diğer kural
+folder read error|klasör okuma hatası
+folder removal error|klasör kaldırma hatası
+unresolved path|çözümlenemeyen yol
+protected item|korumalı öğe
+and|ve
+your own rules|özel kurallar
+In|Konum
+Off|Kapalı
+{} selected|Seçilen: {}
+Clean {}|Temizle · {}
+{} in {} · Found {}, {} in {}|{} · {} · Bulunan: {}, {} · {}
+Move {} to Desilt Trash?|{} Desilt çöp kutusuna taşınsın mı?
+Permanently delete {}?|{} kalıcı olarak silinsin mi?
+Move to Trash · {}|Çöpe taşı · {}
+Delete {}|Sil · {}
+Close matching apps first|Önce ilgili uygulamaları kapatın
+Nothing was deleted: {}|Hiçbir şey silinmedi: {}
+Last cleanup|Son temizlik
+Manage|Yönet
+{} of {} rules checked|Denetlenen kurallar: {} / {}
+{} checked · Nothing to clean|Denetlenen: {} · Temizlenecek öğe yok
+Rule {} of {}|Kural {} / {}
+Moved to Desilt Trash ·|Desilt çöp kutusuna taşındı ·
+Deleted|Silindi
+Stopped · {}|Durduruldu · {}
+{} could not be moved|{} taşınamadı
+{} could not be deleted and was kept|{} silinemedi ve saklandı
+{} could not be deleted and were kept|{} silinemedi ve saklandı
+Cleaning incomplete · {} · See log|Temizlik eksik kaldı · {} · Ayrıntılar için günlüğe bakın
+Log:|Günlük:
+Select file {}|Dosya seç: {}
+{} skipped|{} atlandı
+Line {}|Satır {}
+Outside a rule|Kural dışında
+Desilt could not read the following lines in the rule file|Desilt kural dosyasındaki şu satırları okuyamadı
+Desilt skips an entire rule if it cannot safely interpret every instruction|Desilt tüm yönergeleri güvenle yorumlayamazsa kuralın tamamını atlar
+Missing file mask before {}|{} öncesinde dosya maskesi eksik
+Expected a folder followed by a file mask|Klasörün ardından dosya maskesi bekleniyordu
+Unmatched % sign in the path|Yolda eşleşmeyen % işareti
+Invalid character in the path|Yolda geçersiz karakter
+Could not reach GitHub|GitHub’a ulaşılamadı
+No published package found|Yayımlanmış paket bulunamadı
+Package verification failed|Paket doğrulanamadı
+Download failed|İndirme başarısız
+Could not start the installer|Yükleyici başlatılamadı
+{} is up to date|{} güncel
+Desilt {} available · {}|Desilt {} hazır · {}
+Downloading Desilt · {}%|Desilt indiriliyor · {}%
+Desilt {} ready|Desilt {} hazır
+Edition of {} is out|{} tarihli sürüm yayımlandı
+No answer: {}|Yanıt yok: {}
+Not opened: {}|Açılamadı: {}
+Not in the tray: {}|Tepside değil: {}
+{} shows and hides it|{} gösterir ve gizler
+{} of {}|{} / {}
+{} is available in Settings|Ayarlar bölümünde {} mevcut
+{} are available in Settings|Ayarlar bölümünde {} mevcut
+{}: {} new, {} changed, {} gone|{}: {} yeni, {} değişmiş, {} kaldırılmış
+{} new or changed since Desilt was built · Select them manually|Desilt derlendikten sonra eklenen veya değişen kuralları elle seçin ({})
+The authors call these rules dangerous and aggressive, so all start unchecked until you review what each one deletes|Yazarlarının tehlikeli ve agresif olarak tanımladığı bu kuralların hiçbiri varsayılan olarak seçilmez, seçmeden önce her birinin neleri sildiğini kontrol edin
+The authors of {} call these rules dangerous, so check what this rule deletes before selecting it|{} yazarları bu kuralları tehlikeli saydığı için seçmeden önce bu kuralın neleri sildiğini kontrol edin
+From {}: {}|Kaynak {}: {}
+{} could not be read: {}|{} okunamadı: {}
+View details|Ayrıntıları göster
+Copy path|Yolu kopyala
+Copied|Kopyalandı
+Protected files are kept|Korunan öğeler silinmez
+{} could not be examined, so every recursive target was skipped|{} incelenemediği için tüm özyinelemeli hedefler atlandı
+Desilt Trash unavailable · {}|Desilt çöp kutusu kullanılamıyor · {}
+Unreadable Desilt Trash records · {}|Okunamayan Desilt çöp kutusu kayıtları · {}
+Could not save settings to {} · {}|Ayarlar {} konumuna kaydedilemedi · {}
+Your own rules were not loaded: {}|Özel kurallar yüklenmedi: {}
+{} was not loaded: {}|{} yüklenmedi: {}
+{} of {} left out: a rule base before it has rules of those names|Atlanan: {} / {} (önceki kümede aynı adlı kurallar var)
+{} in your own rules, the first: {}|Özel kurallarda {}, ilki: {}
+, {} in place of others|, {} diğerlerinin yerine
+Auto-update Desilt|Desilt’i otomatik güncelle
+Ask at start|Başlangıçta denetle
+Keep in the tray|Tepside tut
+Use {}|{} kullan
+Also delete personal data|Kişisel verileri de sil
+Also delete with rules called dangerous|Tehlikeli sayılan kuralları da kullan
+Incomplete results|Sonuçlar eksik
+Could not read local data|Yerel veriler okunamadı
+No log folder|Günlük klasörü yok
+No local folder for Desilt Trash|Desilt çöp kutusu için yerel klasör yok
+Preview limited to the first 32 KiB · Open the log for the full record|Önizleme ilk 32 KiB ile sınırlı olduğundan kaydın tamamı için günlüğü açın
+Minimize|Simge durumuna küçült
+Maximize|Ekranı kapla
+Restore down|Önceki boyut
+Select all|Tümünü seç
+Deselect all|Seçimi kaldır
+Select shown|Görünenleri seç
+Deselect shown|Görünenlerin seçimini kaldır
+Also delete developer files|Geliştirici dosyalarını da sil
+View rule details|Kural ayrıntılarını göster
+Opens its page on GitHub|GitHub sayfasını açar
+Show / Hide|Göster / Gizle
+Quit|Çık
+Desilt: scanning|Desilt · Taranıyor
+Desilt: cleaning|Desilt · Temizleniyor
+Enable a rule base to start scanning|Taramayı başlatmak için en az bir kural kümesini etkinleştirin
+Empties your Recycle Bin on every fixed drive · Deleted items cannot be restored|Tüm sabit sürücülerdeki Geri Dönüşüm Kutunuzu geri alınamaz şekilde boşaltır
+Empties Recycle Bins for accounts without a profile on this PC, including removed accounts and accounts from other Windows installations or computers · Deleted items cannot be restored|Silinmiş hesaplar ve başka Windows kurulumlarına veya bilgisayarlara ait hesaplar dahil bu bilgisayarda profili bulunmayan hesapların Geri Dönüşüm Kutularını kalıcı olarak boşaltır
+Close Cargo before clearing cached archives (downloads may be needed and offline builds may fail)|Önce Cargo’yu kapatın (silinen arşivleri yeniden indirmeniz gerekebilir ve çevrimdışı derlemeler başarısız olabilir)
+Stop Go builds and tests before clearing the cache (Go may recompile packages)|Önce Go derlemelerini ve testlerini durdurun (Go paketleri yeniden derlemek zorunda kalabilir)
+Stop Gradle daemons before removing logs unchanged for at least 14 days, which may help diagnose build failures|Önce Gradle arka plan hizmetlerini durdurun (en az 14 gündür değişmeyen günlükler derleme hatalarını incelemede yararlı olabilir)
+Close all JetBrains IDEs first as rebuilding caches may slow down the next startup|Önce tüm JetBrains IDE’lerini kapatın (önbellekleri yeniden oluşturmak sonraki açılışı yavaşlatabilir)
+Close all JetBrains IDEs before removing rotated logs that may help diagnose problems|Önce tüm JetBrains IDE’lerini kapatın (arşivlenmiş günlükler sorunları tanılamaya yardımcı olabilir)
+Close all JetBrains IDEs before clearing temporary files unchanged for at least 7 days|Önce tüm JetBrains IDE’lerini kapatın (yalnızca en az 7 gündür değişmeyen geçici dosyalar dahildir)
+Stop npm installs before clearing cached dependencies (downloads may be needed and offline installs may fail)|Önce npm kurulumlarını durdurun (bağımlılıkları yeniden indirmeniz gerekebilir ve çevrimdışı kurulum başarısız olabilir)
+Stop npm before removing logs that may help diagnose install failures|Önce npm’i durdurun (günlükler kurulum hatalarını tanılamaya yardımcı olabilir)
+Close all npx tools first, even those with no activity recorded for 90 days, as they may still be in use and require another download|Önce tüm npx araçlarını kapatın (90 gündür etkinlik kaydı olmayan araçlar hâlâ kullanılıyor olabilir ve yeniden indirilmeleri gerekebilir)
+Close pip before clearing cached HTTP responses (downloads may be needed and offline installs may fail)|Önce pip’i kapatın (önbellekteki HTTP yanıtlarını yeniden indirmeniz gerekebilir ve çevrimdışı kurulum başarısız olabilir)
+Stop builds and the sccache server before clearing the cache (later builds may need to recompile)|Önce derlemeleri ve sccache sunucusunu durdurun (sonraki derlemelerde yeniden derleme gerekebilir)
+Stop vcpkg installs before removing packages that may need rebuilding or downloading again|Önce vcpkg kurulumlarını durdurun (paketleri yeniden derlemeniz veya indirmeniz gerekebilir)
+Close Yarn Classic before clearing cached packages (downloads may be needed and offline installs may fail)|Önce Yarn Classic’i kapatın (paketleri yeniden indirmeniz gerekebilir ve çevrimdışı kurulum başarısız olabilir)
+Close NuGet and Visual Studio before removing cached responses older than 30 days that may need downloading again|NuGet ve Visual Studio’yu kapatın (30 günden eski önbellek yanıtlarını yeniden indirmeniz gerekebilir)
+Close VS Code before removing old logs that may help diagnose failures|Önce VS Code’u kapatın (eski günlükler hataları tanılamaya yardımcı olabilir)
+Close rustup before clearing old incomplete downloads that may need to restart|rustup’ı kapatın (eski yarım indirmeleri baştan başlatmanız gerekebilir)
+Review the project before removing Node dependencies you may need to reinstall · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da önce projeyi inceleyin (Node bağımlılıklarını yeniden kurmanız gerekebilir)
+Review the project first as Cargo will need to rebuild it · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da önce projeyi inceleyin (Cargo projeyi yeniden derleyecek)
+Locally installed packages may be lost, so check the project before deleting its Python environment · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da Python ortamını silmeden önce projeyi inceleyin (yerel olarak kurulu paketler kaybolabilir)
+Review the project before clearing bytecode that Python will regenerate · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da önce projeyi inceleyin (Python bayt kodunu yeniden oluşturacak)
+Review the project first as test run state and last failures may be lost · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da önce projeyi inceleyin (test çalıştırma durumu ve son hata bilgileri kaybolabilir)
+Review the project first as Ruff will repeat its analysis · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da önce projeyi inceleyin (Ruff analizi tekrarlayacak)
+Review the project before removing compiled objects you may need to rebuild · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da önce projeyi inceleyin (nesne dosyalarını yeniden derlemeniz gerekebilir)
+Check each distribution archive first as it may be your only copy · No recorded artifact activity for 90 days|Çıktılarda 90 gündür etkinlik kaydı olmasa da her dağıtım arşivini önce kontrol edin (elinizdeki tek kopya olabilir)
+System caches|Sistem önbellekleri
+Application caches|Uygulama önbellekleri
+Local cache rules for this system|Bu sistem için yerel önbellek kuralları
+Select application caches manually|Uygulama önbelleklerini elle seçin
+Fast junk file cleaner for Linux|Linux için hızlı gereksiz dosya temizleyici
+Fast junk file cleaner for macOS|macOS için hızlı gereksiz dosya temizleyici
+Extract the new archive to update Desilt|Desilt’i güncellemek için yeni arşivi ayıklayın
+Open the project page|Proje sayfasını aç
+cannot read `{}`: {}|«{}» okunamıyor: {}
+No absolute application data directory is available|Uygulama verileri için mutlak dizin yolu yok
+%LocalAppData% is not set|%LocalAppData% ayarlanmamış
+no folder was named for the log|günlük klasörü belirtilmedi
+this rule base comes with the program and is published nowhere|bu kural kümesi programla gelir ve ayrı yayımlanmaz
+the asking ended with no answer|istek yanıtsız sona erdi
+line {} [{}]: {}|satır {} [{}]: {}
+line {}: {}|satır {}: {}
+`{}` is not a comment, an entry header or a `key=value` pair|«{}» bir yorum, bölüm başlığı veya `key=value` çifti değil
+`{}` is not a well formed `[name]` entry header|«{}» geçerli bir `[name]` başlığı değil
+key `{}` comes before the first entry header|«{}» anahtarı ilk bölüm başlığından önce geliyor
+key `{}` is not known|bilinmeyen anahtar: «{}»
+key `{}` is not supported yet|«{}» anahtarı henüz desteklenmiyor
+key `{}` sets something an earlier key of the entry already set|«{}» anahtarı bölümde daha önce ayarlanan bir değeri tekrar ayarlıyor
+key `{}` breaks the numbering of its kind, which has to go 1, 2, 3 without gaps|«{}» anahtarı kendi türündeki 1, 2, 3 şeklinde kesintisiz numaralandırmayı bozuyor
+`{}={}`: {}|`{}={}`: {}
+the entry has no `FileKey` and no `RegKey`|bölümde `FileKey` veya `RegKey` yok
+the entry has no `Detect` and no `DetectFile`|bölümde `Detect` veya `DetectFile` yok
+expected `{}`, optionally followed by `{}` or `{}`|`{}` bekleniyor, ardından isteğe bağlı olarak `{}` veya `{}` gelebilir
+expected `{}` or `{}`|`{}` veya `{}` bekleniyor
+expected `{}`, `{}` or `{}`|`{}`, `{}` veya `{}` bekleniyor
+the registry path contains `{}`|kayıt defteri yolu `{}` içeriyor
+the path contains one of the characters {}|yol şu karakterlerden birini içeriyor: {}
+the file is not XML: {}|dosya XML değil: {}
+the command `{}` is not one this program carries out, only `delete` is|`{}` komutu desteklenmiyor, yalnızca `delete` çalıştırılabilir
+the search `{}` is not one this program carries out|`{}` araması desteklenmiyor
+the action narrows what it deletes with `{}`, which this program cannot follow|eylem silinecek öğeleri desteklenmeyen `{}` ile sınırlandırıyor
+a variable of the path `{}` is not closed with `$$`|`{}` yolunda bir değişken `$$` ile kapatılmamış
+the variable `{}` is not defined for this operating system|`{}` değişkeni bu işletim sistemi için tanımlanmamış
+the built-in variable `{}` cannot be redefined|Yerleşik `{}` değişkeni yeniden tanımlanamaz
+the glob variable `{}` must occupy a whole path component|Joker karakterli `{}` değişkeni, yol bileşeninin tamamını oluşturmalıdır
+a Windows path component ends with whitespace|Windows yolundaki bir bileşenin sonunda boşluk var
+the path `{}` names no file in a directory|`{}` yolu bir dizin içindeki dosyayı belirtmiyor
+the path `{}` ends as a directory does where a file is asked for|`{}` yolu dizin gibi bitiyor, dosya bekleniyor
+a single file is asked for by a name with a wildcard, `{}`|tek dosya için joker karakterli ad verilmiş: `{}`
+the pattern `{}` has a set of characters in brackets|`{}` deseni köşeli parantez içinde karakter kümesi içeriyor
+the path `{}` cannot be used: {}|`{}` yolu kullanılamıyor: {}
+variable `%{}%` has no value on this machine|`%{}%` değişkeninin bu bilgisayarda değeri yok
+`{}` is not an absolute path|`{}` mutlak yol değil
+`{}` has an unsafe path component|`{}` güvenli olmayan bir yol bileşeni içeriyor
+`{}`: {}|`{}`: {}
+cannot read `{}`|`{}` okunamıyor
+`{}` is protected and no rule may clean it|`{}` korumalı, hiçbir kural silemez
+cannot delete `{}`|`{}` silinemiyor
+cannot remove folder `{}`|`{}` klasörü kaldırılamıyor
+cannot create the journal `{}`: {}|`{}` günlüğü oluşturulamıyor: {}
+the rule server did not answer in time|kural sunucusu zamanında yanıt vermedi
+the rule base is larger than {} bytes|kural kümesi {} bayttan büyük
+the server of the rule base answered {}|kural sunucusunun yanıtı: {}
+cannot reach the rule base: {}|kural kümesine ulaşılamıyor: {}
+the edition must appear in the first {} bytes of the rule base|sürüm kural kümesinin ilk {} baytında yer almalı
+more than one rule is named `{}`|`{}` adında birden fazla kural var
+what came is the edition of {}, no newer than that of {}|indirilen {} sürümü {} sürümünden daha yeni değil
+what came has {} rules where the rule base in use has {}|indirilen kural sayısı: {}, kullanılan: {}
+what came says it is {}, not {}|indirilen kümenin adı {}, beklenen {}
+`{}` says it is {}, so it is not read as {}|`{}` kendini {} olarak tanıttığı için {} olarak okunmadı
+`{}` has no rule in it|`{}` içinde kural yok
+Could not find `{}` (download {} in Settings or use --rules)|`{}` program klasöründe veya depo kökünde bulunamadığı için Ayarlar bölümünden {} indirin ya da --rules ile bir dosya belirtin
+the download ended with no answer|indirme yanıtsız sona erdi
+there is no folder to keep it in|kaydedilecek klasör yok
+cannot keep it: {}|kaydedilemiyor: {}
+Could not read rule base {} at `{}`: {}|{} kural kümesi `{}` konumunda okunamadı: {}
+Could not read history in `{}`: {}|`{}` konumundaki geçmiş okunamadı: {}
+Could not read Desilt Trash in `{}`: {}|`{}` konumundaki Desilt çöp kutusu okunamadı: {}
+Could not permanently delete `{}`: {}|`{}` kalıcı olarak silinemedi: {}
+Could not restore `{}`: {}|`{}` geri yüklenemedi: {}
+Could not read the journal `{}`: {}|`{}` günlüğü okunamadı: {}
+the text contains a control character|metin bir denetim karakteri içeriyor
+the path is empty|yol boş
+the path has a `%` that no second `%` closes|yolda ikinci bir % ile kapanmayan % var
+the file mask is empty|dosya maskesi boş
+the file mask contains a path separator|dosya maskesi yol ayırıcı içeriyor
+the registry path does not start with HKCR, HKCU, HKLM or HKU|kayıt defteri yolu HKCR, HKCU, HKLM veya HKU ile başlamıyor
+the registry path names a whole hive, not a key inside it|kayıt defteri yolu bir alt anahtar yerine tüm kovanı belirtiyor
+a flag follows the directory with no masks in between|dizin ile bayrak arasında maske yok
+the flag is neither `RECURSE` nor `REMOVESELF`|bayrak `RECURSE` veya `REMOVESELF` değil
+the registry value name is empty|kayıt defteri değerinin adı boş
+expected a whole number|tam sayı bekleniyor
+expected `True` or `False`|`True` veya `False` bekleniyor
+unknown Developer filter|bilinmeyen Developer filtresi
+the file is larger than 4194304 bytes|dosya 4194304 bayttan büyük
+the file does not open with a `cleaner`|dosya `cleaner` ile başlamıyor
+the cleaner does not support this operating system|Bu kural işletim sisteminizi desteklemiyor
+unsupported CleanerML path `{}` (use a specific folder under home or XDG)|Desteklenmeyen CleanerML yolu `{}` (ev dizini veya XDG altında bir alt klasör seçin)
+the action has no path|eylemde yol yok
+the variables of the path stand for more than 64 paths|değişkenler 64’ten fazla yola açılıyor
+the rule would have more than 1024 targets|kuralın 1024’ten fazla hedefi olur
+none of its actions is one this program carries out|eylemlerin hiçbiri desteklenmiyor
+what came is not text|alınan veri metin değil
+what came does not say which edition it is|alınan veride sürüm belirtilmemiş
+what came has no rule in it|alınan veride kural yok
+`{}` names no keys|`{}` hiçbir tuş belirtmiyor
+{} is not free, another program may hold it|{} kullanılamıyor (başka bir program kullanıyor olabilir)
+Show Desilt|Desilt’i göster
+Waiting for shortcut permission|Kısayol izni bekleniyor
+Global shortcut unavailable|Genel kısayol kullanılamıyor
+Global shortcut: {}|Genel kısayol: {}
+Show Desilt in the system tray|Desilt’i sistem tepsisinde göster
+Rules for the same app appear together in scan results|Aynı uygulamanın kuralları sonuçlarda birlikte görünür
+Cleaning logs|Temizleme günlükleri
+Kept|Saklandı
+Unconfirmed|Doğrulanmadı
+Cleaning stopped|Temizleme durduruldu
+Log incomplete|Eksik günlük
+Empty log|Boş günlük
+Removed folder|Klasör kaldırıldı
+Required font: {}|Gerekli yazı tipi: {}
+Other tools and locations|Diğer araçlar ve konumlar
+Inspect|İncele
+Unused uv cache entries|Kullanılmayan uv önbelleği
+Conda package archives|Conda paket arşivleri
+Dangling Docker build cache|Kullanılmayan Docker derleme önbelleği
+Local Ollama models|Yerel Ollama modelleri
+Cache size · {}|Önbellek boyutu · {}
+Estimated space · {}|Tahmini boşaltılabilir alan · {}
+Loaded|Bellekte
+Idle|Boşta
+Nothing to remove|Kaldırılacak öğe yok
+Remove permanently without using Desilt Trash?|Desilt Çöp Kutusu’na taşımadan kalıcı olarak silinsin mi?
+The size may change when the tool checks again|Araç yeniden kontrol ettiğinde boyut değişebilir
+Tool not found|Araç bulunamadı
+Local service unavailable|Yerel hizmet kullanılamıyor
+The tool failed or returned invalid data|Araç başarısız oldu veya geçersiz veri döndürdü
+The operation timed out|İşlem zaman aşımına uğradı
+Inspect the data again because it has changed|Veriler değiştiği için yeniden inceleyin
+Operation complete|İşlem tamamlandı
+Could not refresh|Veriler yenilenemedi
+Could not finish the record|Günlük kaydı tamamlanamadı
+Only ordinary caches are eligible for automatic selection|Yalnızca normal önbellekler otomatik olarak seçilir
+Review sensitive files|Hassas dosyaları onayla
+I reviewed the selected files, which may include site data, settings or recovery files|Site verileri, ayarlar veya kurtarma dosyaları içerebilecek seçili dosyaları inceledim
+Back to preferences|Tercihlere dön
+Enable Developer in Settings to inspect caches|Önbellekleri incelemek için ayarlardan Developer’ı etkinleştirin
+Cleanup is disabled because this uv cache contains project environments|Bu uv önbelleğinde proje ortamları bulunduğu için temizleme devre dışı
+Saving the cleaning log|Temizlik günlüğü kaydediliyor
+Saving the cleaning log before closing|Kapatmadan önce günlük kaydediliyor

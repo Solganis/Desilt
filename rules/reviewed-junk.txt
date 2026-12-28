@@ -1,0 +1,137 @@
+1Browser Caches
+1Browser Telemetry
+360 Secure Browser Caches
+360 Secure Browser Telemetry
+AOL Shield Caches
+AOL Shield Telemetry
+AVG Secure Browser Caches
+AVG Secure Browser Telemetry
+Arc Caches
+Arc Telemetry
+ArtisBrowser Caches
+ArtisBrowser Telemetry
+Avast Secure Browser Caches
+Avast Secure Browser Telemetry
+Avira Secure Browser Caches
+Avira Secure Browser Telemetry
+Basilisk Caches
+Basilisk Telemetry
+Brave Caches
+Brave Origin Caches
+Brave Origin Telemetry
+Brave Telemetry
+BriskBard Caches
+BriskBard Telemetry
+BrowserOS Caches
+BrowserOS Telemetry
+CCleaner Browser Caches
+CCleaner Browser Telemetry
+Cent Browser Caches
+Cent Browser Telemetry
+Chromium Caches
+Chromium Telemetry
+Coc Coc Caches
+Coc Coc Telemetry
+Comet Caches
+Comet Telemetry
+Comodo Dragon Caches
+Comodo Dragon Telemetry
+Cromite Caches
+Cromite Telemetry
+DuckDuckGo Caches
+DuckDuckGo Telemetry
+Ecosia Browser Caches
+Ecosia Browser Telemetry
+Epic Privacy Browser Caches
+Epic Privacy Browser Telemetry
+FlashPeak SlimJet Caches
+FlashPeak SlimJet Telemetry
+Floorp Caches
+Floorp Telemetry
+Genspark Browser Caches
+Genspark Browser Telemetry
+Ghost Browser Caches
+Ghost Browser Telemetry
+Google Chrome Caches
+Google Chrome Telemetry
+Helium Caches
+Helium Telemetry
+IceCat Caches
+IceCat Telemetry
+Intel Shader Cache
+Iridium Caches
+Iridium Telemetry
+Jatter Caches
+Jatter Telemetry
+LibreWolf Caches
+LibreWolf Telemetry
+Lunascape Phoebe Caches
+Lunascape Phoebe Crash Reports
+Lunascape Phoebe Telemetry
+Maxthon Caches
+Maxthon Telemetry
+Mercury Caches
+Mercury Telemetry
+Microsoft DirectX Shader Cache
+Microsoft Edge Caches
+Microsoft Edge Telemetry
+Microsoft NuGet Package Cache
+Midori Caches
+Midori Telemetry
+Mozilla Firefox Caches
+Mozilla Firefox Telemetry
+Mullvad Caches
+Mullvad Telemetry
+Mypal Caches
+Mypal Telemetry
+NAVER Whale Caches
+NAVER Whale Telemetry
+NVIDIA Shader Cache
+Norton Neo Caches
+Norton Neo Telemetry
+Norton Secure Browser Caches
+Norton Secure Browser Telemetry
+Nuclear Dawn Cache
+OEM Logs
+Opera Caches
+Opera GX Caches
+Opera GX Telemetry
+Opera Telemetry
+Pale Moon Caches
+Pale Moon Telemetry
+QQBrowser Caches
+QQBrowser Telemetry
+Samsung Internet Caches
+Samsung Internet Telemetry
+SeaMonkey Caches
+SeaMonkey Telemetry
+Shift Caches
+Shift Telemetry
+Sigma Caches
+Sigma Telemetry
+Sleipnir Caches
+Sleipnir Telemetry
+Supermium Caches
+Supermium Telemetry
+The Sims 3 Cache
+Thorium Caches
+Thorium Telemetry
+Thunderbird Caches
+Thunderbird Telemetry
+UC Caches
+UC Telemetry
+Ulaa Caches
+Ulaa Telemetry
+Vivaldi Caches
+Vivaldi Telemetry
+Waterfox Caches
+Waterfox Telemetry
+Wavebox Caches
+Wavebox Telemetry
+Windows Font Cache
+Windows Logs
+Windows Temporary Files
+Yandex Caches
+Yandex Telemetry
+Zen Caches
+Zen Telemetry

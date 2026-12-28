@@ -1,0 +1,37 @@
+[package]
+name = "desilt-core"
+description = "Cleaning rule parser and junk file scanning engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+testing = []
+
+[dependencies]
+roxmltree = "0.21.3"
+rayon = "1.12.0"
+serde_json = "1.0.157"
+tempfile.workspace = true
+thiserror = "2.0.24"
+ureq = { version = "3.6.1", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+dunce = "1.0.5"
+known-folders = "1.4.2"
+windows-registry = "0.101.0"
+windows-sys = { version = "0.101.0", features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_SystemServices", "Win32_System_Threading"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.192"
+rustix = { version = "1.1.7", features = ["fs", "process"] }
+
+[dev-dependencies]
+proptest.workspace = true
+rstest.workspace = true

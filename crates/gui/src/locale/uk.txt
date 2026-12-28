@@ -1,0 +1,474 @@
+Settings|Налаштування
+Browse rules|Список правил
+Preferences|Параметри
+History|Історія
+Back to settings|До налаштувань
+Back to list|До списку
+Back to rules|До правил
+Rule bases|Бази правил
+Own rules|Власні правила
+Cleaning|Очищення
+Rule updates|Оновлення баз
+Window|Вікно
+Log folder|Папка журналів
+Theme|Тема
+System|Системна
+Light|Світла
+Dark|Темна
+Tray|Область сповіщень
+None|Немає
+Not here|Відсутня
+Not downloaded|Не завантажено
+Not loaded|Помилка завантаження
+Default rules for Windows|Основні правила для Windows
+Aggressive cleaning with manual rule selection|Агресивне очищення з ручним вибором правил
+Select developer tool caches manually|Кеші засобів розробки вибираються вручну
+Add your own rules or override existing ones|Доповнюють або замінюють правила з баз
+Closing the window ends Desilt|Закриття вікна завершує роботу Desilt
+Closing the window hides it in the tray|Закриття згортає Desilt до області сповіщень
+Check GitHub manually|Перевіряти на GitHub вручну
+Check GitHub at startup|Перевіряти на GitHub під час запуску
+Asking GitHub|Перевірка на GitHub
+Rules are up to date|Правила актуальні
+Use the installer or portable ZIP for app updates|Для оновлення скористайтеся інсталятором або ZIP-архівом
+Open|Відкрити
+Open log|Відкрити журнал
+Open settings|Налаштування
+Change|Змінити
+Add|Додати
+Check now|Перевірити зараз
+Check app|Перевірити версію
+About Desilt|Про Desilt
+Auto-update|Автооновлення
+Update manually from GitHub|Оновлювати з GitHub вручну
+Check at start and install on exit|Перевіряти під час запуску, встановлювати під час виходу
+Download|Завантажити
+Update|Оновити
+Retry|Повторити
+Checking GitHub|Перевірка на GitHub
+Restart & install|Встановити й перезапустити
+Installing on exit|Встановлення під час виходу
+Close|Закрити
+Scan for junk files|Пошук зайвих файлів
+Nothing is deleted until you choose|Ви самі вибираєте, що видалити
+No rules loaded|Правила не завантажено
+Check the rule bases in Settings|Перевірте бази правил у налаштуваннях
+Scan|Сканувати
+Scan again|Повторити
+Scanning|Сканування
+files found|знайдено файлів
+progress|виконано
+so far|загальний розмір
+Stopping|Зупинення
+Finishing the current rule|Завершуємо поточне правило
+Stop|Зупинити
+The scan was stopped|Сканування зупинено
+Nothing found before the stop was kept|Проміжні результати скинуто
+The scan failed|Не вдалося просканувати
+The scan failed without deleting any files|Сканування перервано через помилку, файли не видалено
+No junk found|Зайвих файлів немає
+All|Усі
+Selected|Вибрані
+Junk|Зайві
+Personal|Особисті
+Unsorted|Інші
+Rule|Правило
+Class|Категорія
+Files|Файли
+Size|Розмір
+Path|Шлях
+Find a rule|Правило
+Find a file|Файл
+Choose a rule to see its files|Виберіть правило, щоб побачити його файли
+Sorting by size|Сортування за розміром
+Exclude rule|Виключити правило
+Open folder|Відкрити папку
+Always exclude file|Завжди виключати файл
+Always exclude folder|Завжди виключати папку
+Junk: caches, temporary files, logs|Зайві · кеші, тимчасові файли та журнали
+Personal: history, cookies, sessions (not selected by default)|Особисті · історія, файли cookie та сеанси (початково не вибрано)
+Unsorted: no category in the rule base (not selected by default)|Інші · без категорії в базі (початково не вибрано)
+Removing session data may sign you out|Після видалення даних сеансу може знадобитися повторний вхід
+Apps may need to rebuild or download these caches again|Програмам може знадобитися знову створити або завантажити кеші
+These records help diagnose past failures|Ці записи допомагають з’ясувати причини попередніх збоїв
+Previously visited items may disappear from your history|Раніше відкриті елементи можуть зникнути з історії
+Check the paths before cleaning because some files cannot be recreated|Перевірте шляхи перед очищенням, адже деякі файли неможливо відтворити
+Language|Мова
+Auto-selection|Автовибір
+How auto-selection works|Як працює автовибір
+Change profile|Змінити профіль
+Desilt preselects reviewed rules unless they require your approval|Desilt вибирає перевірені правила, що не потребують окремої згоди
+Desilt selects only eligible rules with “cache” in their name|Desilt вибирає лише перевірені правила з «cache» у назві
+You choose what to clean · Nothing is selected automatically|Ви самі вирішуєте, що очистити · Автовибір вимкнено
+For browsers, only ordinary caches are preselected|У браузерах автоматично вибираються лише звичайні кеші
+Personal data, unclassified items and Developer rules require manual selection|Особисті дані, об’єкти без категорії та правила Developer ви вибираєте вручну
+Changing the profile requires a new scan|Після зміни профілю потрібно виконати нове сканування
+No files found|Файлів не знайдено
+Show all rules|Показати всі правила
+No rules selected|Немає вибраних правил
+No Developer files found|За правилами Developer файлів не знайдено
+Selected manually|Вибрано вручну
+Deselected manually|Вибір скасовано вручну
+Partially selected · Manual changes|Вибрано частину файлів · Вибір змінено вручну
+Automatically selected · Reviewed cache rule|Вибрано автоматично · Перевірене правило для кешу
+Automatically selected · Reviewed rule|Вибрано автоматично · Перевірене правило
+Partially selected · Only ordinary caches|Вибрано частину файлів · Лише звичайні кеші
+Developer rules require manual selection|Правила Developer потрібно вибирати вручну
+Not automatically selected · Personal data|Не вибрано автоматично · Особисті дані
+Not automatically selected · Unclassified|Не вибрано автоматично · Без категорії
+New or changed rule · Select manually|Нове або змінене правило · Виберіть вручну
+Requires manual selection|Потрібно вибрати вручну
+Not selected · Manual profile|Не вибрано · Профіль «Вручну»
+No ordinary browser caches found|Звичайних кешів браузера не знайдено
+Not selected · Caches only profile|Не вибрано · Профіль «Лише кеші»
+Profile|Профіль
+Reviewed|Перевірені
+Caches only|Лише кеші
+Manual|Вручну
+The profile sets the initial selection but never selects Developer rules|Профіль задає початковий вибір, а правила Developer ви завжди вибираєте самі
+Group rules by application|Групувати правила за програмами
+Move files to Desilt Trash|Переміщати файли до кошика Desilt
+In History, restore files or delete them permanently to free up space|В «Історії» можна відновити файли або видалити їх назавжди, щоб звільнити місце
+Exclusions|Винятки
+Add file|Додати файл
+Add folder|Додати папку
+Add project|Додати проєкт
+Remove|Прибрати
+Exclude|Виключити
+Include|Повернути
+Exclude rules in the list or results, or right-click a file to exclude it|Для правил використовуйте список або результати, для файлів відкрийте контекстне меню
+Enable Developer to find builds and dependencies with no activity for 90 days|Увімкніть Developer для пошуку збірок і залежностей без активності за 90 днів
+Desilt checks added projects for builds and dependencies inactive for 90 days|У доданих проєктах Desilt шукає збірки й залежності без змін за 90 днів
+No matching rules installed|Відповідних правил немає
+No cleaning history|Історія очищень порожня
+Restore file|Відновити файл
+Restore|Відновити
+Delete|Видалити
+Delete permanently|Видалити назавжди
+Cancel|Скасувати
+Desilt Trash|Кошик Desilt
+Deleting files|Видалення файлів
+Moving files to Desilt Trash|Переміщення файлів до кошика Desilt
+files deleted|видалено файлів
+size of deleted files|розмір видалених файлів
+files moved|переміщено файлів
+size in Desilt Trash|обсяг у кошику Desilt
+Files still take up space until you delete them from Desilt Trash in History|Файли займають місце до видалення з кошика Desilt у розділі «Історія»
+No space freed · Restore files in Settings › History|Місце на диску залишається зайнятим, а відновити файли можна в розділі «Налаштування › Історія»
+Desilt deletes files permanently without using the Recycle Bin and keeps protected files such as saved passwords and keys|Файли видаляються назавжди, оминаючи кошик, а захищені файли, зокрема збережені паролі та ключі, залишаються
+Desilt deletes only files from this scan and folders left empty where rules allow, skipping new, replaced or resized files|Desilt видаляє лише знайдені файли й передбачені правилами спорожнілі папки, пропускаючи нові, замінені та змінені за розміром файли
+Only the files the scan listed are deleted, so the totals can be lower than it showed|Видаляються лише знайдені файли, тому підсумковий обсяг може бути меншим
+Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Файли в кошику Desilt досі займають місце на диску, а в «Історії» їх можна відновити або видалити назавжди
+Only files on this drive with the same ID and size are moved, leaving folders in place|Переміщуються лише файли на цьому диску з тим самим ідентифікатором і розміром, а папки залишаються на місці
+I’ve closed the tools and stopped all builds|Підтверджую, що інструменти розробки закрито, а всі збірки зупинено
+Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Погоджуюся також видалити особисті дані, зокрема сеанси входу на сайтах, історію та вміст кошика, за цими правилами:
+I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Я перевірив, що видаляють ці правила, і погоджуюся застосувати їх попри попередження авторів про небезпеку
+Scan again to check for new or changed files and those no longer eligible for cleaning|Повторіть сканування, щоб перевірити нові та змінені файли й ті, що вже не відповідають правилам
+Unprocessed files were left in place|Необроблені файли залишилися на місці
+Use these rules|Застосувати правила
+Downloading the rule base|Завантаження бази правил
+The rule base was not taken|Базу правил не застосовано
+Managed caches|Кеші інструментів
+Keyboard|Сполучення клавіш
+Scans or stops a scan|Почати або зупинити сканування
+Stops what runs or empties the search|Зупинити операцію або очистити пошук
+Goes to the search|Перейти до пошуку
+Selects all visible rules|Вибрати всі видимі правила
+Asks before cleaning|Відкрити підтвердження очищення
+Closes the window|Закрити вікно
+Fast junk file cleaner for Windows|Швидке очищення зайвих файлів у Windows
+Version|Версія
+Could not check running applications|Не вдалося перевірити запущені програми
+Clear search|Очистити пошук
+No rules match|Немає правил за запитом
+A log write error stopped cleaning and may have left the last entries incomplete|Через помилку запису очищення зупинено, а останні записи журналу можуть бути неповними
+Cleaning stopped unexpectedly, so the totals and log may omit the last rule|Через раптове переривання очищення останнього правила може не бути в журналі й підсумках
+ · not as in the rule base Desilt came with| · відрізняється від правила в комплекті Desilt
+ · from| · з бази
+ · your own rule| · власне правило
+ · your own rule, in place of one of a rule base| · власне правило замість правила з бази
+ · a rule of Desilt itself| · вбудоване правило Desilt
+Show|Показати
+Hide|Приховати
+ that found nothing| без результатів
+File action completed but the record could not be saved|Дію з файлом виконано, але завершити запис не вдалося
+Inspection commands and project paths|Команди перевірки й шляхи в проєктах
+file|файл/файли/файлів
+rule|правило/правила/правил
+folder|папка/папки/папок
+problem|проблема/проблеми/проблем
+issue|зауваження/зауваження/зауважень
+junk rule|правило очищення/правила очищення/правил очищення
+more rule|інше правило/інші правила/інших правил
+folder read error|помилка читання папки/помилки читання папок/помилок читання папок
+folder removal error|помилка видалення папки/помилки видалення папок/помилок видалення папок
+unresolved path|нерозпізнаний шлях/нерозпізнані шляхи/нерозпізнаних шляхів
+protected item|захищений об’єкт/захищені об’єкти/захищених об’єктів
+and|і
+your own rules|власні правила
+In|У
+Off|Вимкнено
+{} selected|Вибрано {}
+Clean {}|Очистити · {}
+{} in {} · Found {}, {} in {}|Вибрано {} ({}) · Знайдено {}, {} ({})
+Move {} to Desilt Trash?|Перемістити до кошика Desilt {}?
+Permanently delete {}?|Видалити назавжди {}?
+Move to Trash · {}|До кошика · {}
+Delete {}|Видалити · {}
+Close matching apps first|Спочатку закрийте ці програми
+Nothing was deleted: {}|Файли не видалено · {}
+Last cleanup|Останнє очищення
+Manage|Керування
+{} of {} rules checked|Перевірено правил · {} з {}
+{} checked · Nothing to clean|Перевірено {} · Очищати нічого
+Rule {} of {}|Правило {} з {}
+Moved to Desilt Trash ·|У кошику Desilt ·
+Deleted|Видалено
+Stopped · {}|Зупинено · {}
+{} could not be moved|Не вдалося перемістити · {}
+{} could not be deleted and was kept|Не вдалося видалити · {}
+{} could not be deleted and were kept|Не вдалося видалити · {}
+Cleaning incomplete · {} · See log|Очищення завершено частково · {} · Докладніше в журналі
+Log:|Журнал:
+Select file {}|Вибрати файл {}
+{} skipped|Пропущено · {}
+Line {}|Рядок {}
+Outside a rule|Поза правилом
+Desilt could not read the following lines in the rule file|Не вдалося прочитати наведені рядки у файлі правил
+Desilt skips an entire rule if it cannot safely interpret every instruction|Desilt пропускає все правило, якщо хоча б одну інструкцію не можна безпечно витлумачити
+Missing file mask before {}|Бракує маски файлів перед {}
+Expected a folder followed by a file mask|Укажіть папку, а потім маску файлів
+Unmatched % sign in the path|Непарний знак % у шляху
+Invalid character in the path|Неприпустимий символ у шляху
+Could not reach GitHub|Немає зв’язку з GitHub
+No published package found|Опублікованого пакета не знайдено
+Package verification failed|Пакет не пройшов перевірку
+Download failed|Не вдалося завантажити
+Could not start the installer|Не вдалося запустити інсталятор
+{} is up to date|{} · актуальна версія
+Desilt {} available · {}|Доступна версія Desilt {} · {}
+Downloading Desilt · {}%|Завантаження Desilt · {} %
+Desilt {} ready|Desilt {} можна встановити
+Edition of {} is out|Доступна версія від {}
+No answer: {}|Немає відповіді · {}
+Not opened: {}|Не вдалося відкрити · {}
+Not in the tray: {}|Значок в області сповіщень недоступний · {}
+{} shows and hides it|{} показує та приховує вікно
+{} of {}|{} від {}
+{} is available in Settings|У налаштуваннях доступне оновлення {}
+{} are available in Settings|У налаштуваннях доступні оновлення {}
+{}: {} new, {} changed, {} gone|{} · додано {}, змінено {}, видалено {}
+{} new or changed since Desilt was built · Select them manually|Виберіть вручну правила, що з’явилися або змінилися після випуску Desilt · {}
+The authors call these rules dangerous and aggressive, so all start unchecked until you review what each one deletes|Автори вважають ці правила небезпечними й агресивними, тому їх початково не вибрано · Перевірте, що видаляє кожне правило
+The authors of {} call these rules dangerous, so check what this rule deletes before selecting it|Автори вважають базу {} небезпечною, тож перед вибором перевірте, що видаляє це правило
+From {}: {}|Джерело {} · {}
+{} could not be read: {}|Не вдалося прочитати {} · {}
+View details|Докладніше
+Copy path|Копіювати шлях
+Copied|Скопійовано
+Protected files are kept|Захищені об’єкти не видаляються
+{} could not be examined, so every recursive target was skipped|Не вдалося перевірити {}, тому всі рекурсивні операції пропущено
+Desilt Trash unavailable · {}|Кошик Desilt недоступний · {}
+Unreadable Desilt Trash records · {}|Не вдалося прочитати записи в кошику Desilt · {}
+Could not save settings to {} · {}|Не вдалося зберегти налаштування в {} · {}
+Your own rules were not loaded: {}|Не вдалося завантажити власні правила · {}
+{} was not loaded: {}|Не вдалося завантажити {} · {}
+{} of {} left out: a rule base before it has rules of those names|Пропущено {} з {} через збіг назв правил із попередньою базою
+{} in your own rules, the first: {}|У власних правилах знайдено {} · Перший запис · {}
+, {} in place of others|, з них замінюють наявні · {}
+Auto-update Desilt|Оновлювати Desilt автоматично
+Ask at start|Перевіряти під час запуску
+Keep in the tray|Залишати в області сповіщень
+Use {}|Використовувати {}
+Also delete personal data|Також видалити особисті дані
+Also delete with rules called dangerous|Також застосувати небезпечні правила
+Incomplete results|Результати неповні
+Could not read local data|Не вдалося прочитати локальні дані
+No log folder|Немає папки журналів
+No local folder for Desilt Trash|Немає локальної папки для кошика Desilt
+Preview limited to the first 32 KiB · Open the log for the full record|Показано перші 32 КіБ · Відкрийте журнал, щоб побачити всі записи
+Minimize|Згорнути
+Maximize|Розгорнути
+Restore down|Відновити розмір
+Select all|Вибрати всі
+Deselect all|Зняти вибір
+Select shown|Вибрати показані
+Deselect shown|Зняти вибір із показаних
+Also delete developer files|Також видалити файли розробника
+View rule details|Переглянути відомості про правила
+Opens its page on GitHub|Відкрити сторінку на GitHub
+Show / Hide|Показати / сховати
+Quit|Вийти
+Desilt: scanning|Desilt · сканування
+Desilt: cleaning|Desilt · очищення
+Enable a rule base to start scanning|Увімкніть хоча б одну базу правил для сканування
+Empties your Recycle Bin on every fixed drive · Deleted items cannot be restored|Очищає ваш кошик на всіх незнімних дисках без можливості відновлення
+Empties Recycle Bins for accounts without a profile on this PC, including removed accounts and accounts from other Windows installations or computers · Deleted items cannot be restored|Безповоротно очищає кошики облікових записів без профілю на цьому комп’ютері, зокрема видалених і створених в інших інсталяціях Windows або на інших комп’ютерах
+Close Cargo before clearing cached archives (downloads may be needed and offline builds may fail)|Спершу закрийте Cargo · Архіви, можливо, доведеться завантажити знову, тому збірки без мережі можуть не вдатися
+Stop Go builds and tests before clearing the cache (Go may recompile packages)|Спершу зупиніть збірки й тести Go · Go може повторно скомпілювати пакети
+Stop Gradle daemons before removing logs unchanged for at least 14 days, which may help diagnose build failures|Спершу зупиніть демони Gradle · Журнали, які не змінювалися щонайменше 14 днів, можуть допомогти діагностувати збої збірок
+Close all JetBrains IDEs first as rebuilding caches may slow down the next startup|Спершу закрийте всі IDE JetBrains · Повторне створення кешів може сповільнити наступний запуск
+Close all JetBrains IDEs before removing rotated logs that may help diagnose problems|Спершу закрийте всі IDE JetBrains · Журнали, збережені після ротації, можуть допомогти діагностувати проблеми
+Close all JetBrains IDEs before clearing temporary files unchanged for at least 7 days|Спершу закрийте всі IDE JetBrains · До очищення включено лише тимчасові файли, що не змінювалися щонайменше 7 днів
+Stop npm installs before clearing cached dependencies (downloads may be needed and offline installs may fail)|Спершу зупиніть встановлення пакетів npm · Залежності, можливо, доведеться завантажити знову, тож встановлення без мережі може не вдатися
+Stop npm before removing logs that may help diagnose install failures|Спершу зупиніть npm · Журнали можуть допомогти діагностувати помилки встановлення
+Close all npx tools first, even those with no activity recorded for 90 days, as they may still be in use and require another download|Спершу закрийте всі інструменти npx · Навіть після 90 днів без активності вони можуть бути потрібні й вимагати повторного завантаження
+Close pip before clearing cached HTTP responses (downloads may be needed and offline installs may fail)|Спершу закрийте pip · Кешовані HTTP-відповіді, можливо, доведеться завантажити знову, тож встановлення без мережі може не вдатися
+Stop builds and the sccache server before clearing the cache (later builds may need to recompile)|Спершу зупиніть збірки та сервер sccache · Під час наступних збірок може знадобитися повторна компіляція
+Stop vcpkg installs before removing packages that may need rebuilding or downloading again|Спершу зупиніть встановлення пакетів через vcpkg · Пакети, можливо, доведеться зібрати або завантажити знову
+Close Yarn Classic before clearing cached packages (downloads may be needed and offline installs may fail)|Спершу закрийте Yarn Classic · Пакети, можливо, доведеться завантажити знову, тож встановлення без мережі може не вдатися
+Close NuGet and Visual Studio before removing cached responses older than 30 days that may need downloading again|Закрийте NuGet і Visual Studio · Кешовані відповіді віком понад 30 днів, можливо, доведеться завантажити знову
+Close VS Code before removing old logs that may help diagnose failures|Спершу закрийте VS Code · Старі журнали можуть допомогти діагностувати збої
+Close rustup before clearing old incomplete downloads that may need to restart|Закрийте rustup · Старі незавершені завантаження, можливо, доведеться почати спочатку
+Review the project before removing Node dependencies you may need to reinstall · No recorded artifact activity for 90 days|Спершу перевірте цей проєкт · Залежності Node, можливо, доведеться встановити знову · Активності цих артефактів не зафіксовано протягом 90 днів
+Review the project first as Cargo will need to rebuild it · No recorded artifact activity for 90 days|Спершу перевірте цей проєкт · Cargo доведеться зібрати проєкт заново · Активності цих артефактів не зафіксовано протягом 90 днів
+Locally installed packages may be lost, so check the project before deleting its Python environment · No recorded artifact activity for 90 days|Перевірте проєкт перед видаленням середовища Python, адже можна втратити локально встановлені пакети · Активності не зафіксовано протягом 90 днів
+Review the project before clearing bytecode that Python will regenerate · No recorded artifact activity for 90 days|Спершу перевірте цей проєкт · Python створить байткод заново · Активності цих артефактів не зафіксовано протягом 90 днів
+Review the project first as test run state and last failures may be lost · No recorded artifact activity for 90 days|Спершу перевірте цей проєкт · Можна втратити стан запусків тестів і відомості про останні невдалі тести · Активності цих артефактів не зафіксовано протягом 90 днів
+Review the project first as Ruff will repeat its analysis · No recorded artifact activity for 90 days|Спершу перевірте цей проєкт · Ruff повторить аналіз · Активності цих артефактів не зафіксовано протягом 90 днів
+Review the project before removing compiled objects you may need to rebuild · No recorded artifact activity for 90 days|Спершу перевірте цей проєкт · Скомпільовані артефакти збірки, можливо, доведеться створити знову · Активності цих артефактів не зафіксовано протягом 90 днів
+Check each distribution archive first as it may be your only copy · No recorded artifact activity for 90 days|Перевірте кожен архів дистрибутива, адже він може бути єдиною копією · Активності не зафіксовано протягом 90 днів
+System caches|Кеші системи
+Application caches|Кеші програм
+Local cache rules for this system|Правила очищення кешів цієї системи
+Select application caches manually|Кеші програм вибираються вручну
+Fast junk file cleaner for Linux|Швидке очищення непотрібних файлів у Linux
+Fast junk file cleaner for macOS|Швидке очищення непотрібних файлів у macOS
+Extract the new archive to update Desilt|Щоб оновити програму, розпакуйте новий архів
+Open the project page|Відкрити сторінку проєкту
+cannot read `{}`: {}|Не вдалося прочитати `{}`: {}
+No absolute application data directory is available|Немає доступного абсолютного шляху до теки даних програми
+%LocalAppData% is not set|Змінну %LocalAppData% не задано
+no folder was named for the log|Теку журналу не вказано
+this rule base comes with the program and is published nowhere|Ця база правил постачається з програмою й окремо не публікується
+the asking ended with no answer|Запит завершився без відповіді
+line {} [{}]: {}|Рядок {} [{}]: {}
+line {}: {}|Рядок {}: {}
+`{}` is not a comment, an entry header or a `key=value` pair|`{}` не є коментарем, заголовком розділу чи парою `ключ=значення`
+`{}` is not a well formed `[name]` entry header|Хибний заголовок розділу `{}` · Очікується `[назва]`
+key `{}` comes before the first entry header|Ключ `{}` указано перед першим заголовком розділу
+key `{}` is not known|Невідомий ключ `{}`
+key `{}` is not supported yet|Ключ `{}` ще не підтримується
+key `{}` sets something an earlier key of the entry already set|Ключ `{}` повторно задає параметр у цьому розділі
+key `{}` breaks the numbering of its kind, which has to go 1, 2, 3 without gaps|Ключ `{}` порушує наскрізну нумерацію ключів цього типу (1, 2, 3)
+`{}={}`: {}|`{}={}`: {}
+the entry has no `FileKey` and no `RegKey`|У розділі немає ні `FileKey`, ні `RegKey`
+the entry has no `Detect` and no `DetectFile`|У розділі немає ні `Detect`, ні `DetectFile`
+expected `{}`, optionally followed by `{}` or `{}`|Очікується `{}` · Наприкінці можна додати `{}` або `{}`
+expected `{}` or `{}`|Очікується `{}` або `{}`
+expected `{}`, `{}` or `{}`|Очікується `{}`, `{}` або `{}`
+the registry path contains `{}`|Шлях у реєстрі містить `{}`
+the path contains one of the characters {}|Шлях містить один із символів {}
+the file is not XML: {}|Некоректний XML-файл: {}
+the command `{}` is not one this program carries out, only `delete` is|Команда `{}` не підтримується, доступна лише `delete`
+the search `{}` is not one this program carries out|Спосіб пошуку `{}` не підтримується
+the action narrows what it deletes with `{}`, which this program cannot follow|У дії задано непідтримуваний фільтр видалення `{}`
+a variable of the path `{}` is not closed with `$$`|У шляху `{}` змінну не закрито символами `$$`
+the variable `{}` is not defined for this operating system|Змінну `{}` не визначено для цієї ОС
+the built-in variable `{}` cannot be redefined|Не можна перевизначити вбудовану змінну `{}`
+the glob variable `{}` must occupy a whole path component|Змінна `{}` з маскою має займати весь компонент шляху
+a Windows path component ends with whitespace|Компонент шляху Windows закінчується пробільним символом
+the path `{}` names no file in a directory|У шляху `{}` не вказано папку файлу
+the path `{}` ends as a directory does where a file is asked for|Шлях `{}` указує на папку, потрібен файл
+a single file is asked for by a name with a wildcard, `{}`|В імені окремого файлу не можна використовувати символи підстановки: `{}`
+the pattern `{}` has a set of characters in brackets|Шаблон `{}` містить набір символів у квадратних дужках
+the path `{}` cannot be used: {}|Не можна використовувати шлях `{}`: {}
+variable `%{}%` has no value on this machine|На цьому комп’ютері змінну `%{}%` не задано
+`{}` is not an absolute path|Шлях `{}` не є абсолютним
+`{}` has an unsafe path component|Шлях `{}` містить небезпечний компонент
+`{}`: {}|`{}`: {}
+cannot read `{}`|Не вдалося прочитати `{}`
+`{}` is protected and no rule may clean it|Шлях `{}` захищено від очищення за будь-якими правилами
+cannot delete `{}`|Не вдалося видалити `{}`
+cannot remove folder `{}`|Не вдалося видалити папку `{}`
+cannot create the journal `{}`: {}|Не вдалося створити журнал `{}`: {}
+the rule server did not answer in time|Сервер правил не відповів вчасно
+the rule base is larger than {} bytes|Розмір бази правил перевищує {} байтів
+the server of the rule base answered {}|Відповідь сервера правил: {}
+cannot reach the rule base: {}|База правил недоступна: {}
+the edition must appear in the first {} bytes of the rule base|Версію потрібно вказати в перших {} байтах бази правил
+more than one rule is named `{}`|Кілька правил мають назву `{}`
+what came is the edition of {}, no newer than that of {}|Отримана версія від {} не новіша за поточну версію від {}
+what came has {} rules where the rule base in use has {}|Правил в отриманій базі: {}, у поточній: {}
+what came says it is {}, not {}|В отриманій базі вказано {} замість {}
+`{}` says it is {}, so it is not read as {}|У файлі `{}` вказано {}, тому його не буде завантажено як {}
+`{}` has no rule in it|У файлі `{}` немає правил
+Could not find `{}` (download {} in Settings or use --rules)|Файл `{}` не знайдено, завантажте {} в налаштуваннях або вкажіть файл через --rules
+the download ended with no answer|Завантаження завершилося без відповіді
+there is no folder to keep it in|Немає папки для збереження бази
+cannot keep it: {}|Не вдалося зберегти базу: {}
+Could not read rule base {} at `{}`: {}|Не вдалося прочитати базу правил {} у `{}`: {}
+Could not read history in `{}`: {}|Не вдалося прочитати історію в `{}`: {}
+Could not read Desilt Trash in `{}`: {}|Не вдалося прочитати кошик Desilt у `{}`: {}
+Could not permanently delete `{}`: {}|Не вдалося остаточно видалити `{}`: {}
+Could not restore `{}`: {}|Не вдалося відновити `{}`: {}
+Could not read the journal `{}`: {}|Не вдалося прочитати журнал `{}`: {}
+the text contains a control character|Текст містить керівний символ
+the path is empty|Шлях порожній
+the path has a `%` that no second `%` closes|У шляху після `%` немає завершального символу `%`
+the file mask is empty|Маска файлу порожня
+the file mask contains a path separator|Маска файлу містить роздільник шляху
+the registry path does not start with HKCR, HKCU, HKLM or HKU|Шлях у реєстрі має починатися з HKCR, HKCU, HKLM або HKU
+the registry path names a whole hive, not a key inside it|Укажіть підрозділ реєстру замість усієї гілки
+a flag follows the directory with no masks in between|Між папкою та прапорцем не вказано масок
+the flag is neither `RECURSE` nor `REMOVESELF`|Допустимі лише прапорці `RECURSE` і `REMOVESELF`
+the registry value name is empty|Ім’я параметра реєстру порожнє
+expected a whole number|Очікується ціле число
+expected `True` or `False`|Очікується `True` або `False`
+unknown Developer filter|Невідомий фільтр Developer
+the file is larger than 4194304 bytes|Розмір файлу перевищує 4194304 байти
+the file does not open with a `cleaner`|Файл не починається з елемента `cleaner`
+the cleaner does not support this operating system|Цей файл правил не підтримує вашу ОС
+unsupported CleanerML path `{}` (use a specific folder under home or XDG)|Непідтримуваний шлях CleanerML `{}` (укажіть окрему папку в домашньому каталозі або каталозі XDG)
+the action has no path|У дії не вказано шлях
+the variables of the path stand for more than 64 paths|Після підстановки змінних утворюється понад 64 шляхи
+the rule would have more than 1024 targets|Правило охопило б понад 1024 об’єкти
+none of its actions is one this program carries out|Жодна з дій не підтримується
+what came is not text|Отриманий файл не є текстовим
+what came does not say which edition it is|В отриманій базі не вказано версію
+what came has no rule in it|В отриманій базі немає правил
+`{}` names no keys|`{}` не є сполученням клавіш
+{} is not free, another program may hold it|Сполучення {} може використовувати інша програма
+Show Desilt|Показати Desilt
+Waiting for shortcut permission|Очікування дозволу на використання сполучення клавіш
+Global shortcut unavailable|Глобальне сполучення клавіш недоступне
+Global shortcut: {}|Глобальне сполучення клавіш: {}
+Show Desilt in the system tray|Показувати Desilt в області сповіщень
+Rules for the same app appear together in scan results|Правила однієї програми відображатимуться поруч у результатах сканування
+Cleaning logs|Журнали очищення
+Kept|Збережено
+Unconfirmed|Без підтвердження
+Cleaning stopped|Очищення зупинено
+Log incomplete|Журнал неповний
+Empty log|Журнал порожній
+Removed folder|Папку видалено
+Other tools and locations|Інші інструменти й шляхи
+Inspect|Перевірити
+Unused uv cache entries|Невикористаний кеш uv
+Conda package archives|Архіви пакетів Conda
+Dangling Docker build cache|Невикористаний кеш збірки Docker
+Local Ollama models|Локальні моделі Ollama
+Cache size · {}|Розмір кешу · {}
+Estimated space · {}|Можна звільнити приблизно {}
+Loaded|У пам’яті
+Idle|Не завантажено
+Nothing to remove|Немає що видаляти
+Remove permanently without using Desilt Trash?|Видалити назавжди, оминаючи кошик Desilt?
+The size may change when the tool checks again|Після повторної перевірки обсяг може змінитися
+Tool not found|Інструмент не знайдено
+Local service unavailable|Локальна служба недоступна
+The tool failed or returned invalid data|Помилка інструмента або некоректна відповідь
+The operation timed out|Час очікування минув
+Inspect the data again because it has changed|Дані змінилися, повторіть перевірку
+Operation complete|Операцію завершено
+Could not refresh|Не вдалося оновити дані
+Could not finish the record|Не вдалося завершити запис у журнал
+Only ordinary caches are eligible for automatic selection|Автоматично вибираються лише звичайні кеші
+Review sensitive files|Підтвердити вибір важливих файлів
+I reviewed the selected files, which may include site data, settings or recovery files|Я перевірив вибрані файли, серед яких можуть бути дані сайтів, налаштування або файли відновлення
+Required font: {}|Потрібен шрифт {}
+Back to preferences|До параметрів
+Enable Developer in Settings to inspect caches|Увімкніть Developer у налаштуваннях, щоб перевірити кеші
+Cleanup is disabled because this uv cache contains project environments|Очищення вимкнено, оскільки в кеші uv є середовища проєктів
+Saving the cleaning log|Запис журналу очищення
+Saving the cleaning log before closing|Запис журналу перед закриттям

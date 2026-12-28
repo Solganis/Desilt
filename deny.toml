@@ -1,0 +1,62 @@
+[graph]
+targets = ["x86_64-pc-windows-msvc"]
+
+[advisories]
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2024-0388", reason = "derivative is unmaintained with no known flaw, a derive macro that velopack 1.2.161 runs at build time and velopack 1.3 drops" },
+    { id = "RUSTSEC-2026-0367", reason = "about ZipArchive::extract of zip 8, velopack 1.2 extracts entry by entry with code of its own and needs zip 8" },
+    { id = "RUSTSEC-2026-0368", reason = "about ZipArchive::extract of zip 8, velopack 1.2 extracts entry by entry with code of its own and needs zip 8" },
+    { id = "RUSTSEC-2026-0369", reason = "about ZipArchive::extract and ZipStreamReader::extract of zip 8, velopack 1.2 uses neither and needs zip 8" },
+    { id = "RUSTSEC-2026-0429", reason = "Velopack reads entries by index and never calls ZipArchive::extract" },
+    { id = "RUSTSEC-2026-0545", reason = "The zip AES decoder is disabled and banned below" },
+    { id = "RUSTSEC-2026-0546", reason = "Velopack does not call ZipArchive::extract to unpack symlinks" },
+    { id = "RUSTSEC-2026-0547", reason = "The legacy zip decoders are disabled and banned below" },
+    { id = "RUSTSEC-2026-0548", reason = "Velopack reads entries by index and never uses ZipStreamReader" },
+]
+
+[licenses]
+allow = [
+    "0BSD",
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+    "BSL-1.0",
+    "ISC",
+    "Zlib",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [{ crate = "zip@8", wrappers = ["velopack"], reason = "The zip 8 advisory exceptions only cover Velopack" }]
+
+[[bans.features]]
+crate = "zip@8"
+deny = ["aes-crypto", "legacy-zip"]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+
+[[licenses.exceptions]]
+crate = "webpki-root-certs"
+allow = ["CDLA-Permissive-2.0"]
+
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
+
+[[licenses.exceptions]]
+crate = "subtle"
+allow = ["BSD-3-Clause"]
+
+[[licenses.exceptions]]
+crate = "aws-lc-sys@=0.48.0"
+allow = ["BSD-3-Clause"]

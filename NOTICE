@@ -1,0 +1,22 @@
+Desilt
+Copyright (c) 2026 Solganis
+
+Desilt's own code is licensed under the MIT License (see LICENSE).
+The following bundled materials retain their own licenses.
+
+Winapp2
+  rules/Winapp2.ini is version 260915 of the Winapp2 project's rule base.
+  rules/reviewed-junk.txt lists the selected rule names and
+  rules/reviewed-junk.ini contains those entries sorted by name.
+  The original rules and these selections are licensed under
+  Creative Commons Attribution-ShareAlike 4.0 International.
+  https://github.com/MoscaDotTo/Winapp2
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+Material Symbols Outlined
+  crates/gui/assets/icons.ttf contains eight icons from Google's
+  Material Symbols Outlined font, licensed under the Apache License 2.0.
+  The font was pinned to a single style and subset as described in
+  crates/gui/assets/README.md. See crates/gui/assets/LICENSE-APACHE.txt
+  for the license text.
+  https://github.com/google/material-design-icons
