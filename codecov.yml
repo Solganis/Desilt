@@ -1,0 +1,20 @@
+codecov:
+  require_ci_to_pass: false
+coverage:
+  status:
+    project:
+      default:
+        target: 100%
+        threshold: 0%
+    patch:
+      default:
+        target: 100%
+        threshold: 0%
+flags:
+  windows:
+    carryforward: false
+  linux:
+    carryforward: false
+  macos:
+    carryforward: false
+comment: false

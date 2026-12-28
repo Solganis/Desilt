@@ -1,5 +1,11 @@
 [graph]
-targets = ["x86_64-pc-windows-msvc"]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+]
 
 [advisories]
 yanked = "deny"
@@ -35,7 +41,8 @@ ignore = true
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
-deny = [{ crate = "zip@8", wrappers = ["velopack"], reason = "The zip 8 advisory exceptions only cover Velopack" }]
+# CI checks the dependency kind separately because wrappers cannot distinguish dev-dependencies.
+deny = [{ crate = "zip@8", wrappers = ["velopack", "desilt-gui"], reason = "Only Velopack and the GUI test package writer may use zip 8" }]
 
 [[bans.features]]
 crate = "zip@8"
@@ -44,6 +51,10 @@ deny = ["aes-crypto", "legacy-zip"]
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+
+[[licenses.exceptions]]
+crate = "ksni@=0.3.9"
+allow = ["Unlicense"]
 
 [[licenses.exceptions]]
 crate = "webpki-root-certs"
