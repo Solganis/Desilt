@@ -42,9 +42,11 @@ class ReleaseTests(unittest.TestCase):
         verify_vpk_version("  Velopack CLI 1.2.161, for distributing applications.", "1.2.161")
         banner = f"Description:\n  Velopack CLI {version} (prerelease), for distributing applications."
         verify_vpk_version(banner, version)
+        github_banner = f"Description:\n  \x1b[1mVelopack CLI {version} (prerelease), for distributing applications.\x1b[0m"
+        verify_vpk_version(github_banner, version)
         for wrong in ("1.3.39", "1.3.39-g8d2844", "1.3.39-g8d2844e"):
             with self.subTest(version=wrong), self.assertRaises(RuntimeError):
-                verify_vpk_version(banner, wrong)
+                verify_vpk_version(github_banner, wrong)
         with self.assertRaises(RuntimeError):
             verify_vpk_version(banner.replace(".", "x"), version)
 

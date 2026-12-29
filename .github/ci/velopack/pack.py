@@ -38,6 +38,8 @@ def payload_sha256(archive: ZipFile, name: str) -> str:
 
 
 def verify_vpk_version(help_text: str, version: str) -> None:
+    # vpk emits ANSI styling on GitHub Actions even when stdout is redirected.
+    help_text = re.sub(r"\x1b\[[0-9;]*m", "", help_text)
     if not re.search(rf"^\s*Velopack CLI {re.escape(version)}(?: \(prerelease\))?,", help_text, re.MULTILINE):
         raise RuntimeError(f"Expected Velopack CLI {version}")
 
