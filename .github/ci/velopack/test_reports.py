@@ -9,7 +9,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from reports import candidate_hashes, digests, downloads, main, publish, release_files, table, update_body
+from reports import (
+    candidate_hashes,
+    digests,
+    downloads,
+    main,
+    publish,
+    release_files,
+    table,
+    update_body,
+)
 from virustotal import VirusTotal, destination, score
 
 TAG = "v1.0.0"
@@ -156,6 +165,18 @@ class ReportTests(unittest.TestCase):
             self.assertNotIn("nupkg", body)
             self.assertNotIn(".json", body)
 
+    def test_preview_reports_cannot_modify_stable_releases(self) -> None:
+        candidate = TAG + "-rc.1"
+        self.assertEqual(downloads(candidate), EXPECTED)
+        self.assertIn(f"Solganis.Desilt-{candidate[1:]}-full.nupkg", release_files(candidate))
+        with patch("reports.subprocess.run") as request:
+            with self.assertRaisesRegex(ValueError, "stable"):
+                publish(candidate, {}, {})
+            request.assert_not_called()
+        for suffix in ("-rc.0", "-rc.01", "-rc", "-test"):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                downloads(TAG + suffix)
+
     def test_wrong_release_or_swapped_architectures(self) -> None:
         remote = digests(self.published_fixture())
         with self.assertRaisesRegex(ValueError, "version"):
@@ -180,7 +201,7 @@ class ReportTests(unittest.TestCase):
         with (
             patch.dict(os.environ, variables),
             patch("sys.argv", ["reports.py", "candidate"]),
-            patch("reports.version_for", return_value=TAG[1:]),
+            patch("reports.requested_version", return_value=TAG[1:]),
             patch("reports.OUTPUT", self.folder),
             patch("sys.stdout", new_callable=io.StringIO),
             self.assertRaisesRegex(SystemExit, "Review the candidate"),

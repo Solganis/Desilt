@@ -3,6 +3,10 @@ name: Release packages
 on:
   workflow_dispatch:
     inputs:
+      candidate:
+        description: Optional RC (e.g. 1.0.0-rc.1). Create a draft, sign it and require VirusTotal on main.
+        type: string
+        default: ''
       virustotal:
         description: Send the six downloads to VirusTotal before publication (main only)
         type: boolean
@@ -16,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  RELEASE_VERSION: ${{ inputs.candidate }}
   CARGO_INCREMENTAL: '0'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -35,10 +40,16 @@ jobs:
         run: python3 .github/ci/velopack/release.py plan
       - run: python3 -m unittest discover -s .github/ci/velopack
       - name: Check the requested pre-publication scan
-        if: inputs.virustotal
+        if: inputs.virustotal || inputs.candidate != ''
         env:
+          CANDIDATE: ${{ inputs.candidate }}
+          SCAN: ${{ inputs.virustotal }}
           READY: ${{ github.ref == 'refs/heads/main' && github.repository == 'Solganis/Desilt' && secrets.VT_API_KEY != '' }}
         run: |
+          if [[ -n "$CANDIDATE" && "$SCAN" != true ]]; then
+            echo 'A release candidate requires the VirusTotal check'
+            exit 1
+          fi
           if [[ "$READY" != true ]]; then
             echo 'Select Solganis/Desilt main and configure VT_API_KEY before requesting a scan'
             exit 1
@@ -80,6 +91,9 @@ jobs:
           if [[ $RUNNER_OS == Linux ]]; then
             sudo apt-get install -y --no-install-recommends libfuse2t64 squashfs-tools
           fi
+      - name: Apply the candidate version in the build checkout
+        if: inputs.candidate != ''
+        run: python .github/ci/velopack/release.py prepare
       - name: Build Windows binaries with remapped paths
         if: runner.os == 'Windows'
         shell: pwsh
@@ -128,10 +142,73 @@ jobs:
           compression-level: 0
           retention-days: 14
 
+  draft:
+    name: Verify the draft and sign the release candidate
+    needs: [plan, assemble]
+    if: inputs.candidate != '' && inputs.virustotal && github.repository == 'Solganis/Desilt' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    outputs:
+      release_id: ${{ steps.create.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Desilt-${{ needs.plan.outputs.version }}-${{ github.sha }}
+          path: target/distribution
+          digest-mismatch: error
+      - name: Create a prerelease draft and compare every downloaded file
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci/velopack/draft.py create
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Sign and verify the six downloads and checksums
+        shell: bash
+        run: |
+          mkdir -p target/signatures
+          identity="https://github.com/$GITHUB_WORKFLOW_REF"
+          for file in target/distribution/{*.zip,*.exe,*.AppImage,SHA256SUMS}; do
+            bundle="target/signatures/$(basename "$file").sigstore.json"
+            cosign sign-blob --yes --bundle "$bundle" "$file"
+            cosign verify-blob --bundle "$bundle" --certificate-identity "$identity" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$file"
+          done
+      - name: Attest the build of every artifact
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: target/distribution/*
+      - name: Attach signatures and verify the entire draft
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.create.outputs.release_id }}
+        run: |
+          cp "$BUNDLE" target/signatures/provenance.sigstore.json
+          python3 .github/ci/velopack/draft.py attach
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-signatures
+          path: target/signatures/
+          if-no-files-found: error
+          retention-days: 14
+
   scan:
     name: Check the six candidate downloads on VirusTotal
-    needs: [plan, assemble]
-    if: inputs.virustotal && github.repository == 'Solganis/Desilt' && github.ref == 'refs/heads/main'
+    needs: [plan, assemble, draft]
+    if: >-
+      !cancelled() && inputs.virustotal && needs.assemble.result == 'success' &&
+      (inputs.candidate == '' || needs.draft.result == 'success') &&
+      github.repository == 'Solganis/Desilt' && github.ref == 'refs/heads/main'
     concurrency: desilt-virustotal
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -155,3 +232,40 @@ jobs:
           path: ${{ runner.temp }}/virustotal.json
           if-no-files-found: warn
           retention-days: 14
+
+  report:
+    name: Record VirusTotal results in the verified draft
+    needs: [plan, draft, scan]
+    if: >-
+      !cancelled() && needs.draft.result == 'success' &&
+      (needs.scan.result == 'success' || needs.scan.result == 'failure') &&
+      github.repository == 'Solganis/Desilt' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Desilt-${{ needs.plan.outputs.version }}-${{ github.sha }}
+          path: target/distribution
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-signatures
+          path: target/signatures
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: virustotal-candidate
+          path: target/reports
+          digest-mismatch: error
+      - name: Add the download table without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.draft.outputs.release_id }}
+          VT_REPORT: target/reports/virustotal.json
+        run: python3 .github/ci/velopack/draft.py report

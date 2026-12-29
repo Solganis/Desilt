@@ -1,4 +1,4 @@
-"""Build and verify stable Desilt assets without publishing them."""
+"""Build and verify Desilt assets without publishing them."""
 
 import argparse
 import hashlib
@@ -14,20 +14,72 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
-from pack import APP_ID, CHANNEL, LICENSES, ROOT, WINDOWS_RULES, install_vpk, pack, payload_sha256
+from pack import (
+    APP_ID,
+    CHANNEL,
+    LICENSES,
+    ROOT,
+    WINDOWS_RULES,
+    install_vpk,
+    pack,
+    payload_sha256,
+)
 
 CHANNELS = ("win", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64")
 BINARIES = ROOT / "target/release"
 OUTPUT = ROOT / "target/distribution"
+STABLE = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+
+
+def workspace_version() -> str:
+    return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
 
 
 def version_for(ref: str) -> str:
-    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
-    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+    version = workspace_version()
+    if not re.fullmatch(STABLE, version):
         raise ValueError(f"Expected a stable version, got {version}")
     if ref not in ("refs/heads/main", f"refs/tags/v{version}"):
         raise ValueError(f"Select main or the matching v{version} tag")
     return version
+
+
+def requested_version(ref: str, value: str) -> str:
+    if not value:
+        return version_for(ref)
+    candidate = re.fullmatch(rf"({STABLE})-rc\.[1-9][0-9]*", value)
+    if ref != "refs/heads/main" or not candidate or workspace_version() not in (candidate[1], value):
+        raise ValueError("Select main and enter <workspace-version>-rc.N with a positive number and no leading zeros")
+    return value
+
+
+def prepare(version: str) -> None:
+    """Set the workspace and local package versions in a disposable runner checkout."""
+    current = workspace_version()
+    if current == version:
+        return
+    manifest = ROOT / "Cargo.toml"
+    lock = ROOT / "Cargo.lock"
+    packages = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
+    local = [entry["name"] for entry in packages if "source" not in entry]
+    if sorted(local) != ["desilt-cli", "desilt-core", "desilt-gui", "desilt-update"]:
+        raise ValueError("Unexpected local packages in Cargo.lock")
+    updated: dict[Path, bytes] = {}
+    for path, sections in (
+        (manifest, ["[workspace.package]"]),
+        (lock, [f'name = "{name}"' for name in local]),
+    ):
+        data = path.read_bytes()
+        newline = b"\r\n" if b"\r\n" in data else b"\n"
+        for section in sections:
+            prefix = section.encode() + newline
+            old = prefix + f'version = "{current}"'.encode()
+            if data.count(old) != 1:
+                raise ValueError(f"Expected one {section} at version {current} in {path.name}")
+            data = data.replace(old, prefix + f'version = "{version}"'.encode())
+        updated[path] = data
+    for path, data in updated.items():
+        path.write_bytes(data)
 
 
 def assets(channel: str, version: str) -> tuple[str, ...]:
@@ -193,15 +245,19 @@ def assemble(source: Path, destination: Path, version: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["plan", "assemble", *CHANNELS])
+    parser.add_argument("operation", choices=["plan", "prepare", "assemble", *CHANNELS])
     operation = parser.parse_args().operation
-    version = version_for(os.environ["GITHUB_REF"])
+    version = requested_version(os.environ["GITHUB_REF"], os.environ.get("RELEASE_VERSION", ""))
     if operation == "plan":
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
             output.write(f"version={version}\n")
+    elif operation == "prepare":
+        prepare(version)
     elif operation == "assemble":
         assemble(ROOT / "target/packages", OUTPUT, version)
     else:
+        if workspace_version() != version:
+            raise ValueError("Run prepare before building the release binaries")
         build(operation, version)
 
 

@@ -80,13 +80,14 @@ def stage(work: Path, version: str, binaries: Path) -> tuple[Path, list[str | Pa
         png = icon_png(icon)
         icns = struct.pack(">4sI4sI", b"icns", len(png) + 16, b"ic08", len(png) + 8)
         (resources / "Desilt.icns").write_bytes(icns + png)
+        bundle_version = version.partition("-")[0]
         properties = {
             "CFBundleExecutable": "desilt",
             "CFBundleIdentifier": "com.solganis.Desilt",
             "CFBundleName": "Desilt",
             "CFBundlePackageType": "APPL",
-            "CFBundleShortVersionString": version,
-            "CFBundleVersion": version,
+            "CFBundleShortVersionString": bundle_version,
+            "CFBundleVersion": bundle_version,
             "CFBundleIconFile": "Desilt.icns",
             "NSHighResolutionCapable": True,
         }

@@ -2,14 +2,27 @@
 
 import hashlib
 import json
+import os
+import plistlib
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
 from pack import APP_ID, LICENSES, ROOT, stage, verify_vpk_version
-from release import CHANNELS, assemble, assets, check_archive, verify_payload, verify_windows_setup, version_for
+from release import (
+    CHANNELS,
+    assemble,
+    assets,
+    check_archive,
+    main,
+    requested_version,
+    verify_payload,
+    verify_windows_setup,
+    version_for,
+)
 
 
 class ReleaseTests(unittest.TestCase):
@@ -18,10 +31,10 @@ class ReleaseTests(unittest.TestCase):
         self.output = self.root / "distribution"
         self.version = version_for("refs/heads/main")
 
-    def packages(self) -> None:
+    def packages(self, source: Path | None = None) -> None:
         for channel in CHANNELS:
-            folder = self.root / f"package-{channel}"
-            folder.mkdir()
+            folder = (source or self.root) / f"package-{channel}"
+            folder.mkdir(parents=True)
             feed, package, *downloads = assets(channel, self.version)
             content = package.encode()
             (folder / package).write_bytes(content)
@@ -42,7 +55,9 @@ class ReleaseTests(unittest.TestCase):
         verify_vpk_version("  Velopack CLI 1.2.161, for distributing applications.", "1.2.161")
         banner = f"Description:\n  Velopack CLI {version} (prerelease), for distributing applications."
         verify_vpk_version(banner, version)
-        github_banner = f"Description:\n  \x1b[1mVelopack CLI {version} (prerelease), for distributing applications.\x1b[0m"
+        github_banner = (
+            f"Description:\n  \x1b[1mVelopack CLI {version} (prerelease), for distributing applications.\x1b[0m"
+        )
         verify_vpk_version(github_banner, version)
         for wrong in ("1.3.39", "1.3.39-g8d2844", "1.3.39-g8d2844e"):
             with self.subTest(version=wrong), self.assertRaises(RuntimeError):
@@ -64,7 +79,10 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(entry=entry):
                 with ZipFile(self.root / "desktop.zip", "w") as archive:
                     archive.writestr(entry, b"developer tool")
-                with ZipFile(self.root / "desktop.zip") as archive, self.assertRaisesRegex(ValueError, "Unexpected CLI"):
+                with (
+                    ZipFile(self.root / "desktop.zip") as archive,
+                    self.assertRaisesRegex(ValueError, "Unexpected CLI"),
+                ):
                     check_archive(archive)
 
     def test_matching_tag_or_main_only(self) -> None:
@@ -72,6 +90,67 @@ class ReleaseTests(unittest.TestCase):
         for ref in ["refs/tags/v0.0.0", "refs/heads/experimental"]:
             with self.subTest(ref=ref), self.assertRaises(ValueError):
                 version_for(ref)
+
+    def test_candidate_requires_main_and_an_exact_workspace_version(self) -> None:
+        candidate = f"{self.version}-rc.12"
+        tag = f"refs/tags/v{self.version}"
+        with patch.dict(os.environ, RELEASE_VERSION=candidate):
+            self.assertEqual(version_for("refs/heads/main"), self.version)
+            self.assertEqual(requested_version(tag, ""), self.version)
+            self.assertEqual(requested_version("refs/heads/main", candidate), candidate)
+        for ref in (tag, f"refs/tags/v{candidate}", "refs/heads/experimental"):
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                requested_version(ref, candidate)
+        for value in (self.version, f"v{candidate}", f"9{candidate}", f"{candidate}\n", f"{candidate}+build"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                requested_version("refs/heads/main", value)
+        for suffix in ("rc", "rc.0", "rc.01", "rc.-1", "rc.١", "beta.1"):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                requested_version("refs/heads/main", f"{self.version}-{suffix}")
+
+    def test_candidate_plan_prepare_package_and_clean_assembly(self) -> None:
+        candidate = f"{self.version}-rc.1"
+        output = self.root / "plan"
+        manifest = self.root / "Cargo.toml"
+        lock = self.root / "Cargo.lock"
+        for path in (manifest, lock):
+            path.write_bytes((ROOT / path.name).read_bytes())
+        self.enterContext(patch("release.ROOT", self.root))
+        self.enterContext(
+            patch.dict(os.environ, GITHUB_REF="refs/heads/main", RELEASE_VERSION=candidate, GITHUB_OUTPUT=str(output))
+        )
+        with patch("sys.argv", ["release.py", "plan"]):
+            main()
+        self.assertEqual(output.read_text(encoding="utf-8"), f"version={candidate}\n")
+        self.version = candidate
+        self.packages(self.root / "target/packages")
+        with patch("sys.argv", ["release.py", "assemble"]), patch("release.OUTPUT", self.output):
+            main()
+        self.assertTrue((self.output / f"{APP_ID}-{candidate}-full.nupkg").is_file())
+        for path in (manifest, lock):
+            self.assertEqual(path.read_bytes(), (ROOT / path.name).read_bytes())
+        with patch("sys.argv", ["release.py", "win"]), self.assertRaisesRegex(ValueError, "prepare"):
+            main()
+        with patch("sys.argv", ["release.py", "prepare"]):
+            main()
+        expected = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
+        for entry in expected["package"]:
+            if "source" not in entry:
+                entry["version"] = candidate
+        self.assertEqual(tomllib.loads(lock.read_text(encoding="utf-8")), expected)
+        with patch("sys.argv", ["release.py", "win"]), patch("release.build") as build:
+            main()
+            build.assert_called_once_with("win", candidate)
+        with self.assertRaises(ValueError):
+            version_for("refs/heads/main")
+
+    def test_mac_bundle_uses_numeric_version_for_candidate(self) -> None:
+        (self.root / "desilt").write_bytes(b"desktop")
+        with patch("pack.sys.platform", "darwin"):
+            directory, _ = stage(self.root, f"{self.version}-rc.1", self.root)
+        metadata = plistlib.loads((directory / "Contents/Info.plist").read_bytes())
+        for key in ("CFBundleVersion", "CFBundleShortVersionString"):
+            self.assertEqual(metadata[key], self.version)
 
     def test_combined_distribution(self) -> None:
         self.packages()

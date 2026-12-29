@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from release import CHANNELS, OUTPUT, assets, sha256, version_for
+from release import CHANNELS, OUTPUT, STABLE, assets, requested_version, sha256
 from virustotal import VirusTotal
 
 REPO = "Solganis/Desilt"
@@ -23,8 +23,8 @@ END = "<!-- desilt-downloads:end -->"
 
 
 def downloads(tag: str) -> dict[str, tuple[str, str]]:
-    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
-        raise ValueError("Expected a stable tag such as v1.0.0")
+    if not re.fullmatch(rf"v{STABLE}(?:-rc\.[1-9][0-9]*)?", tag):
+        raise ValueError("Expected a stable tag or a numbered release candidate")
     result = {}
     for channel in CHANNELS:
         platform, labels = LABELS[channel]
@@ -34,7 +34,8 @@ def downloads(tag: str) -> dict[str, tuple[str, str]]:
 
 
 def published(tag: str) -> dict:
-    downloads(tag)
+    if not re.fullmatch(rf"v{STABLE}", tag):
+        raise ValueError("Expected a published stable release")
     info = json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/releases/tags/{tag}"]))
     if info["draft"] or info["prerelease"] or info["tag_name"] != tag or not info["published_at"]:
         raise ValueError("Expected a published stable release")
@@ -137,7 +138,11 @@ def main() -> None:
     command = sys.argv[1]
     candidate = command == "candidate"
     directory = OUTPUT if candidate else Path(os.environ["RUNNER_TEMP"]) / "release-reports"
-    tag = "v" + version_for(os.environ["GITHUB_REF"]) if candidate else os.environ["RELEASE_TAG"]
+    tag = (
+        "v" + requested_version(os.environ["GITHUB_REF"], os.getenv("RELEASE_VERSION", ""))
+        if candidate
+        else os.environ["RELEASE_TAG"]
+    )
     if command == "fetch":
         fetch(tag, directory)
         return
