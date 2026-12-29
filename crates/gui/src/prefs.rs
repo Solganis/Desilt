@@ -554,6 +554,11 @@ fn log_folder(ui: &mut Ui, shown: &Shown<'_>) -> Option<Asked> {
                     .unopened
                     .map_or_default(|why| crate::locale::message("Not opened: {}", &[&why]));
                 match shown.logs {
+                    Err(why) if unopened.is_empty() => {
+                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                            ui.add(Label::new(crate::locale::tr(why)).wrap());
+                        });
+                    }
                     Err(why) => two_lines(ui, why, &unopened),
                     Ok(_) => two_lines(ui, &unopened, ""),
                 }
@@ -1072,8 +1077,13 @@ mod tests {
         assert!(
             translated
                 .iter()
-                .any(|line| line == "Переменная %LocalAppData% не задана")
+                .any(|line| line == "Переменная %LocalAppData% не задана"),
+            "{translated:?}"
         );
+        harness.state_mut().unopened = Some("access is denied");
+        harness.run_steps(3);
+        harness.get_by_label("%LocalAppData% is not set");
+        harness.get_by_label("Not opened: access is denied");
     }
 
     #[test]
@@ -1218,6 +1228,20 @@ mod tests {
         for text in ["Not in the tray: no tray", status] {
             assert!(painted.iter().any(|label| label == text), "{painted:?}");
         }
+        view.state_mut().tray.as_mut().unwrap().refused = None;
+        view.run_steps(2);
+        let painted = painted_whole(&view);
+        assert!(
+            painted
+                .iter()
+                .any(|label| label == "Closing the window ends Desilt")
+        );
+        assert!(painted.iter().any(|label| label == status));
+        assert!(
+            !painted
+                .iter()
+                .any(|label| label == "Not in the tray: no tray")
+        );
         let name = "Show Desilt in the system tray";
         view.get_by_role_and_label(Role::CheckBox, name).click();
         view.run();
@@ -1377,6 +1401,31 @@ mod tests {
         assert_eq!(harness.query_all_by_label("Rule updates").count(), 1);
         assert!(title.top() >= 20.0, "{title:?}");
         assert!(about.bottom() <= least.y - 20.0, "{about:?}");
+    }
+
+    #[test]
+    fn checking_for_app_updates_hides_the_check_action_until_completion() {
+        let phase = Phase::Checking(crate::job::Job::start(
+            eframe::egui::Context::default(),
+            || Ok(None),
+        ));
+        let draw = |ui: &mut Ui, phase: &mut Phase| {
+            application(ui, Some((phase, false)));
+        };
+        let mut view = Harness::builder()
+            .with_size(Vec2::new(WIDTH - 42.0, 100.0))
+            .build_ui_state(themed(draw), phase);
+        view.run();
+        assert!(
+            painted_whole(&view)
+                .iter()
+                .any(|text| text == "Checking GitHub")
+        );
+        assert!(view.query_by_label("Check app").is_none());
+        *view.state_mut() = Phase::Current;
+        view.run();
+        view.get_by_label("Check app");
+        assert!(view.query_by_label("Checking GitHub").is_none());
     }
 
     #[test]

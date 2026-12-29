@@ -62,9 +62,12 @@ impl Relay {
         Self { wakes, context }
     }
 
-    pub fn pass(&self, wake: Wake) {
-        self.wakes.send(wake).ok();
+    pub fn pass(&self, wake: Wake) -> bool {
+        if self.wakes.send(wake).is_err() {
+            return false;
+        }
         self.context.request_repaint();
+        true
     }
 }
 
@@ -102,6 +105,71 @@ pub mod testing {
     use std::cell::RefCell;
 
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    pub fn next_call(
+        messages: &mut zbus::blocking::MessageIterator,
+        method: &str,
+    ) -> zbus::Message {
+        let call = messages
+            .map(Result::unwrap)
+            .find(|message| message.message_type() == zbus::message::Type::MethodCall)
+            .unwrap();
+        assert_eq!(call.header().member().unwrap().as_str(), method);
+        call
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn private_bus(test: fn()) {
+        private_session(false, test);
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn private_session(x11: bool, test: fn()) {
+        use std::process::Command;
+
+        let current = std::thread::current();
+        let name = current.name().unwrap();
+        if std::env::var("DESILT_BUS_TEST").as_deref() == Ok(name) {
+            test();
+            return;
+        }
+        // No service directories: a missing portal must never start a real desktop service.
+        let directory = tempfile::tempdir().unwrap();
+        let config = directory.path().join("bus.conf");
+        std::fs::write(
+            &config,
+            r#"<busconfig>
+            <type>session</type><listen>unix:tmpdir=/tmp</listen>
+            <policy context="default">
+                <allow own="*"/><allow send_destination="*"/><allow receive_sender="*"/>
+            </policy>
+        </busconfig>"#,
+        )
+        .unwrap();
+        let mut command = if x11 {
+            let mut command = Command::new("xvfb-run");
+            command.args(["-a", "dbus-run-session"]);
+            command
+        } else {
+            Command::new("dbus-run-session")
+        };
+        let output = command
+            .env_remove("DISPLAY")
+            .env_remove("XAUTHORITY")
+            .env_remove("WAYLAND_DISPLAY")
+            .arg(format!("--config-file={}", config.display()))
+            .args(["--", "timeout", "30s"])
+            .arg(std::env::current_exe().unwrap())
+            .args(["--exact", name, "--nocapture"])
+            .env("DESILT_BUS_TEST", name)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
+            "{output:?}"
+        );
+    }
 
     thread_local! {
         /// What the stand-in of the tray was told, and when it was taken out.
@@ -191,6 +259,12 @@ mod tests {
     use super::*;
 
     #[test]
+    fn unknown_keys_are_rejected_before_contacting_the_desktop() {
+        let error = hold("Ctrl+NoSuchKey").err().unwrap();
+        assert_eq!(error.to_string(), "`Ctrl+NoSuchKey` names no keys");
+    }
+
+    #[test]
     fn relay_takes_a_wake_to_the_window_and_asks_it_for_a_frame() {
         let (wakes, woken) = mpsc::channel();
         let context = Context::default();
@@ -202,8 +276,8 @@ mod tests {
         });
         let asked_before = frames_asked.load(Ordering::Relaxed);
 
-        relay.pass(Wake::Summon);
-        relay.pass(Wake::Quit);
+        assert!(relay.pass(Wake::Summon));
+        assert!(relay.pass(Wake::Quit));
 
         assert_eq!(asked_before, 0);
         assert!(frames_asked.load(Ordering::Relaxed) > 0);
@@ -212,15 +286,20 @@ mod tests {
             [Wake::Summon, Wake::Quit]
         );
         drop(woken);
-        relay.pass(Wake::Show);
+        let before = frames_asked.load(Ordering::Relaxed);
+        assert!(!relay.pass(Wake::Show));
+        assert_eq!(frames_asked.load(Ordering::Relaxed), before);
     }
 
     #[test]
     fn what_is_in_the_tray_shows_why_its_keys_do_not_work() {
-        let (wakes, _woken) = mpsc::channel();
+        let (wakes, woken) = mpsc::channel();
         let relay = Relay::new(wakes, Context::default());
 
+        testing::wake(Wake::Quit);
         let in_tray = testing::put_without_keys(relay.clone(), "Ctrl+Alt+D").unwrap();
+        testing::wake(Wake::Show);
+        assert_eq!(woken.try_iter().collect::<Vec<_>>(), [Wake::Show]);
         let refused = testing::refuse(relay, "Ctrl+Alt+D").unwrap_err();
 
         let shown = format!("{in_tray:?}");

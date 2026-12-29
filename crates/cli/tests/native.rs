@@ -328,3 +328,76 @@ fn cleanerml_override_requires_its_own_name_and_preserves_the_other_directory() 
     }
     assert!(kept.iter().all(|file| home.join(file).is_file()));
 }
+
+#[test]
+fn confirmed_class_clean_reports_partial_results_when_a_base_is_a_link() {
+    let tree = TempDir::new().unwrap();
+    let home = tree.path().canonicalize().unwrap();
+    let rules = home.join("rules.ini");
+    let journal = home.join("chosen.log");
+    let data = home.join("Editor");
+    sample(&home, "Editor/kept.tmp");
+    #[cfg(target_os = "linux")]
+    let base = home.join("config");
+    #[cfg(target_os = "macos")]
+    let base = home.join("Library/Application Support");
+    fs::create_dir_all(base.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink(&data, &base).unwrap();
+    fs::write(
+        &rules,
+        "[Editor Cache *]\nDetectFile=%Home%/Editor\nFileKey1=%Home%/Editor|*.tmp|RECURSE\n",
+    )
+    .unwrap();
+    let output = command(&home)
+        .args(["clean", "--class", "junk", "--confirm", "--journal"])
+        .arg(&journal)
+        .arg("--rules")
+        .arg(&rules)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let problems = report.split_once("\nproblems:\n").unwrap().1;
+    assert!(
+        problems.contains(&format!("cannot examine `{}`", base.display())),
+        "{report}"
+    );
+    assert!(
+        problems.contains(&format!("[Editor Cache] `{}` is protected", data.display())),
+        "{report}"
+    );
+    assert!(report.contains(journal.to_str().unwrap()));
+    assert!(
+        fs::read_to_string(&journal)
+            .unwrap()
+            .contains("Editor Cache")
+    );
+    assert!(data.join("kept.tmp").is_file());
+}
+
+#[test]
+fn without_a_home_confirmed_clean_requires_an_explicit_journal() {
+    let tree = TempDir::new().unwrap();
+    let home = tree.path().canonicalize().unwrap();
+    sample(&home, "Editor/kept.tmp");
+    let rules = home.join("rules.ini");
+    let editor = home.join("Editor");
+    fs::write(
+        &rules,
+        format!(
+            "[Editor Cache *]\nDetectFile={0}\nFileKey1={0}|*.tmp\n",
+            editor.display()
+        ),
+    )
+    .unwrap();
+    let output = command(&home)
+        .env_remove("HOME")
+        .args(["clean", "--rule", "Editor Cache", "--confirm", "--rules"])
+        .arg(rules)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(error.contains("name a file with --journal"), "{error}");
+    assert_eq!(fs::read(editor.join("kept.tmp")).unwrap(), b"test");
+}

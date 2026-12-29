@@ -1,6 +1,8 @@
 use std::fs;
 use std::io::Write;
 use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::Instant;
 
 use tempfile::TempDir;
 #[cfg(unix)]
@@ -215,17 +217,25 @@ fn a_windows_update_targeting_the_previous_executable_is_rejected() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/program/manifest-only.nupkg");
     let mut bundle = velopack::bundle::load_bundle_from_file(&path).unwrap();
     let manifest = bundle.read_manifest().unwrap();
+    assert!(!package::matches_manifest(&manifest, "0.2.0", "unknown"));
+    assert!(!package::valid_payload(
+        "unknown",
+        &bundle.get_file_names().unwrap()
+    ));
     assert_eq!(manifest.main_exe, "desilt-gui.exe");
     assert!(!package::matches_manifest(&manifest, "0.2.0", "win"));
 }
 
 #[rstest::rstest]
-fn unix_packages_require_the_right_channel_manifest_and_payload(
-    #[values("linux-x64", "linux-arm64", "osx-x64", "osx-arm64")] channel: &str,
+fn packages_require_the_right_channel_manifest_and_payload(
+    #[values("win", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64")] channel: &str,
 ) {
     let folder = TempDir::new().unwrap();
     let version = "0.2.0";
-    let file = format!("Solganis.Desilt-{version}-{channel}-full.nupkg");
+    let file = match channel {
+        "win" => format!("Solganis.Desilt-{version}-full.nupkg"),
+        _ => format!("Solganis.Desilt-{version}-{channel}-full.nupkg"),
+    };
     assert_eq!(package::name(version, channel), file);
     let path = folder.path().join(&file);
     let verify = |xml: &str, files: &[&str]| {
@@ -316,4 +326,149 @@ fn a_dead_worker_leaves_a_retryable_status_and_progress_is_bounded() {
     release.send(()).unwrap();
     finish(&mut program, true);
     assert!(matches!(program.phase(), Phase::Failed(Failure::Download)));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_replaced_manifest_is_rejected_before_velopack_starts() {
+    let tree = TempDir::new().unwrap();
+    let root = tree.path();
+    let config = VelopackLocatorConfig {
+        RootAppDir: root.to_path_buf(),
+        UpdateExePath: root.join("Update"),
+        PackagesDir: root.join("packages"),
+        CurrentBinaryDir: root.join("current"),
+        ManifestPath: root.join("sq.version"),
+        IsPortable: true,
+    };
+    fs::write(
+        &config.ManifestPath,
+        manifest(env!("CARGO_PKG_VERSION"), CHANNEL),
+    )
+    .unwrap();
+    assert_eq!(unix::checked_manifest(&config), Some(()));
+    fs::write(&config.ManifestPath, manifest("0.0.0", CHANNEL)).unwrap();
+    assert_eq!(unix::checked_manifest(&config), None);
+}
+
+fn verify_installation(command: &mut Command, expected: &Path) {
+    let log = tempfile::NamedTempFile::new().unwrap();
+    let mut child = command
+        .env("DESILT_TEST_PACKAGES", expected)
+        .stdin(Stdio::null())
+        .stdout(log.as_file().try_clone().unwrap())
+        .stderr(log.as_file().try_clone().unwrap())
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let mut finished = child.try_wait().unwrap();
+    while finished.is_none() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+        finished = child.try_wait().unwrap();
+    }
+    child.kill().ok();
+    let status = child.wait().unwrap();
+    let report = fs::read_to_string(log.path()).unwrap();
+    assert!(finished.is_some(), "installation check timed out: {report}");
+    assert!(
+        status.success() && report.contains("1 passed"),
+        "{status}: {report}"
+    );
+}
+
+#[test]
+fn installed_program_uses_the_package_directory_of_its_own_profile() {
+    use std::env;
+    #[cfg(unix)]
+    use std::os::unix::fs::PermissionsExt;
+
+    const TEST: &str =
+        "program::checks::installed_program_uses_the_package_directory_of_its_own_profile";
+    // Velopack removes its startup environment variables. Only the isolated child may run it.
+    if let Some(expected) = env::var_os("DESILT_TEST_PACKAGES") {
+        let installed = Program::installed();
+        if expected == "absent" {
+            assert!(installed.is_none());
+        } else {
+            let program = installed.unwrap();
+            assert!(matches!(program.phase(), Phase::Idle));
+            assert_eq!(
+                program.packages.canonicalize().unwrap(),
+                PathBuf::from(expected)
+            );
+            assert_eq!(
+                program.manager.get_current_version_as_string(),
+                env!("CARGO_PKG_VERSION")
+            );
+        }
+        return;
+    }
+    let tree = TempDir::new().unwrap();
+    let root = tree.path().canonicalize().unwrap();
+    #[cfg(windows)]
+    let (exe, updater, metadata, packages) = (
+        root.join("current/desilt.exe"),
+        root.join("Update.exe"),
+        root.join("current/sq.version"),
+        root.join("packages"),
+    );
+    #[cfg(target_os = "linux")]
+    let (exe, updater, metadata, packages) = (
+        root.join("usr/bin/desilt"),
+        root.join("usr/bin/UpdateNix"),
+        root.join("usr/bin/sq.version"),
+        root.join("data/desilt/packages").join(CHANNEL),
+    );
+    #[cfg(target_os = "macos")]
+    let (exe, updater, metadata, packages) = (
+        root.join("Desilt.app/Contents/MacOS/desilt"),
+        root.join("Desilt.app/Contents/MacOS/UpdateMac"),
+        root.join("Desilt.app/Contents/Resources/sq.version"),
+        root.join("Library/Application Support/desilt/packages")
+            .join(CHANNEL),
+    );
+    fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    fs::create_dir_all(metadata.parent().unwrap()).unwrap();
+    fs::create_dir_all(&packages).unwrap();
+    fs::copy(env::current_exe().unwrap(), &exe).unwrap();
+    let mut child = Command::new(&exe);
+    child
+        .args(["--exact", TEST])
+        .current_dir(&root)
+        .env("HOME", &root)
+        .env("XDG_DATA_HOME", root.join("data"))
+        .env("LOCALAPPDATA", root.join("data"));
+    fs::write(metadata, manifest(env!("CARGO_PKG_VERSION"), CHANNEL)).unwrap();
+    let absent = Path::new("absent");
+    #[cfg(windows)]
+    verify_installation(&mut child, absent);
+    fs::write(&updater, []).unwrap();
+    #[cfg(target_os = "linux")]
+    {
+        let image = root.join("Desilt.AppImage");
+        fs::write(&image, []).unwrap();
+        fs::set_permissions(&image, fs::Permissions::from_mode(0o700)).unwrap();
+        child.env("APPIMAGE", image).env("APPDIR", &root);
+    }
+    #[cfg(unix)]
+    {
+        fs::set_permissions(&updater, fs::Permissions::from_mode(0o600)).unwrap();
+        verify_installation(&mut child, absent);
+        fs::set_permissions(&updater, fs::Permissions::from_mode(0o700)).unwrap();
+        let unsafe_home = root.join("[profile]");
+        child
+            .env("HOME", &unsafe_home)
+            .env("XDG_DATA_HOME", &unsafe_home);
+        verify_installation(&mut child, absent);
+        child
+            .env("HOME", &root)
+            .env("XDG_DATA_HOME", root.join("data"));
+    }
+    #[cfg(target_os = "linux")]
+    {
+        child.env("APPDIR", root.join("different"));
+        verify_installation(&mut child, absent);
+        child.env("APPDIR", &root);
+    }
+    verify_installation(&mut child, &packages);
 }

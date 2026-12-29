@@ -507,6 +507,44 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
+    fn desktop_rules_load_from_the_bundle_only_for_enabled_bases() {
+        let wanted = Base::DESKTOP.map(|base| Wanted {
+            base,
+            file: None,
+            is_on: base == Base::System,
+        });
+        let loaded = load(wanted, None);
+        let system = &loaded.bases[0];
+        assert_eq!(system.base, Base::System);
+        assert!(system.edition.is_some());
+        assert_eq!(
+            system.standing,
+            Standing::On {
+                rules: loaded.rules.len(),
+                left_out: 0,
+                rejected: None,
+            }
+        );
+        assert!(
+            loaded.bases[1..]
+                .iter()
+                .all(|base| base.standing == Standing::Off)
+        );
+        let rules = loaded.rules.expanded();
+        assert!(!loaded.rules.is_empty());
+        for rule in rules {
+            assert_eq!(rule.origin, Origin::Base(Base::System));
+            assert!(
+                rule.file_targets[0]
+                    .directory
+                    .as_str()
+                    .starts_with("%Cache%/")
+            );
+        }
+    }
+
+    #[test]
     fn deferred_bases_keep_their_diagnostics_order_and_overrides_after_eviction() {
         let folder = TempDir::new().unwrap();
         let first = folder.path().join("first.ini");
@@ -892,15 +930,15 @@ mod tests {
                        `deep` is not one this program carries out";
         assert_eq!(laid.trouble().as_deref(), Some(trouble));
         assert_eq!(loaded.rules.len(), 1);
+        #[cfg(windows)]
+        let expected = r"%UserProfile%\App\Cache";
+        #[cfg(unix)]
+        let expected = "%Home%/App/Cache";
         assert_eq!(
             loaded.rules.expanded()[0].file_targets[0]
                 .directory
                 .as_str(),
-            if cfg!(windows) {
-                r"%UserProfile%\App\Cache"
-            } else {
-                "%Home%/App/Cache"
-            }
+            expected
         );
         assert_eq!(names(&over_nothing), ["App Cache"]);
         assert_eq!(over_nothing.own.unwrap().about(), "1 rule");

@@ -351,6 +351,5 @@ fn ide(folder: &str) -> bool {
         && minor.split('.').all(decimal)
 }
 
-#[cfg(windows)]
 #[cfg(test)]
 mod checks;

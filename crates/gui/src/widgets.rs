@@ -1205,6 +1205,23 @@ mod tests {
         );
     }
     #[test]
+    fn truncated_navigation_button_reveals_the_full_caption_on_hover() {
+        let caption = "Manage application and browser exclusions";
+        let draw = move |ui: &mut Ui, (): &mut ()| {
+            page_button(ui, caption, Vec2::new(120.0, FIELD_HEIGHT));
+        };
+        let mut harness = Harness::new_ui_state(themed(draw), ());
+        harness.run();
+        assert_eq!(shown(&harness, caption), Vec::<String>::new());
+        harness.get_by_role_and_label(Role::Button, caption).hover();
+        harness.run_steps(40);
+        assert_eq!(shown(&harness, caption), [caption]);
+        let labels = placed(&harness, caption);
+        assert_eq!(labels.len(), 2);
+        assert!(labels[0].width() < 120.0 && labels[1].width() > 120.0);
+    }
+
+    #[test]
     fn icon_button_says_its_name_in_a_dark_box_under_the_pointer() {
         let mut harness = controls();
         let palette = Palette::of(harness.ctx.theme());

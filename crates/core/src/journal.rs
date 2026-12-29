@@ -697,3 +697,49 @@ mod tests {
         fs::remove_file(&path).unwrap();
     }
 }
+
+#[cfg(all(test, unix))]
+#[test]
+fn a_torn_journal_cannot_append_a_stop_record() {
+    let tree = tempfile::tempdir().unwrap();
+    let path = tree.path().join("journal");
+    let journal = Journal::create(path.clone(), SystemTime::now()).unwrap();
+    journal.failed(&path, &io::Error::other("denied")).unwrap();
+    journal.stop(2).unwrap();
+    let before = std::fs::read_to_string(&path).unwrap();
+    assert!(before.contains("denied"));
+    assert!(before.ends_with("stopped, rules not begun: 2\n"));
+    std::thread::scope(|scope| {
+        let writer = scope.spawn(|| {
+            let _held = journal.written.lock().unwrap();
+            panic!("interrupted journal writer");
+        });
+        assert!(writer.join().is_err());
+    });
+    assert_eq!(journal.stop(1).unwrap_err().to_string(), TORN);
+    assert_eq!(std::fs::read_to_string(path).unwrap(), before);
+}
+
+#[cfg(unix)]
+#[test]
+fn replacing_the_journal_permanently_refuses_new_batches() {
+    let tree = tempfile::tempdir().unwrap();
+    let folder = tree.path();
+    let path = folder.join("journal");
+    let moved = folder.join("old");
+    let journal = Journal::create(path.clone(), UNIX_EPOCH).unwrap();
+    let batch = journal.intend(folder, &[("first", 1)]).unwrap();
+    journal.settle(batch, folder, 1, &[]).unwrap();
+    fs::rename(&path, &moved).unwrap();
+    fs::write(&path, b"replacement").unwrap();
+    let failure = journal.intend(folder, &[("second", 2)]).unwrap_err();
+    assert_eq!(failure.kind(), io::ErrorKind::InvalidData);
+    assert_eq!(fs::read(&path).unwrap(), b"replacement");
+    fs::remove_file(&path).unwrap();
+    fs::rename(moved, &path).unwrap();
+    let before = fs::read_to_string(&path).unwrap();
+    assert!(before.contains("deleted 1"));
+    let retry = journal.intend(folder, &[("third", 3)]).unwrap_err();
+    assert_eq!(retry.to_string(), failure.to_string());
+    assert_eq!(fs::read_to_string(path).unwrap(), before);
+}

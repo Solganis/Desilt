@@ -26,12 +26,20 @@ ureq = { version = "3.6.1", default-features = false }
 dunce = "1.0.5"
 known-folders = "1.4.2"
 windows-registry = "0.101.0"
-windows-sys = { version = "0.101.0", features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_SystemServices", "Win32_System_Threading"] }
+windows-sys = { version = "0.101.0", features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_SystemServices", "Win32_System_Threading"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.192"
 rustix = { version = "1.1.7", features = ["fs", "process"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+unicode-normalization = "0.1.26"
+
 [dev-dependencies]
+divan = { version = "0.1.21", default-features = false, features = ["help"] }
 proptest.workspace = true
 rstest.workspace = true
+
+[[bench]]
+name = "scanner"
+harness = false

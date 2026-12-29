@@ -1,0 +1,44 @@
+name: Release VirusTotal reports
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag (e.g. v1.0.0)
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  reports:
+    if: >-
+      github.repository == 'Solganis/Desilt' && github.event.repository.visibility == 'public' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    concurrency: desilt-virustotal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Read digests and download only published distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci/velopack/reports.py fetch
+      - name: Look up reports by SHA-256 and submit unknown downloads
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: python3 .github/ci/velopack/reports.py scan
+      - name: Recheck release assets and update the download table
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci/velopack/reports.py publish

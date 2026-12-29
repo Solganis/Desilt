@@ -65,16 +65,15 @@ pub(super) fn installation() -> Option<VelopackLocatorConfig> {
         CurrentBinaryDir: binary,
         IsPortable: true,
     };
-    if !matches_manifest(
-        &config.load_manifest().ok()?,
-        env!("CARGO_PKG_VERSION"),
-        CHANNEL,
-    ) {
-        return None;
-    }
+    checked_manifest(&config)?;
     VelopackApp::build()
         .set_locator(config.clone())
         .set_auto_apply_on_startup(false)
         .run();
     Some(config)
+}
+
+pub(super) fn checked_manifest(config: &VelopackLocatorConfig) -> Option<()> {
+    let current = config.load_manifest().ok()?;
+    matches_manifest(&current, env!("CARGO_PKG_VERSION"), CHANNEL).then_some(())
 }

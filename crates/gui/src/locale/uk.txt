@@ -41,7 +41,7 @@ Check app|Перевірити версію
 About Desilt|Про Desilt
 Auto-update|Автооновлення
 Update manually from GitHub|Оновлювати з GitHub вручну
-Check at start and install on exit|Перевіряти під час запуску, встановлювати під час виходу
+Check at start and install on exit|Перевірка при запуску, встановлення при виході
 Download|Завантажити
 Update|Оновити
 Retry|Повторити
@@ -248,7 +248,7 @@ Could not start the installer|Не вдалося запустити інста�
 {} is up to date|{} · актуальна версія
 Desilt {} available · {}|Доступна версія Desilt {} · {}
 Downloading Desilt · {}%|Завантаження Desilt · {} %
-Desilt {} ready|Desilt {} можна встановити
+Desilt {} ready|Desilt {} готовий
 Edition of {} is out|Доступна версія від {}
 No answer: {}|Немає відповіді · {}
 Not opened: {}|Не вдалося відкрити · {}

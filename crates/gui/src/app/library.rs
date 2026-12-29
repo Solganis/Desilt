@@ -267,8 +267,12 @@ impl Library {
             loading(ui);
         } else if let Some(panel) = &mut self.panel {
             panel.show(ui, room);
-        } else if self.log.is_some() {
-            self.show_log(ui);
+        } else if let Some(log) = &self.log {
+            if log.show_page(ui, self.opener, &mut self.open_error) {
+                self.log = None;
+                self.open_error = None;
+                self.new = true;
+            }
         } else if !self.detail.is_empty() {
             if small_button(ui, "Back to list").clicked() {
                 self.detail.clear();

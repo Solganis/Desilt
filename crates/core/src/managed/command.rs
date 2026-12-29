@@ -1,8 +1,7 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::atomic::AtomicBool;
-use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
@@ -35,10 +34,14 @@ impl Program {
         {
             return Err(Error::Missing);
         }
+        Self::in_home(tool, home, cache)
+    }
+
+    fn in_home(tool: Tool, home: &Path, cache: Option<&Path>) -> Result<Self, Error> {
         if !trusted(home, true) {
             return Err(Error::Missing);
         }
-        let (file, cache) = locate(tool, home, cache).ok_or(Error::Missing)?;
+        let (file, cache) = locate(tool, home, cache, &docker).ok_or(Error::Missing)?;
         let modified = stamp(&file)?;
         Ok(Self {
             tool,
@@ -50,15 +53,19 @@ impl Program {
 
     pub(super) fn inspect(&self, stop: &AtomicBool) -> Result<Inventory, Error> {
         let output = self.run(false, stop)?;
+        self.inventory(&output)
+    }
+
+    fn inventory(&self, output: &str) -> Result<Inventory, Error> {
         match self.tool {
             Tool::Uv => output
                 .trim()
                 .parse()
                 .map(Inventory::Cache)
                 .map_err(|_| Error::Invalid),
-            Tool::Conda => archives(&output, self.cache.as_deref().ok_or(Error::Invalid)?)
+            Tool::Conda => archives(output, self.cache.as_deref().ok_or(Error::Invalid)?)
                 .map(Inventory::Archives),
-            Tool::Docker => build_cache(&output).map(Inventory::BuildCache),
+            Tool::Docker => build_cache(output).map(Inventory::BuildCache),
             Tool::Ollama => Err(Error::Invalid),
         }
     }
@@ -92,7 +99,7 @@ impl Program {
         let work = tempfile::tempdir_in(base).map_err(|_| Error::Invalid)?;
         let mut command = self.command(work.path(), remove)?;
         super::active(stop)?;
-        output(&mut command, (!remove).then_some(stop))
+        output(&mut command, (!remove).then_some(stop), TIMEOUT)
     }
 
     fn command(&self, work: &Path, remove: bool) -> Result<Command, Error> {
@@ -130,10 +137,10 @@ impl Program {
                 }
             }
             (Tool::Conda, Some(cache)) => {
-                let paths = std::env::join_paths([cache]).map_err(|_| Error::Invalid)?;
-                if paths != cache.as_os_str() {
-                    return Err(Error::Invalid);
-                }
+                let paths = std::env::join_paths([cache])
+                    .ok()
+                    .filter(|paths| paths == cache.as_os_str())
+                    .ok_or(Error::Invalid)?;
                 command
                     .env("CONDA_PKGS_DIRS", paths)
                     .env("CONDA_OFFLINE", "true")
@@ -176,18 +183,20 @@ fn check_uv_cache(root: &Path) -> Result<(), Error> {
             .starts_with("environments-")
         {
             let path = entry.path();
-            if !platform::present(&path)
-                || path
-                    .read_dir()
-                    .map_err(|_| Error::Invalid)?
-                    .next()
-                    .is_some()
-            {
+            if !platform::present(&path) || !empty_directory(&path)? {
                 return Err(Error::Environments);
             }
         }
     }
     Ok(())
+}
+
+fn empty_directory(path: &Path) -> Result<bool, Error> {
+    Ok(path
+        .read_dir()
+        .map_err(|_| Error::Invalid)?
+        .next()
+        .is_none())
 }
 
 #[cfg(windows)]
@@ -274,7 +283,12 @@ fn pip_uv(local: &Path) -> Option<PathBuf> {
         .find(|path| stamp(path).is_ok())
 }
 
-fn locate(tool: Tool, home: &Path, cache: Option<&Path>) -> Option<(PathBuf, Option<PathBuf>)> {
+fn locate(
+    tool: Tool,
+    home: &Path,
+    cache: Option<&Path>,
+    docker_candidates: &dyn Fn() -> Vec<PathBuf>,
+) -> Option<(PathBuf, Option<PathBuf>)> {
     let suffix = std::env::consts::EXE_SUFFIX;
     match tool {
         Tool::Uv => {
@@ -297,76 +311,145 @@ fn locate(tool: Tool, home: &Path, cache: Option<&Path>) -> Option<(PathBuf, Opt
             Some((binary?, Some(platform::HOST.uv(home, cache))))
         }
         Tool::Conda => {
-            let binary = if cfg!(windows) {
-                "Scripts/conda.exe"
-            } else {
-                "bin/conda"
-            };
+            #[cfg(windows)]
+            let binary = "Scripts/conda.exe";
+            #[cfg(unix)]
+            let binary = "bin/conda";
             ["miniconda3", "anaconda3", "miniforge3", "mambaforge"]
                 .iter()
                 .map(|name| home.join(name))
                 .find(|dir| stamp(&dir.join(binary)).is_ok())
                 .map(|dir| (dir.join(binary), Some(dir.join("pkgs"))))
         }
-        Tool::Docker => {
-            #[cfg(windows)]
-            let candidates = [get_known_folder_path(KnownFolder::ProgramFiles)?
-                .join(r"Docker\Docker\resources\bin\docker.exe")];
-            #[cfg(unix)]
-            let candidates = [
-                PathBuf::from("/usr/bin/docker"),
-                PathBuf::from("/usr/local/bin/docker"),
-                PathBuf::from("/Applications/Docker.app/Contents/Resources/bin/docker"),
-            ];
-            candidates
-                .into_iter()
-                .find(|path| stamp(path).is_ok())
-                .map(|file| (file, None))
-        }
+        Tool::Docker => docker_candidates()
+            .into_iter()
+            .find(|path| stamp(path).is_ok())
+            .map(|file| (file, None)),
         Tool::Ollama => None,
     }
 }
 
-fn output(command: &mut Command, cancel: Option<&AtomicBool>) -> Result<String, Error> {
+#[cfg(windows)]
+fn docker() -> Vec<PathBuf> {
+    get_known_folder_path(KnownFolder::ProgramFiles)
+        .into_iter()
+        .map(|root| root.join(r"Docker\Docker\resources\bin\docker.exe"))
+        .collect()
+}
+
+#[cfg(unix)]
+fn docker() -> Vec<PathBuf> {
+    vec![
+        PathBuf::from("/usr/bin/docker"),
+        PathBuf::from("/usr/local/bin/docker"),
+        PathBuf::from("/Applications/Docker.app/Contents/Resources/bin/docker"),
+    ]
+}
+
+fn output(
+    command: &mut Command,
+    cancel: Option<&AtomicBool>,
+    timeout: Duration,
+) -> Result<String, Error> {
     let mut child = command.spawn().map_err(|_| Error::Missing)?;
-    let start = Instant::now();
-    let (sender, receiver) = mpsc::channel();
-    let stream = child.stdout.take().ok_or(Error::Invalid)?;
-    let reader = thread::Builder::new().spawn(move || {
-        let mut text = String::new();
-        let read = stream.take(LIMIT + 1).read_to_string(&mut text);
-        let result = if read.is_ok() && text.len() as u64 <= LIMIT {
-            Ok(text)
-        } else {
-            Err(Error::Invalid)
-        };
-        let _ = sender.send(result);
-    });
-    let result = loop {
-        if cancel.is_some_and(|stop| super::active(stop).is_err()) {
-            break Err(Error::Changed);
-        }
-        if reader.is_err() {
-            break Err(Error::Invalid);
-        }
-        if start.elapsed() >= TIMEOUT {
-            break Err(Error::Timeout);
-        }
-        match child.try_wait() {
-            Ok(Some(status)) if status.success() => {
-                break receiver
-                    .recv_timeout(TIMEOUT.saturating_sub(start.elapsed()))
-                    .unwrap_or(Err(Error::Timeout));
-            }
-            Ok(None) => thread::sleep(Duration::from_millis(25)),
-            _ => break Err(Error::Invalid),
-        }
-    };
+    let result = collect(&mut child, cancel, timeout);
     if result.is_err() {
         let _ = child.kill();
         let _ = child.wait();
     }
     result
+}
+
+#[cfg(unix)]
+fn nonblocking(stream: &ChildStdout) -> bool {
+    use rustix::fs::{OFlags, fcntl_getfl, fcntl_setfl};
+
+    fcntl_getfl(stream)
+        .and_then(|flags| fcntl_setfl(stream, flags | OFlags::NONBLOCK))
+        .is_ok()
+}
+
+#[cfg(windows)]
+#[expect(
+    unsafe_code,
+    reason = "only read bytes already buffered on the anonymous pipe"
+)]
+fn read_ready(stream: &mut ChildStdout, buffer: &mut [u8]) -> std::io::Result<usize> {
+    use std::os::windows::io::AsRawHandle;
+    use std::ptr::null_mut;
+    use windows_sys::Win32::System::Pipes::PeekNamedPipe;
+
+    let mut available = 0;
+    // SAFETY: the pipe is borrowed for the call and only the byte count is requested.
+    let open = unsafe {
+        PeekNamedPipe(
+            stream.as_raw_handle(),
+            null_mut(),
+            0,
+            null_mut(),
+            &raw mut available,
+            null_mut(),
+        )
+    };
+    if open == 0 {
+        let error = std::io::Error::last_os_error();
+        return match error.kind() {
+            std::io::ErrorKind::BrokenPipe => Ok(0),
+            _ => Err(error),
+        };
+    }
+    if available == 0 {
+        return Err(std::io::ErrorKind::WouldBlock.into());
+    }
+    let len = buffer.len().min(available as usize);
+    stream.read(&mut buffer[..len])
+}
+
+// A descendant may still hold stdout after the direct child has exited.
+fn collect(
+    child: &mut Child,
+    cancel: Option<&AtomicBool>,
+    timeout: Duration,
+) -> Result<String, Error> {
+    let pipe = child.stdout.take();
+    #[cfg(unix)]
+    let pipe = pipe.filter(nonblocking);
+    let mut pipe = pipe.ok_or(Error::Invalid)?;
+    let start = Instant::now();
+    let mut bytes = Vec::new();
+    let mut buffer = [0; 8192];
+    loop {
+        if cancel.is_some_and(|stop| super::active(stop).is_err()) {
+            return Err(Error::Changed);
+        }
+        if start.elapsed() >= timeout {
+            return Err(Error::Timeout);
+        }
+        let finished = match child.try_wait() {
+            Ok(Some(status)) if status.success() => true,
+            Ok(None) => false,
+            _ => return Err(Error::Invalid),
+        };
+        #[cfg(windows)]
+        let read = read_ready(&mut pipe, &mut buffer);
+        #[cfg(unix)]
+        let read = pipe.read(&mut buffer);
+        match read {
+            Ok(0) if finished => return String::from_utf8(bytes).map_err(|_| Error::Invalid),
+            Ok(0) => {}
+            Ok(len) if (bytes.len() + len) as u64 <= LIMIT => {
+                bytes.extend_from_slice(&buffer[..len]);
+                continue;
+            }
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
+                ) => {}
+            _ => return Err(Error::Invalid),
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
 }
 
 pub(super) fn archives(output: &str, cache: &Path) -> Result<u64, Error> {
@@ -418,6 +501,9 @@ fn amount(size: &str) -> Result<f64, Error> {
 }
 
 #[cfg(test)]
+mod execution;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -425,9 +511,13 @@ mod tests {
     fn project_environments_keep_uv_prune_out_of_the_cache() {
         let root = tempfile::tempdir().unwrap();
         let environments = root.path().join("environments-v2");
+        std::fs::create_dir(root.path().join("wheels-v1")).unwrap();
         std::fs::create_dir(&environments).unwrap();
         assert_eq!(check_uv_cache(root.path()), Ok(()));
         std::fs::create_dir(environments.join("project")).unwrap();
+        assert_eq!(check_uv_cache(root.path()), Err(Error::Environments));
+        std::fs::write(root.path().join("Environments-v3"), b"not a directory").unwrap();
+        std::fs::remove_dir(environments.join("project")).unwrap();
         assert_eq!(check_uv_cache(root.path()), Err(Error::Environments));
     }
 
@@ -451,6 +541,21 @@ mod tests {
     fn only_local_commands_are_built_and_inspection_never_prunes() {
         let work = tempfile::tempdir().unwrap();
         let cache = work.path().join("cache");
+        let mut invalid = Program {
+            tool: Tool::Conda,
+            file: work.path().join("stub"),
+            modified: SystemTime::UNIX_EPOCH,
+            cache: Some(cache.join(if cfg!(windows) { "one;two" } else { "one:two" })),
+        };
+        assert!(matches!(
+            invalid.command(work.path(), true),
+            Err(Error::Invalid)
+        ));
+        invalid.cache = None;
+        assert!(matches!(
+            invalid.command(work.path(), true),
+            Err(Error::Invalid)
+        ));
         let args = |tool, remove| {
             let program = Program {
                 tool,

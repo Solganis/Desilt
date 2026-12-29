@@ -115,6 +115,30 @@ fn preferences_persist_and_translate_the_window() {
 }
 
 #[test]
+fn enabled_developer_lists_managed_tools_and_returns_to_preferences_in_two_steps() {
+    let (_dir, mut view) = fixture();
+    view.state_mut().settings.bases.set(Base::Developer, true);
+    // Without a configured home, inspection cannot launch a program on the host.
+    view.state_mut().environment = Environment::default();
+    press(&mut view, "Settings");
+    press(&mut view, "Preferences");
+    view.get_by_label_contains("Desilt checks added projects");
+    load(&mut view, "Managed caches");
+    assert_eq!(view.get_all_by_label("Inspect").count(), 4);
+    view.get_all_by_label("Inspect").next().unwrap().click();
+    let inspected = |app: &App| {
+        matches!(&app.dialog, Some(Dialog::Library(page))
+        if page.panel.as_ref().is_some_and(|panel| panel.back_label() == "Back to list" && !panel.busy()))
+    };
+    run_until(&mut view, inspected);
+    view.get_by_label("Tool not found");
+    press(&mut view, "Back to list");
+    assert_eq!(view.get_all_by_label("Inspect").count(), 4);
+    press(&mut view, "Back to preferences");
+    view.get_by_label("Add project");
+}
+
+#[test]
 fn preference_switches_use_the_whole_row_and_one_tab_stop_each() {
     let (_dir, mut view) = fixture();
     press(&mut view, "Settings");
@@ -231,6 +255,13 @@ fn catalogue_explains_targets_and_only_excludes_after_an_explicit_choice() {
     press(&mut view, second.name());
     view.get_by_label("No matching rules installed");
     press(&mut view, first.name());
+    view.get_by_role(Role::TextInput).focus();
+    view.run();
+    view.get_by_role(Role::TextInput)
+        .type_text("not-a-known-rule");
+    view.run_steps(3);
+    view.get_by_label("No matching rules installed");
+    press(&mut view, "Clear search");
     press(&mut view, "Program Caches");
     view.get_by_label_contains("*.tmp");
     press(&mut view, "Back to list");
@@ -380,11 +411,8 @@ fn search_and_partial_clean_preserve_the_unticked_file() {
 #[test]
 fn rule_scrollbar_stays_at_the_right_edge_when_names_change() {
     let (_dir, mut view) = fixture();
-    press(&mut view, "Settings");
-    load(&mut view, "Browse rules");
-    let Some(Dialog::Library(page)) = &mut view.state_mut().dialog else {
-        unreachable!()
-    };
+    let mut page = Library::new(Page::Rules, view.state(), &view.ctx);
+    page.job.take().unwrap().wait();
     page.rules = (0..400)
         .map(|index| {
             let name = if index < 200 {
@@ -395,6 +423,7 @@ fn rule_scrollbar_stays_at_the_right_edge_when_names_change() {
             (Base::DESKTOP[0], Rule::new(name))
         })
         .collect();
+    view.state_mut().dialog = Some(Dialog::Library(Box::new(page)));
     view.run();
     let bar = view.get_by_role(Role::ScrollBar).rect();
     let back = view.get_by_label("Back to settings").rect();
@@ -451,6 +480,39 @@ fn developer_history_distinguishes_a_request_from_a_finished_operation() {
     fs::write(&path, format!("{requested}managed: completed\n")).unwrap();
     press(&mut view, &title);
     view.get_by_label("Operation complete");
+    press(&mut view, "Back to list");
+    fs::write(&path, format!("Legacy log\n\n{requested}managed: failed\n")).unwrap();
+    press(&mut view, &title);
+    view.get_by_label("Legacy log");
+    view.get_by_label("The tool failed or returned invalid data");
+    assert!(view.query_by_label("Unconfirmed").is_none());
+    assert!(view.query_by_label("Operation complete").is_none());
+}
+
+#[test]
+fn log_list_rejects_a_replaced_file_and_works_without_a_system_opener() {
+    let (dir, mut view) = fixture();
+    let journal = dir.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+    let path = journal.join("clean-1.txt");
+    fs::write(&path, "").unwrap();
+    press(&mut view, "Settings");
+    load(&mut view, "History");
+    fs::remove_file(&path).unwrap();
+    fs::create_dir(&path).unwrap();
+    press(&mut view, "Open log");
+    view.get_by_label_contains("Not opened");
+    press(&mut view, "clean-1");
+    view.get_by_label_contains("Could not read the journal");
+    press(&mut view, "Back to settings");
+    fs::remove_dir(&path).unwrap();
+    fs::write(&path, "").unwrap();
+    view.state_mut().opener = None;
+    load(&mut view, "History");
+    assert!(view.query_by_label("Open log").is_none());
+    press(&mut view, "clean-1");
+    view.get_by_label("Empty log");
+    assert!(view.query_by_label("Open log").is_none());
 }
 
 #[test]
@@ -525,7 +587,7 @@ fn histories_ignore_unrelated_files_and_limit_long_previews() {
         history(root).unwrap(),
         [root.join("clean-2.txt"), log.clone()]
     );
-    assert!(logs::read(&log).unwrap().partial);
+    assert!(logs::read(&log).unwrap().warning.is_some());
 }
 
 #[test]

@@ -510,6 +510,24 @@ mod tests {
     }
 
     #[test]
+    fn narrow_counters_keep_their_natural_widths_when_equal_columns_would_overflow() {
+        let total = "1,234,567,890";
+        let screen = Screen::new(Mark::None, "Results")
+            .counter(total.to_owned(), "files found")
+            .counter("3".into(), "rules");
+        let size = Vec2::new(300.0, 380.0);
+        let harness = window(screen, size);
+        let visible = crate::testing::painted_whole(&harness);
+        for text in [total, "files found", "3", "rules"] {
+            assert!(visible.iter().any(|label| label == text), "{visible:?}");
+        }
+        let files = harness.get_by_label(total).rect();
+        let rules = harness.get_by_label("rules").rect();
+        assert!(rules.left() - files.right() >= COUNTER_GAP - 1.0);
+        assert!(files.left() >= MARGIN - 1.0 && rules.right() <= size.x - MARGIN + 1.0);
+    }
+
+    #[test]
     fn counters_stand_side_by_side_and_a_press_names_its_button() {
         let screen = Screen::new(Mark::Check, String::from("Deleted 2 files, 3.0 KiB"))
             .counter("1,104".to_owned(), "files deleted")

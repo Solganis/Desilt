@@ -1,10 +1,12 @@
 //! The fixed drives of the machine, as the registry has them, and the account the program runs as.
 
-use std::fs;
+use std::path::Path;
 
 use windows_registry::{CURRENT_USER, Key, LOCAL_MACHINE};
 
 use crate::handle;
+use crate::resolve::{self, Purpose};
+use crate::wildcard::{Syntax, Wildcard};
 
 const MOUNTED: &str = r"SYSTEM\MountedDevices";
 /// A subkey for every letter the user keeps mapped to a network share.
@@ -97,9 +99,28 @@ fn without_a_profile(
 }
 
 fn names_in(directory: &str) -> Vec<String> {
-    let entries = fs::read_dir(directory).into_iter().flatten().flatten();
-    let names = entries.filter_map(|entry| entry.file_name().into_string().ok());
-    names.collect()
+    if Wildcard::is_pattern(directory) {
+        return Vec::new();
+    }
+    let mut buffer = handle::Buffer::default();
+    let Ok(bins) = resolve::directories(
+        Path::new(directory),
+        Purpose::Target(Syntax::Winapp2),
+        handle::Hold::Shared,
+        &mut buffer,
+    ) else {
+        return Vec::new();
+    };
+    let mut names = Vec::new();
+    for bin in bins {
+        let result = bin
+            .directory
+            .each_entry(&mut buffer, |entry| names.push(entry.name.to_owned()));
+        if result.is_err() {
+            return Vec::new();
+        }
+    }
+    names
 }
 
 /// The accounts with a folder in a Recycle Bin of `drives` and no profile on this computer.
@@ -312,6 +333,28 @@ mod tests {
     }
 
     #[test]
+    fn an_exclusively_held_recycle_bin_contributes_names_only_after_release() {
+        use std::fs;
+        use std::os::windows::fs::OpenOptionsExt;
+
+        use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
+
+        let tree = Tree::new();
+        let bin = tree.directory(r"C\$Recycle.Bin");
+        tree.directory(&format!(r"C\$Recycle.Bin\{GONE}"));
+        let path = bin.to_str().unwrap();
+        let held = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(&bin)
+            .unwrap();
+        assert_eq!(names_in(path), [""; 0]);
+        drop(held);
+        assert_eq!(names_in(path), [GONE]);
+    }
+
+    #[test]
     fn removed_accounts_are_read_from_the_recycle_bins_of_the_drives_and_the_profiles_here() {
         let tree = Tree::new();
         let own = account().unwrap();
@@ -323,7 +366,15 @@ mod tests {
         tree.directory("E");
         tree.directory(r"G\$Recycle.Bin\S-1-5-21-7-8-9-777");
         let _denied = tree.deny_listing(r"G\$Recycle.Bin");
-        let drives = ["C", "D", "E", "F", "G"].map(|drive| tree.path(drive).display().to_string());
+        tree.directory("H");
+        tree.directory(r"Elsewhere\S-1-5-21-7-8-9-888");
+        tree.junction(r"H\$Recycle.Bin", &tree.path("Elsewhere"));
+        let drives =
+            ["C", "D", "E", "F", "G", "H"].map(|drive| tree.path(drive).display().to_string());
+        assert_eq!(
+            names_in(&format!(r"{}\*\$Recycle.Bin", tree.root.display())),
+            [""; 0]
+        );
         let drives = || drives.iter().map(String::as_str);
 
         let found = removed_accounts(drives(), &own);

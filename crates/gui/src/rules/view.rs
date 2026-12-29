@@ -541,6 +541,16 @@ mod tests {
     }
 
     #[test]
+    fn empty_results_show_no_files_and_keep_selection_controls_hidden() {
+        let harness = window(Found::new(Vec::new(), &[]), true);
+        let visible = crate::testing::painted_whole(&harness);
+        assert!(visible.iter().any(|text| text == "No files found"));
+        assert!(harness.query_by_label("Select all").is_none());
+        assert!(harness.query_by_label("Select shown").is_none());
+        assert!(!harness.state().0.has_files_to_clean());
+    }
+
+    #[test]
     fn empty_filter_offers_a_way_back_instead_of_an_inactive_select_all() {
         let mut results = found(&[]);
         results.tick_all_shown();

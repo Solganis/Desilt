@@ -114,6 +114,11 @@ mod tests {
         );
         let trusts = [Trust::Reviewed, Trust::Dangerous, Trust::Plain];
         assert_eq!(Base::ALL.map(Base::trust), trusts);
+        #[cfg(unix)]
+        assert_eq!(
+            Base::DESKTOP.map(Base::trust),
+            [Trust::Reviewed, Trust::Plain, Trust::Plain]
+        );
     }
 
     #[test]
@@ -167,7 +172,9 @@ mod tests {
         assert_eq!(read.diagnostics, []);
         assert_eq!((read.rules.len(), read.entry_count, left_out), (24, 24, 0));
         assert_eq!(Base::said_by(source), Some(Base::Developer));
-        assert!(source.starts_with("; Version: 261227\n; # of entries: 24\n"));
+        let mut header = source.lines();
+        assert_eq!(header.next(), Some("; Version: 261227"));
+        assert_eq!(header.next(), Some("; # of entries: 24"));
         let roots = [
             r"%UserProfile%\.rustup\downloads",
             r"%AppData%\Code\logs\",

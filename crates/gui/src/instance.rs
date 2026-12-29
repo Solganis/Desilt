@@ -1,6 +1,6 @@
 //! One window of the program for a folder of data: a second start shows the first and ends.
 
-use std::io::{Read, Write};
+use std::io::{ErrorKind, Read, Write};
 use std::path::Path;
 use std::sync::mpsc;
 use std::thread;
@@ -29,6 +29,8 @@ enum Asked {
     Answered,
     /// Something listens and did not answer in time, or not as a first does.
     Unanswered,
+    /// The listener closed the connection before sending an answer.
+    Closed,
     Nobody,
 }
 
@@ -49,19 +51,27 @@ fn name(home: &Path) -> String {
 
 /// Nothing when another start over `home` has a window and answered that it shows it. A start
 /// that gets no answer opens its own window rather than leave the user with none.
-pub fn claim(home: &Path) -> Option<First> {
-    claim_as(&name(home), PATIENCE)
+pub fn claim(home: Option<&Path>) -> Option<First> {
+    match home {
+        Some(home) => claim_as(&name(home), PATIENCE),
+        None => Some(First(None)),
+    }
 }
 
 fn claim_as(name: &str, patience: Duration) -> Option<First> {
-    let Ok(name) = name.to_ns_name::<GenericNamespaced>() else {
+    claim_socket(name.to_ns_name::<GenericNamespaced>(), patience)
+}
+
+fn claim_socket(socket: std::io::Result<Name<'_>>, patience: Duration) -> Option<First> {
+    let Ok(name) = socket else {
         return Some(First(None));
     };
     // Twice: a start that lost the name to another in the same instant asks the one that won.
     for _attempt in 0..2 {
-        let asked = ask(&name, patience);
-        if asked != Asked::Nobody {
-            return (asked == Asked::Unanswered).then_some(First(None));
+        match ask(&name, patience) {
+            Asked::Answered => return None,
+            Asked::Unanswered => return Some(First(None)),
+            Asked::Closed | Asked::Nobody => {}
         }
         if let Ok(listener) = ListenerOptions::new().name(name.clone()).create_sync() {
             return Some(First(Some(listener)));
@@ -80,22 +90,38 @@ fn ask(name: &Name<'_>, patience: Duration) -> Asked {
             return told.send(Asked::Nobody);
         };
         let mut said = [0];
-        let is_taken = to_the_first.read_exact(&mut said).is_ok() && said == [TAKEN];
-        told.send([Asked::Unanswered, Asked::Answered][usize::from(is_taken)])
+        let answer = match to_the_first.read_exact(&mut said) {
+            Ok(()) if said == [TAKEN] => Asked::Answered,
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    ErrorKind::UnexpectedEof | ErrorKind::BrokenPipe
+                ) =>
+            {
+                Asked::Closed
+            }
+            _ => Asked::Unanswered,
+        };
+        // Windows retains the pipe name until the last connected handle is gone.
+        drop(to_the_first);
+        told.send(answer)
     });
     tells.recv_timeout(patience).unwrap_or(Asked::Unanswered)
 }
 
 impl First {
     /// Shows the window whenever a later start of the program asks, and answers that it did.
-    pub fn serve(self, relay: Relay) {
-        if let Some(listener) = self.0 {
+    pub fn serve(self, relay: Option<Relay>) {
+        if let (Some(listener), Some(relay)) = (self.0, relay) {
             thread::spawn(move || {
-                for asking in listener.incoming() {
-                    let answered = asking.and_then(|mut asking| {
-                        relay.pass(Wake::Show);
-                        asking.write_all(&[TAKEN])
-                    });
+                loop {
+                    let asking = listener.accept();
+                    if asking.is_ok() && !relay.pass(Wake::Show) {
+                        // Release the name before the failed client sees EOF and retries.
+                        drop(listener);
+                        return;
+                    }
+                    let answered = asking.and_then(|mut asking| asking.write_all(&[TAKEN]));
                     thread::sleep([PAUSE, Duration::ZERO][usize::from(answered.is_ok())]);
                 }
             });
@@ -120,7 +146,7 @@ mod tests {
 
     fn listening(first: First) -> Receiver<Wake> {
         let (wakes, woken) = mpsc::channel();
-        first.serve(Relay::new(wakes, Context::default()));
+        first.serve(Some(Relay::new(wakes, Context::default())));
         woken
     }
 
@@ -150,6 +176,26 @@ mod tests {
     }
 
     #[test]
+    fn an_unconfigured_window_does_not_keep_a_listener() {
+        let name = own_name("unconfigured");
+        let first = claim_as(&name, PATIENCE).unwrap();
+        first.serve(None);
+        assert_eq!(has_a_way_in(claim_as(&name, PATIENCE).as_ref()), Some(true));
+    }
+
+    #[test]
+    fn the_second_start_replaces_a_closed_window_and_accepts_the_third_start() {
+        let name = own_name("closed");
+        let first = claim_as(&name, PATIENCE).unwrap();
+        drop(listening(first));
+        let second = claim_as(&name, PATIENCE);
+        assert_eq!(has_a_way_in(second.as_ref()), Some(true));
+        let woken = listening(second.unwrap());
+        assert!(claim_as(&name, PATIENCE).is_none());
+        assert_eq!(woken.try_iter().collect::<Vec<_>>(), [Wake::Show]);
+    }
+
+    #[test]
     fn start_that_left_before_it_was_answered_does_not_keep_later_ones_from_the_first() {
         let name = own_name("left");
         let first = claim_as(&name, PATIENCE).unwrap();
@@ -167,6 +213,8 @@ mod tests {
 
     #[test]
     fn start_whose_name_the_system_refuses_is_a_first_that_nobody_reaches() {
+        let refused = claim_socket(Err(std::io::ErrorKind::InvalidInput.into()), PATIENCE);
+        assert_eq!(has_a_way_in(refused.as_ref()), Some(false));
         let unreadable = "desilt\0test";
         let too_long = format!("desilt-test-{}", "long".repeat(100));
 
@@ -238,10 +286,11 @@ mod tests {
         let folder = tempfile::TempDir::new().unwrap();
         let other = tempfile::TempDir::new().unwrap();
 
-        let first = claim(folder.path()).unwrap();
+        assert_eq!(has_a_way_in(claim(None).as_ref()), Some(false));
+        let first = claim(Some(folder.path())).unwrap();
         let woken = listening(first);
-        let over_the_same = claim(folder.path()).is_none();
-        let over_another = claim(other.path()).is_some();
+        let over_the_same = claim(Some(folder.path())).is_none();
+        let over_another = claim(Some(other.path())).is_some();
 
         assert!(over_the_same && over_another);
         assert_eq!(woken.try_recv(), Ok(Wake::Show));

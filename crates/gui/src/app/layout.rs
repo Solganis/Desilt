@@ -115,9 +115,11 @@ impl App {
                 self.dialog = Some(Dialog::AutoSelection { is_new: true });
             }
             Some(Press::Protected) => {
-                if let State::Done(found) = &self.state {
-                    self.dialog = found.protected_items().map(Dialog::Protected);
-                }
+                self.dialog = self
+                    .state
+                    .results()
+                    .and_then(Found::protected_items)
+                    .map(Dialog::Protected);
             }
             Some(Press::Settings) | None => {}
         }

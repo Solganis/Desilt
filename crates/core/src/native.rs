@@ -23,26 +23,30 @@ fn absolute(key: &str) -> Option<PathBuf> {
 
 #[must_use]
 pub fn local_data() -> Option<OsString> {
-    Some(data_home(&absolute("HOME")?).into_os_string())
+    Some(data_home(HOST, &absolute("HOME")?, absolute).into_os_string())
 }
 
-fn data_home(home: &Path) -> PathBuf {
-    match HOST {
+fn data_home(platform: Platform, home: &Path, location: fn(&str) -> Option<PathBuf>) -> PathBuf {
+    match platform {
         Platform::Mac => home.join("Library/Application Support"),
-        _ => absolute("XDG_DATA_HOME").unwrap_or_else(|| home.join(".local/share")),
+        _ => location("XDG_DATA_HOME").unwrap_or_else(|| home.join(".local/share")),
     }
 }
 
 pub(crate) fn environment() -> Environment {
-    let Some(home) = absolute("HOME") else {
+    environment_for(HOST, absolute)
+}
+
+fn environment_for(platform: Platform, location: fn(&str) -> Option<PathBuf>) -> Environment {
+    let Some(home) = location("HOME") else {
         return Environment::default();
     };
-    let cache = HOST.cache(&home, absolute("XDG_CACHE_HOME").as_deref());
-    let config = match HOST {
+    let cache = platform.cache(&home, location("XDG_CACHE_HOME").as_deref());
+    let config = match platform {
         Platform::Mac => home.join("Library/Application Support"),
-        _ => absolute("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config")),
+        _ => location("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config")),
     };
-    let data = data_home(&home);
+    let data = data_home(platform, &home, location);
     let paths = [
         ("Home", home.as_path()),
         ("UserProfile", &home),
@@ -61,18 +65,22 @@ pub(crate) fn environment() -> Environment {
 
 #[must_use]
 pub fn bundled(base: Base) -> Option<Cow<'static, str>> {
+    bundled_for(HOST, base)
+}
+
+fn bundled_for(platform: Platform, base: Base) -> Option<Cow<'static, str>> {
     match base {
-        Base::System => Some(Cow::Borrowed(if HOST == Platform::Mac {
+        Base::System => Some(Cow::Borrowed(if platform == Platform::Mac {
             include_str!("../../../rules/macos/System.ini")
         } else {
             include_str!("../../../rules/linux/System.ini")
         })),
-        Base::Applications => Some(Cow::Borrowed(if HOST == Platform::Mac {
+        Base::Applications => Some(Cow::Borrowed(if platform == Platform::Mac {
             include_str!("../../../rules/macos/Applications.ini")
         } else {
             include_str!("../../../rules/linux/Applications.ini")
         })),
-        Base::Developer => Some(Cow::Owned(developer(HOST))),
+        Base::Developer => Some(Cow::Owned(developer(platform))),
         Base::Winapp2 | Base::Winapp3 => None,
     }
 }
@@ -124,6 +132,46 @@ pub const OPENER: &str = if cfg!(target_os = "macos") {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_layouts_require_a_home_and_keep_their_own_rules_and_cache_locations() {
+        use crate::base::Trust;
+        let home = |key: &str| (key == "HOME").then(|| PathBuf::from("/users/test"));
+        assert_eq!(Base::Applications.trust(), Trust::Plain);
+        assert_eq!(bundled(Base::Winapp2), None);
+        assert_eq!(bundled(Base::Winapp3), None);
+        for (os, counts, config, data, logs) in [
+            (
+                Platform::Linux,
+                [6, 37],
+                ".config",
+                ".local/share",
+                "%LocalAppData%/JetBrains/",
+            ),
+            (
+                Platform::Mac,
+                [5, 42],
+                "Library/Application Support",
+                "Library/Application Support",
+                "%Home%/Library/Logs/JetBrains/",
+            ),
+        ] {
+            assert_eq!(environment_for(os, |_| None), Environment::default());
+            let environment = environment_for(os, home);
+            for (key, suffix) in [("Config", config), ("Data", data)] {
+                let template = format!("%{key}%/item").parse().unwrap();
+                assert_eq!(
+                    environment.expand(&template).unwrap(),
+                    [Path::new("/users/test").join(suffix).join("item")]
+                );
+            }
+            for (base, count) in [Base::System, Base::Applications].into_iter().zip(counts) {
+                let text = bundled_for(os, base).unwrap();
+                assert_eq!(base.parse(&text).rules.len(), count);
+            }
+            assert!(bundled_for(os, Base::Developer).unwrap().contains(logs));
+        }
+    }
 
     #[test]
     fn bundled_rules_parse_and_only_exact_system_rules_can_be_preselected() {

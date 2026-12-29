@@ -52,6 +52,7 @@ fn only_the_build_cache_estimate_is_presented() {
     for invalid in [
         "Images\t1GB",
         "Build Cache\tNaNGB\t1GB",
+        "Build Cache\t-1GB\t1GB",
         "Build Cache\t1GB\t1GB\nBuild Cache\t2GB\t1GB",
     ] {
         assert_eq!(command::build_cache(invalid), Err(Error::Invalid));
@@ -77,23 +78,56 @@ fn conda_estimate_requires_complete_success_without_warnings() {
 #[test]
 fn failure_to_record_intent_prevents_dispatch() {
     let failed = flaky_journal(1024, 1).unwrap();
-    let mut called = false;
-    let result = recorded(&failed, "uv cache prune", || {
-        called = true;
-        Ok(())
-    });
+    let called = std::cell::Cell::new(0);
+    let outcome = std::cell::Cell::new(Ok(()));
+    let dispatch = || {
+        called.set(called.get() + 1);
+        outcome.get()
+    };
+    let result = recorded(&failed, "uv cache prune", dispatch);
     assert_eq!(result, Err(Error::Record));
-    assert!(!called);
+    assert_eq!(called.get(), 0);
+    let writable = flaky_journal(1024, 3).unwrap();
+    assert_eq!(recorded(&writable, "uv cache prune", dispatch), Ok(()));
+    assert_eq!(called.get(), 1);
     let log = flaky_journal(1024, 3).unwrap();
+    outcome.set(Err(Error::Timeout));
     assert_eq!(
-        recorded(&log, "uv cache prune", || Err(Error::Timeout)),
+        recorded(&log, "uv cache prune", dispatch),
         Err(Error::Timeout)
     );
+    assert_eq!(called.get(), 2);
     assert!(written(&log).ends_with("managed: requested uv cache prune\nmanaged: failed\n"));
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn sample_previews_never_dispatch_even_when_the_estimate_is_positive() {
+    let journal = flaky_journal(1024, 3).unwrap();
+    let initial = written(&journal);
+    for tool in [Tool::Uv, Tool::Conda, Tool::Docker, Tool::Ollama] {
+        let preview = Preview::sample(tool);
+        let index = (tool == Tool::Ollama).then_some(1);
+        assert!(preview.target(index).is_ok());
+        assert_eq!(
+            preview.dispatch(index, &AtomicBool::new(false)),
+            Err(Error::Changed)
+        );
+        assert_eq!(preview.location(), None);
+        assert_eq!(
+            preview.remove(index, &journal, &AtomicBool::new(false)),
+            Err(Error::Changed)
+        );
+    }
+    assert_eq!(written(&journal), initial);
 }
 
 #[test]
 fn cancellation_precedes_tool_discovery() {
+    assert_eq!(
+        Tool::Uv.inspect(Path::new("relative"), None, &AtomicBool::new(false)),
+        Err(Error::Missing)
+    );
     let stopped = AtomicBool::new(true);
     assert_eq!(
         Tool::Conda.inspect(Path::new("relative"), None, &stopped),

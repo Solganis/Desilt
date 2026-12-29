@@ -88,6 +88,27 @@ mod tests {
     }
 
     #[test]
+    fn missing_native_window_keeps_the_saved_placement_without_maximizing() {
+        let stood = placed([200, 150, 1000, 750], Shown::Maximized);
+        let (directory, app) = app_with(Settings {
+            window: Some(stood),
+            ..Settings::default()
+        });
+        let context = Context::default();
+        let mut app = app.with_window(None, &context);
+        app.keep_place();
+        let mut output = context.run_ui(RawInput::default(), |_| {});
+        output.textures_delta.clear();
+        assert!(
+            !output.viewport_output[&ViewportId::ROOT]
+                .commands
+                .contains(&ViewportCommand::Maximized(true))
+        );
+        assert_eq!(app.settings.window, Some(stood));
+        assert!(!directory.path().join("settings.txt").exists());
+    }
+
+    #[test]
     fn place_of_a_window_that_hides_in_the_tray_or_closes_is_kept_in_the_settings() {
         let hidden = Hidden::new(0);
         let settings = Settings {

@@ -3,9 +3,10 @@
 
 use std::num::NonZeroU16;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Condvar, LazyLock, Mutex};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use desilt_core::environment::Environment;
 use desilt_core::rule::{Origin, Rule};
@@ -35,12 +36,28 @@ const FURTHER: &str = "; Version: 251007\n\n\
 type Published = fn(&Source) -> Result<Edition, Failure>;
 type Download = fn(&Source, Edition, &[Rule]) -> Result<Candidate, Failure>;
 
-static CHECK_RELEASED: AtomicBool = AtomicBool::new(false);
-static DOWNLOAD_RELEASED: AtomicBool = AtomicBool::new(false);
+static CHECK: LazyLock<Release> = LazyLock::new(Release::default);
+static DOWNLOAD: LazyLock<Release> = LazyLock::new(Release::default);
 
-fn wait(released: &AtomicBool) {
-    while !released.load(Ordering::Relaxed) {
-        thread::yield_now();
+#[derive(Default)]
+struct Release {
+    released: Mutex<bool>,
+    changed: Condvar,
+}
+
+impl Release {
+    fn wait(&self) {
+        let lock = self.released.lock().unwrap();
+        let (released, _) = self
+            .changed
+            .wait_timeout_while(lock, Duration::from_secs(10), |released| !*released)
+            .unwrap();
+        assert!(*released, "the window never released the request");
+    }
+
+    fn release(&self) {
+        *self.released.lock().unwrap() = true;
+        self.changed.notify_all();
     }
 }
 
@@ -61,7 +78,7 @@ fn newer(_: &Source) -> Result<Edition, Failure> {
     reason = "it stands in for what asks the network, which can fail"
 )]
 fn same_after_a_wait(_: &Source) -> Result<Edition, Failure> {
-    wait(&CHECK_RELEASED);
+    CHECK.wait();
     Ok(edition("260915"))
 }
 
@@ -87,11 +104,11 @@ fn dying(_: &Source) -> Result<Edition, Failure> {
 
 /// What the place of each base would give: a newer Winapp2, and the Winapp3 there is.
 fn judged(source: &Source, held: Edition, current: &[Rule]) -> Result<Candidate, Failure> {
-    let text = match source.base() {
-        Base::Winapp2 => NEWER,
-        Base::Winapp3 | Base::Developer => FURTHER,
-        #[cfg(unix)]
-        Base::System | Base::Applications => unreachable!(),
+    let text = if source.base() == Base::Winapp2 {
+        NEWER
+    } else {
+        assert_eq!(source.base(), Base::Winapp3);
+        FURTHER
     };
     Ok(Candidate::judge(text.into(), source.base(), held, current)?)
 }
@@ -101,7 +118,7 @@ fn judged_after_a_wait(
     held: Edition,
     current: &[Rule],
 ) -> Result<Candidate, Failure> {
-    wait(&DOWNLOAD_RELEASED);
+    DOWNLOAD.wait();
     judged(source, held, current)
 }
 
@@ -292,7 +309,7 @@ fn user_who_wants_no_asking_is_asked_for_nothing_until_they_press_check_now() {
     harness.run_steps(3);
     let check_now = harness.get_by_label("Check now").accesskit_node();
     let is_asking = harness.query_by_label("Asking GitHub").is_some() && check_now.is_disabled();
-    CHECK_RELEASED.store(true, Ordering::Relaxed);
+    CHECK.release();
     run_until(&mut harness, is_told);
     harness.run();
     harness.get_by_label("Rules are up to date");
@@ -418,7 +435,7 @@ fn download_can_be_left_while_it_runs_and_so_can_a_rule_base_that_was_shown() {
     harness.get_by_label("Cancel").click();
     harness.run();
     let is_left = harness.state().dialog.is_none();
-    DOWNLOAD_RELEASED.store(true, Ordering::Relaxed);
+    DOWNLOAD.release();
     harness.get_by_label("Settings").click();
     harness.run();
     harness.get_by_label("Update").click();

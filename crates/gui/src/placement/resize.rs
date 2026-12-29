@@ -85,7 +85,7 @@ fn hit_test(rect: RECT, position: LPARAM, dpi: u32) -> Option<LRESULT> {
 mod tests {
     use super::*;
     use crate::placement::testing::Hidden;
-    use windows_sys::Win32::UI::WindowsAndMessaging::SendMessageW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SendMessageW, WS_MAXIMIZE};
 
     fn position(x: i16, y: i16) -> LPARAM {
         (isize::from(y) << 16) | (isize::from(x) & 0xffff)
@@ -110,9 +110,11 @@ mod tests {
         assert_eq!(hit(-520, -180, 96), None);
     }
 
-    #[test]
-    fn windows_recognizes_all_resize_handles_without_a_render_pass() {
-        let hidden = Hidden::new(0);
+    #[rstest::rstest]
+    #[case::resizable(0)]
+    #[case::maximized(WS_MAXIMIZE)]
+    fn windows_uses_custom_resize_handles_only_when_not_maximized(#[case] style: u32) {
+        let hidden = Hidden::new(style);
         let hwnd = hidden.0.hwnd();
         let mut rect = RECT::default();
         // SAFETY: the hidden window and the writable rectangle live throughout this call.
@@ -128,8 +130,17 @@ mod tests {
             unsafe { SendMessageW(hwnd, WM_NCHITTEST, 0, position(x, y)) }
         };
         let original = hit(middle, center);
+        let original_corner = hit(left, top);
         hidden.0.enable_native_resize();
         assert_eq!(hit(middle, center), original);
+        if style == WS_MAXIMIZE {
+            assert_eq!(
+                hidden.0.placement().unwrap().shown(),
+                crate::settings::Shown::Maximized
+            );
+            assert_eq!(hit(left, top), original_corner);
+            return;
+        }
         for (x, y, code) in [
             (left, top, HTTOPLEFT),
             (middle, top, HTTOP),

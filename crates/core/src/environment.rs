@@ -219,6 +219,33 @@ fn absolute(text: &str) -> Result<PathBuf, ExpandError> {
     Ok(path)
 }
 
+#[cfg(unix)]
+#[test]
+fn unix_expansion_deduplicates_and_rejects_unsafe_variable_values() {
+    let template: PathTemplate = "%Home%/cache".parse().unwrap();
+    let home = Environment::default().with("Home", ["", "/home/test", "/home/test"]);
+    assert_eq!(
+        home.expand(&template).unwrap(),
+        [Path::new("/home/test/cache")]
+    );
+    let unset = home.with("HOME", ["", "", ""]);
+    assert_eq!(
+        unset.expand(&template),
+        Err(ExpandError::UnknownVariable("Home".to_owned()))
+    );
+    for path in ["relative", "/tmp/../home", "//shared", "/tmp/\nchild"] {
+        let environment = Environment::default().with("Home", [path]);
+        let result = environment.expand(&template);
+        let expanded = format!("{path}/cache");
+        let expected = if path.starts_with('/') {
+            ExpandError::UnsafeComponent(expanded)
+        } else {
+            ExpandError::NotAbsolute(expanded)
+        };
+        assert_eq!(result, Err(expected));
+    }
+}
+
 #[cfg(windows)]
 #[cfg(test)]
 mod tests {

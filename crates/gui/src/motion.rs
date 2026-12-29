@@ -52,6 +52,10 @@ mod desktop {
             .deserialize()
             .ok()
         };
+        animation_setting(read)
+    }
+
+    fn animation_setting(read: impl Fn(&str, &str) -> Option<OwnedValue>) -> Option<bool> {
         let reduced = read("org.freedesktop.appearance", "reduced-motion")
             .and_then(|value| u32::try_from(value).ok());
         if reduced == Some(1) {
@@ -65,6 +69,35 @@ mod desktop {
             .ok()
             .or_else(|| String::try_from(factor).ok()?.parse().ok())?;
         Some(scale > 0.0)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use zbus::zvariant::Value;
+
+        #[test]
+        fn reduced_motion_overrides_gnome_and_gnome_overrides_kde() {
+            let enabled = |reduced: u32, gnome: Option<bool>, scale: Value<'static>| {
+                animation_setting(|namespace, key| match (namespace, key) {
+                    ("org.freedesktop.appearance", "reduced-motion") => Some(reduced.into()),
+                    ("org.gnome.desktop.interface", "enable-animations") => gnome.map(Into::into),
+                    pair => {
+                        assert_eq!(
+                            pair,
+                            ("org.kde.kdeglobals.General", "AnimationDurationFactor")
+                        );
+                        Some(scale.try_to_owned().unwrap())
+                    }
+                })
+            };
+            assert_eq!(enabled(1, Some(true), 1.0.into()), Some(false));
+            assert_eq!(enabled(0, Some(true), 0.0.into()), Some(true));
+            assert_eq!(enabled(0, None, 0.0.into()), Some(false));
+            assert_eq!(enabled(0, None, "0.5".into()), Some(true));
+            assert_eq!(enabled(0, None, "unknown".into()), None);
+            assert_eq!(animation_setting(|_, _| None), None);
+        }
     }
 }
 

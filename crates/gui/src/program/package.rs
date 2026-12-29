@@ -52,7 +52,13 @@ pub(super) fn verify(packages: &Path, asset: &VelopackAsset, channel: &str) -> R
         return Ok(());
     }
     let files = bundle.get_file_names().map_err(|_| Failure::Invalid)?;
-    let valid = match manifest.os.as_str() {
+    valid_payload(&manifest.os, &files)
+        .then_some(())
+        .ok_or(Failure::Invalid)
+}
+
+pub(super) fn valid_payload(os: &str, files: &[String]) -> bool {
+    match os {
         "linux" => files
             .iter()
             .filter(|name| name.ends_with(".AppImage"))
@@ -73,6 +79,5 @@ pub(super) fn verify(packages: &Path, asset: &VelopackAsset, channel: &str) -> R
                 == 1
         }),
         _ => false,
-    };
-    valid.then_some(()).ok_or(Failure::Invalid)
+    }
 }

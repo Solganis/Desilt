@@ -29,8 +29,8 @@ impl Library {
     fn developer(&mut self, ui: &mut Ui, picks: Option<Picks>) {
         let buttons = ["Managed caches", "Add project"];
         let count = if picks.is_some() { 2 } else { 1 };
-        match actions(ui, "Developer", &buttons[..count]) {
-            Some(0) => {
+        match (actions(ui, "Developer", &buttons[..count]), picks) {
+            (Some(0), _) => {
                 let (user, cache) = (self.user.clone(), self.cache.clone());
                 self.job = Some(Job::start(ui.ctx().clone(), move || {
                     let stores = user.as_deref().map_or_else(Vec::new, |home| {
@@ -42,15 +42,13 @@ impl Library {
                     }
                 }));
             }
-            Some(_) => {
-                if let Some(picks) = picks {
-                    add(
-                        &mut self.preferences.projects,
-                        (picks.folder)(rfd::FileDialog::new()),
-                    );
-                }
+            (Some(_), Some(picks)) => {
+                add(
+                    &mut self.preferences.projects,
+                    (picks.folder)(rfd::FileDialog::new()),
+                );
             }
-            None => {}
+            _ => {}
         }
         let guidance = if self.developer_enabled {
             "Desilt checks added projects for builds and dependencies inactive for 90 days"

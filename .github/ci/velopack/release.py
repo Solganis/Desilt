@@ -1,0 +1,199 @@
+"""Build and verify stable Desilt assets without publishing them."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import tomllib
+from pathlib import Path
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+from pack import APP_ID, CHANNEL, LICENSES, ROOT, WINDOWS_RULES, install_vpk, pack, payload_sha256
+
+CHANNELS = ("win", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64")
+BINARIES = ROOT / "target/release"
+OUTPUT = ROOT / "target/distribution"
+
+
+def version_for(ref: str) -> str:
+    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+        raise ValueError(f"Expected a stable version, got {version}")
+    if ref not in ("refs/heads/main", f"refs/tags/v{version}"):
+        raise ValueError(f"Select main or the matching v{version} tag")
+    return version
+
+
+def assets(channel: str, version: str) -> tuple[str, ...]:
+    suffix = "" if channel == "win" else f"-{channel}"
+    feed = f"releases.{channel}.json"
+    package = f"{APP_ID}-{version}{suffix}-full.nupkg"
+    if channel.startswith("linux-"):
+        return feed, package, f"{APP_ID}-{channel}.AppImage"
+    portable = f"{APP_ID}-{channel}-Portable.zip"
+    if channel == "win":
+        return feed, package, portable, f"{APP_ID}-win-Setup.exe"
+    return feed, package, portable
+
+
+def sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_feed(folder: Path, channel: str, version: str) -> None:
+    feed, package, *_ = assets(channel, version)
+    (asset,) = json.loads((folder / feed).read_bytes())["Assets"]
+    expected = {
+        "Type": "Full",
+        "PackageId": APP_ID,
+        "Version": version,
+        "FileName": package,
+        "Size": (folder / package).stat().st_size,
+    }
+    for key, value in expected.items():
+        if asset[key] != value:
+            raise ValueError(f"Wrong {key} in {feed}")
+    if asset["SHA256"].lower() != sha256(folder / package):
+        raise ValueError(f"Wrong SHA256 in {feed}")
+
+
+def manifest(archive: ZipFile, channel: str, version: str) -> None:
+    system, arch = ("win", "x64") if channel == "win" else channel.split("-")
+    metadata = ElementTree.fromstring(archive.read(f"{APP_ID}.nuspec")).find("{*}metadata")
+    main = {"linux": "desilt", "osx": "Contents/MacOS/desilt", "win": "desilt.exe"}
+    expected = {
+        "id": APP_ID,
+        "version": version,
+        "channel": channel,
+        "os": system,
+        "machineArchitecture": arch,
+        "mainExe": main[system],
+    }
+    for key, value in expected.items():
+        if metadata is None or metadata.findtext(f"{{*}}{key}") != value:
+            raise ValueError(f"Invalid {key} in {channel} manifest")
+
+
+def check_archive(archive: ZipFile) -> None:
+    entries = archive.namelist()
+    if len(entries) != len(set(entries)) or archive.testzip() is not None:
+        raise ValueError(f"Duplicate or corrupt entries in {archive.filename}")
+
+
+def verify_windows_setup(setup: Path, package: Path) -> None:
+    # Velopack appends the full update to the unsigned Windows setup stub.
+    with setup.open("rb") as stream:
+        if stream.read(2) != b"MZ" or stream.seek(-package.stat().st_size, os.SEEK_END) <= 0:
+            raise ValueError("Invalid Windows installer")
+        if hashlib.file_digest(stream, "sha256").hexdigest() != sha256(package):
+            raise ValueError("Setup contains a different update")
+
+
+def verify_payload(folder: Path, channel: str, version: str, binaries: Path) -> None:
+    _, package, initial, *setup = assets(channel, version)
+    files = {Path(name).name: ROOT / name for name in LICENSES}
+    with ZipFile(folder / package) as bundle:
+        check_archive(bundle)
+        manifest(bundle, channel, version)
+        if channel.startswith("linux-"):
+            image = folder / initial
+            if payload_sha256(bundle, f"lib/app/{APP_ID}.AppImage") != sha256(image):
+                raise ValueError("AppImage differs from the update")
+            files["desilt"] = binaries / "desilt"
+            with tempfile.TemporaryDirectory() as directory:
+                subprocess.run(
+                    [image.resolve(), "--appimage-extract"], cwd=directory, check=True, stdout=subprocess.DEVNULL
+                )
+                installed = Path(directory) / "squashfs-root/usr/bin"
+                for name, source in files.items():
+                    if sha256(installed / name) != sha256(source):
+                        raise ValueError(f"Wrong {name} in AppImage")
+            return
+
+        if channel == "win":
+            verify_windows_setup(folder / setup[0], folder / package)
+            files.update({name: ROOT / name for name in WINDOWS_RULES})
+            files.update({name: binaries / name for name in ("desilt.exe", "desilt-cli.exe")})
+            common = ["sq.version"]
+            prefix = "current/"
+        else:
+            files = {f"Contents/Resources/{name}": path for name, path in files.items()}
+            files["Contents/MacOS/desilt"] = binaries / "desilt"
+            common = [
+                "Contents/MacOS/UpdateMac",
+                "Contents/Resources/sq.version",
+                "Contents/Resources/Desilt.icns",
+                "Contents/Info.plist",
+            ]
+            prefix = "Desilt.app/"
+
+        with ZipFile(folder / initial) as portable:
+            check_archive(portable)
+            if channel == "win":
+                for name in ("Desilt.exe", "Update.exe", ".portable"):
+                    portable.getinfo(name)
+            for name in [*common, *files]:
+                digest = payload_sha256(bundle, f"lib/app/{name}")
+                if (
+                    not portable.getinfo(prefix + name).file_size
+                    or payload_sha256(portable, prefix + name) != digest
+                    or (name in files and sha256(files[name]) != digest)
+                ):
+                    raise ValueError(f"Wrong {name} in {channel} package")
+
+
+def build(channel: str, version: str) -> None:
+    if CHANNEL != channel:
+        raise ValueError(f"Expected {channel}, running on {CHANNEL}")
+    with tempfile.TemporaryDirectory() as directory:
+        work = Path(directory).resolve()
+        folder = pack(work, install_vpk(work), version, BINARIES)
+        verify_feed(folder, channel, version)
+        verify_payload(folder, channel, version, BINARIES)
+        OUTPUT.mkdir(parents=True)
+        for name in assets(channel, version):
+            shutil.copy2(folder / name, OUTPUT / name)
+
+
+def assemble(source: Path, destination: Path, version: str) -> None:
+    verified: list[Path] = []
+    for channel in CHANNELS:
+        folder = source / f"package-{channel}"
+        expected = set(assets(channel, version))
+        if {path.name for path in folder.iterdir()} != expected:
+            raise ValueError(f"Unexpected asset set for {channel}")
+        for name in expected:
+            path = folder / name
+            if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"Invalid asset {name}")
+            verified.append(path)
+        verify_feed(folder, channel, version)
+    destination.mkdir(parents=True)
+    with (destination / "SHA256SUMS").open("x", encoding="ascii", newline="\n") as checksums:
+        for asset in sorted(verified, key=lambda path: path.name):
+            saved = shutil.copyfile(asset, destination / asset.name)
+            checksums.write(f"{sha256(saved)}  {asset.name}\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=["plan", "assemble", *CHANNELS])
+    operation = parser.parse_args().operation
+    version = version_for(os.environ["GITHUB_REF"])
+    if operation == "plan":
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            output.write(f"version={version}\n")
+    elif operation == "assemble":
+        assemble(ROOT / "target/packages", OUTPUT, version)
+    else:
+        build(operation, version)
+
+
+if __name__ == "__main__":
+    main()

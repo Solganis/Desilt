@@ -203,3 +203,37 @@ fn write_files(out: &mut impl Write, with_files: &[&(&Rule, RuleScan)]) -> io::R
     }
     Ok(())
 }
+
+#[test]
+fn a_short_output_buffer_cannot_silently_truncate_a_cleaner_report() {
+    let parsed = desilt_core::cleanerml::parse(
+        r#"<cleaner id="Editor"><option id="Cache">
+            <warning>Close Editor first.</warning>
+            <action command="delete" search="walk.files" path="~/Editor/Cache"/>
+            <action command="delete" search="walk.files" path="~/Editor" regex="tmp$"/>
+        </option></cleaner>"#,
+    );
+    let expected = "rules loaded: 1\n  Editor Cache (targets: 1)\n";
+    let mut buffer = [0; 256];
+    let limit = expected.len() - 1;
+    let mut short = &mut buffer[..limit];
+    let error = write_cleaner(&mut short, &parsed).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::WriteZero);
+    assert_eq!(buffer[..limit], expected.as_bytes()[..limit]);
+    let mut full = buffer.as_mut_slice();
+    write_cleaner(&mut full, &parsed).unwrap();
+    let unused = full.len();
+    let report = std::str::from_utf8(&buffer[..buffer.len() - unused]).unwrap();
+    assert!(report.starts_with(expected));
+    assert!(report.contains("    Close Editor first.\n"));
+    assert!(report.contains("line 4 [Editor Cache]") && report.contains("regex"));
+    let plain = desilt_core::cleanerml::parse(
+        r#"<cleaner id="Editor"><option id="Cache">
+            <action command="delete" search="walk.files" path="~/Editor/Cache"/>
+        </option></cleaner>"#,
+    );
+    let mut exact = &mut buffer[..expected.len()];
+    write_cleaner(&mut exact, &plain).unwrap();
+    assert_eq!(exact.len(), 0);
+    assert_eq!(&buffer[..expected.len()], expected.as_bytes());
+}

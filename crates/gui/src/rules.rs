@@ -1395,6 +1395,22 @@ mod selection_checks {
     }
 
     #[test]
+    fn excluding_an_unselected_sibling_keeps_only_the_picked_file() {
+        let mut results = testing::found(&[]);
+        let directory = Path::new(r"C:\Tool");
+        results.toggle_file(3, &directory.join("t2.dat"));
+        let before = results.plan();
+        results.exclude(Some(&directory.join("t3.dat")), None);
+        let tool = &results.scanned[3];
+        assert_eq!(tool.scan.len(), 5);
+        let selected = tool.picked.as_ref().unwrap();
+        assert_eq!(selected.len(), 1);
+        assert_eq!(selected.file(0).unwrap().name, "t2.dat");
+        let after = results.plan();
+        assert_eq!((after.rules, after.files), (before.rules, before.files));
+    }
+
+    #[test]
     fn untick_removes_overlaps_and_ticking_a_single_file_never_adds_its_siblings() {
         let mut results = testing::found(&[]);
         let mut preferences = Preferences::default();

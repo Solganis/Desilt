@@ -128,6 +128,11 @@ pub fn processes() -> std::io::Result<Vec<String>> {
     let output = std::process::Command::new("/bin/ps")
         .args(["-A", "-o", "comm="])
         .output()?;
+    process_names(&output)
+}
+
+#[cfg(unix)]
+fn process_names(output: &std::process::Output) -> std::io::Result<Vec<String>> {
     if !output.status.success() {
         return Err(std::io::Error::other("ps failed"));
     }
@@ -146,6 +151,21 @@ pub fn processes() -> std::io::Result<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn failed_snapshot_does_not_return_a_partial_process_list() {
+        use std::os::unix::process::ExitStatusExt;
+        let mut output = std::process::Output {
+            status: std::process::ExitStatus::from_raw(1 << 8),
+            stdout: b"  /usr/bin/Editor\n\nHelper  \n".to_vec(),
+            stderr: Vec::new(),
+        };
+        assert!(process_names(&output).is_err());
+        output.status = std::process::ExitStatus::from_raw(0);
+        assert_eq!(process_names(&output).unwrap(), ["editor", "helper"]);
+        assert!(!project_marker("unknown", "Cargo.toml"));
+    }
 
     #[test]
     fn cache_overrides_are_absolute_and_platform_specific() {

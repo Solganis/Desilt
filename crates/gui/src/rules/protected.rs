@@ -195,9 +195,33 @@ fn item(ui: &mut Ui, path: &Path, widths: &Widths, palette: Palette, copied: boo
 
 #[cfg(test)]
 mod tests {
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::Queryable;
+
     use super::*;
     use crate::rules::Scanned;
+    use crate::testing::{painted_whole, themed};
     use desilt_core::rule::Rule;
+
+    #[test]
+    fn only_rules_with_protected_files_offer_a_keyboard_copy_action() {
+        let mut found = crate::rules::testing::found(&[]);
+        let context = Context::default();
+        found.choose(0, &context);
+        assert!(found.protected_items().is_none());
+        found.choose(1, &context);
+        let draw = |ui: &mut Ui, details: &mut Protected| {
+            details.show(ui.ctx(), ui.ctx().content_rect());
+        };
+        let mut view = Harness::new_ui_state(themed(draw), found.protected_items().unwrap());
+        view.run();
+        view.get_by_label("Copy path").focus();
+        view.run();
+        assert!(view.get_by_label("Copy path").is_focused());
+        view.key_press(Key::Enter);
+        view.run_steps(2);
+        assert!(painted_whole(&view).iter().any(|text| text == "Copied"));
+    }
 
     #[test]
     fn protected_paths_group_by_parent_and_keep_equal_names_in_different_folders() {

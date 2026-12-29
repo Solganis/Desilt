@@ -248,7 +248,7 @@ Could not start the installer|Не удалось запустить устан�
 {} is up to date|{} · актуальная версия
 Desilt {} available · {}|Доступна Desilt {} · {}
 Downloading Desilt · {}%|Загрузка Desilt · {}%
-Desilt {} ready|Desilt {} готова к установке
+Desilt {} ready|Desilt {} готов
 Edition of {} is out|Доступна версия от {}
 No answer: {}|Нет ответа · {}
 Not opened: {}|Не удалось открыть · {}

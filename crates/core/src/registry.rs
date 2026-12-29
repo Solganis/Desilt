@@ -16,6 +16,13 @@ impl Registry for SystemRegistry {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn windows_detection_never_applies_on_unix() {
+    let key = r"HKCU\Software\Example".parse().unwrap();
+    assert!(!SystemRegistry.key_exists(&key));
+}
+
 #[cfg(windows)]
 impl Registry for SystemRegistry {
     fn key_exists(&self, key: &RegistryKey) -> bool {

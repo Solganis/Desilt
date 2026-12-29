@@ -423,13 +423,7 @@ pub(super) mod tests {
                 .all(|text| before.iter().any(|label| label == text))
         );
         harness.get_by_role_and_label(Role::Link, "Manage").click();
-        for _ in 0..4 {
-            harness.step();
-            if harness.state().dialog.is_some() {
-                break;
-            }
-        }
-        assert!(harness.state().dialog.is_some());
+        run_until(&mut harness, |app| app.dialog.is_some());
         let opened = crate::testing::painted(&harness);
         assert!(
             !opened.iter().any(|label| footer.contains(&label.as_str())),

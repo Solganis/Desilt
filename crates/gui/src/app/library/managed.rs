@@ -145,7 +145,7 @@ impl Panel {
     fn details(&mut self, ui: &mut Ui, tool: Tool) {
         if let (Some(target), Some(preview)) = (self.confirming, self.report.preview.as_ref()) {
             ui.label(RichText::new(tr(name(tool))).font(theme::strong(16.0)));
-            describe(ui, preview, Some(target));
+            describe(ui, preview.inventory(), preview.location(), Some(target));
             crate::screen::caution(
                 ui,
                 tr("Remove permanently without using Desilt Trash?"),
@@ -177,7 +177,7 @@ impl Panel {
             ui.add(Label::new(&self.report.notice).wrap());
         }
         if let Some(preview) = &self.report.preview {
-            self.confirming = describe(ui, preview, None);
+            self.confirming = describe(ui, preview.inventory(), preview.location(), None);
         }
     }
 }
@@ -199,7 +199,7 @@ fn update(
     removal: Option<(Preview, Target)>,
     stop: &AtomicBool,
 ) -> Result<Report, String> {
-    let inspect = || tool.inspect(home.ok_or(Error::Missing)?, cache, stop);
+    let refresh = removal.is_some();
     if let Some((preview, target)) = removal {
         let directory = directory.ok_or_else(|| tr("No log folder").to_owned())?;
         let journal = Journal::create_in(directory, SystemTime::now())
@@ -209,8 +209,17 @@ fn update(
             Target::Cache => None,
         };
         preview.remove(index, &journal, stop).map_err(reason)?;
+    }
+    let result = home
+        .ok_or(Error::Missing)
+        .and_then(|home| tool.inspect(home, cache, stop));
+    inspection_report(result, refresh)
+}
+
+fn inspection_report(result: Result<Preview, Error>, refresh: bool) -> Result<Report, String> {
+    if refresh {
         let mut notice = tr("Operation complete").to_owned();
-        let preview = inspect()
+        let preview = result
             .map_err(|error| {
                 notice.push_str(" · ");
                 notice.push_str(tr("Could not refresh"));
@@ -220,7 +229,7 @@ fn update(
             .ok();
         Ok(Report { preview, notice })
     } else {
-        inspect()
+        result
             .map(|preview| Report {
                 preview: Some(preview),
                 notice: String::new(),
@@ -269,11 +278,16 @@ fn heading(ui: &mut Ui, tool: Tool) -> bool {
     )
 }
 
-fn describe(ui: &mut Ui, preview: &Preview, confirming: Option<Target>) -> Option<Target> {
-    if let Some(path) = preview.location() {
+fn describe(
+    ui: &mut Ui,
+    inventory: &Inventory,
+    location: Option<&Path>,
+    confirming: Option<Target>,
+) -> Option<Target> {
+    if let Some(path) = location {
         ui.add(Label::new(path.display().to_string()).wrap());
     }
-    let summary = match preview.inventory() {
+    let summary = match inventory {
         Inventory::Models(models) if !models.is_empty() => {
             let mut chosen = None;
             for (index, model) in models.iter().enumerate() {
@@ -319,24 +333,28 @@ mod tests {
     use super::*;
     use crate::testing::{painted_whole, run_until, themed};
 
-    #[test]
-    fn only_the_selected_idle_model_reaches_confirmation() {
-        let dir = tempfile::tempdir().unwrap();
-        let panel = Panel {
+    fn panel(tool: Tool, directory: &Path) -> Panel {
+        Panel {
             reference: String::new(),
             enabled: true,
-            home: Some(dir.path().to_owned()),
+            home: Some(directory.to_owned()),
             cache: None,
-            directory: Some(dir.path().to_owned()),
-            tool: Some(Tool::Ollama),
+            directory: Some(directory.to_owned()),
+            tool: Some(tool),
             job: None,
             stop: Arc::default(),
             report: Report {
-                preview: Some(Preview::sample(Tool::Ollama)),
+                preview: Some(Preview::sample(tool)),
                 notice: String::new(),
             },
             confirming: None,
-        };
+        }
+    }
+
+    #[test]
+    fn only_the_selected_idle_model_reaches_confirmation() {
+        let dir = tempfile::tempdir().unwrap();
+        let panel = panel(Tool::Ollama, dir.path());
         let show = |ui: &mut Ui, panel: &mut Panel| panel.show(ui, 260.0);
         let mut view = Harness::builder()
             .with_size(eframe::egui::vec2(580.0, 280.0))
@@ -359,5 +377,142 @@ mod tests {
         run_until(&mut view, |panel| !panel.report.notice.is_empty());
         view.get_by_label("Inspect the data again because it has changed");
         assert!(view.query_by_label("Delete").is_none());
+    }
+
+    #[test]
+    fn cache_sizes_require_confirmation_and_back_cancels_without_creating_a_journal() {
+        let dir = tempfile::tempdir().unwrap();
+        for (tool, size) in [
+            (Tool::Uv, "Cache size · 1.8 GiB"),
+            (Tool::Conda, "Estimated space · 500.2 MiB"),
+            (Tool::Docker, "Cache size · 2.5GB"),
+        ] {
+            let show = |ui: &mut Ui, panel: &mut Panel| panel.show(ui, 360.0);
+            let mut view = Harness::new_ui_state(themed(show), panel(tool, dir.path()));
+            view.get_by_label(size);
+            view.get_by_label("Remove").click();
+            view.run_steps(3);
+            view.get_by_label("The size may change when the tool checks again");
+            view.get_by_label("Delete");
+            assert!(!view.state_mut().leave());
+            view.run_steps(2);
+            assert!(view.query_by_label("Delete").is_none());
+            view.get_by_label("Remove");
+        }
+        assert!(dir.path().read_dir().unwrap().next().is_none());
+    }
+
+    #[test]
+    fn inspecting_again_replaces_the_previous_inventory_even_on_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut state = panel(Tool::Uv, dir.path());
+        state.home = None;
+        let show = |ui: &mut Ui, panel: &mut Panel| panel.show(ui, 360.0);
+        let mut view = Harness::new_ui_state(themed(show), state);
+        view.get_by_label("Remove");
+        assert!(view.query_by_label("Tool not found").is_none());
+        view.get_by_label("Inspect").click();
+        run_until(&mut view, |panel| {
+            !panel.busy() && panel.report.preview.is_none()
+        });
+        view.get_by_label("Tool not found");
+        assert!(view.query_by_label("Remove").is_none());
+    }
+
+    #[test]
+    fn empty_cache_still_identifies_the_path_and_offers_no_removal() {
+        let mut view = Harness::new_ui_state(
+            themed(|ui, chosen: &mut Option<Target>| {
+                *chosen = describe(ui, &Inventory::Cache(0), Some(Path::new("uv-cache")), None);
+            }),
+            None,
+        );
+        view.run();
+        view.get_by_label("uv-cache");
+        view.get_by_label("Nothing to remove");
+        assert!(view.query_by_label("Remove").is_none());
+        assert!(view.state().is_none());
+    }
+
+    #[test]
+    fn a_failed_refresh_does_not_reclassify_a_completed_cleanup_as_failed() {
+        let report = inspection_report(Ok(Preview::sample(Tool::Uv)), false).unwrap();
+        assert_eq!(report.preview, Some(Preview::sample(Tool::Uv)));
+        assert_eq!(report.notice, "");
+        let report = inspection_report(Ok(Preview::sample(Tool::Docker)), true).unwrap();
+        assert_eq!(report.preview, Some(Preview::sample(Tool::Docker)));
+        assert_eq!(report.notice, "Operation complete");
+        let report = inspection_report(Err(Error::Offline), true).unwrap();
+        assert!(report.preview.is_none());
+        assert_eq!(
+            report.notice,
+            "Operation complete · Could not refresh · Local service unavailable"
+        );
+        for (error, expected) in [
+            (
+                Error::Environments,
+                "Cleanup is disabled because this uv cache contains project environments",
+            ),
+            (Error::Invalid, "The tool failed or returned invalid data"),
+            (Error::Timeout, "The operation timed out"),
+            (Error::Record, "Could not finish the record"),
+        ] {
+            assert_eq!(inspection_report(Err(error), false).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn cache_removal_requires_a_writable_journal_and_a_current_preview() {
+        let dir = tempfile::tempdir().unwrap();
+        let blocked = dir.path().join("file");
+        std::fs::write(&blocked, "unchanged").unwrap();
+        let remove = |path| {
+            update(
+                Tool::Uv,
+                None,
+                None,
+                path,
+                Some((Preview::sample(Tool::Uv), Target::Cache)),
+                &AtomicBool::new(false),
+            )
+            .unwrap_err()
+        };
+        assert_eq!(remove(None), "No log folder");
+        assert!(remove(Some(&blocked)).contains("file"));
+        assert_eq!(std::fs::read_to_string(&blocked).unwrap(), "unchanged");
+        assert_eq!(
+            remove(Some(dir.path())),
+            "Inspect the data again because it has changed"
+        );
+        let stop = AtomicBool::new(true);
+        assert_eq!(
+            update(Tool::Uv, Some(dir.path()), None, None, None, &stop).unwrap_err(),
+            reason(Error::Changed)
+        );
+    }
+
+    #[test]
+    fn active_worker_blocks_back_and_a_worker_failure_drops_the_stale_preview() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut state = panel(Tool::Docker, dir.path());
+        let (release, ready) = std::sync::mpsc::channel();
+        state.job = Some(Job::start(eframe::egui::Context::default(), move || {
+            ready
+                .recv_timeout(std::time::Duration::from_secs(10))
+                .unwrap();
+            panic!("inspection failed")
+        }));
+        let mut view =
+            Harness::new_ui_state(themed(|ui, panel: &mut Panel| panel.show(ui, 360.0)), state);
+        assert!(!view.state_mut().leave());
+        assert!(view.query_by_label("Remove").is_none());
+        release.send(()).unwrap();
+        run_until(&mut view, |panel| !panel.busy());
+        view.get_by_label("Could not read local data");
+        assert!(view.state().report.preview.is_none());
+        let stop = Arc::clone(&view.state().stop);
+        view.state_mut().job = Some(Job::start(view.ctx.clone(), Report::default));
+        drop(view);
+        assert!(stop.load(Ordering::Relaxed));
     }
 }

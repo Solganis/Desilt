@@ -87,6 +87,12 @@ fn reversible_name(name: &str) -> bool {
     !name.contains(char::is_control)
 }
 
+fn check_length(text: &str) -> io::Result<()> {
+    (text.len() as u64 <= RECORD_LIMIT)
+        .then_some(())
+        .ok_or_else(invalid)
+}
+
 fn invalid() -> io::Error {
     io::Error::from(io::ErrorKind::InvalidData)
 }
@@ -187,9 +193,7 @@ impl Vault {
             id.bits(),
             modified(&metadata)?
         );
-        if content.len() as u64 > RECORD_LIMIT {
-            return Err(invalid());
-        }
+        check_length(&content)?;
         claim.rename_with_record(
             self.held.last().ok_or_else(invalid)?,
             &format!("{slot}.held"),
@@ -229,9 +233,7 @@ impl Vault {
     fn decode(slot: &str, record_id: FileId, info: impl Read) -> io::Result<Item> {
         let mut text = String::new();
         info.take(RECORD_LIMIT + 1).read_to_string(&mut text)?;
-        if text.len() as u64 > RECORD_LIMIT {
-            return Err(invalid());
-        }
+        check_length(&text)?;
         let versioned = text.strip_prefix("v2\t");
         let mut fields = versioned.unwrap_or(&text).split('\t');
         let mut number = || {
@@ -690,5 +692,185 @@ mod unix_tests {
                 .unwrap()
                 .contains("deleted 1")
         );
+    }
+}
+
+#[cfg(test)]
+mod record_tests {
+    use super::*;
+    #[cfg(unix)]
+    use std::fs;
+    use std::fs::File;
+    use std::time::Duration;
+
+    #[test]
+    fn timestamps_before_the_epoch_keep_their_sign() {
+        let file = tempfile::tempfile().unwrap();
+        file.set_modified(SystemTime::UNIX_EPOCH - Duration::from_secs(1))
+            .unwrap();
+        assert_eq!(modified(&file.metadata().unwrap()).unwrap(), -1_000_000_000);
+    }
+
+    #[test]
+    fn rejects_a_mismatched_record_id_without_removing_the_record() {
+        let tree = tempfile::tempdir().unwrap();
+        #[cfg(windows)]
+        let home = dunce::canonicalize(tree.path()).unwrap();
+        #[cfg(unix)]
+        let home = fs::canonicalize(tree.path()).unwrap();
+        let path = home.join("record");
+        File::create(&path).unwrap();
+        let held = pin(&home, true).unwrap();
+        let parent = held.last().unwrap();
+        let (_, id) = parent.record("record").unwrap();
+        let other = FileId::from_bits(id.bits() ^ 1);
+        assert_eq!(
+            parent.claim_record("record", other).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+        assert!(path.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn invalid_paths_and_malformed_records_are_rejected() {
+        let id = FileId::from_bits(1);
+        let decode = |text: &str| Vault::decode("1", id, text.as_bytes());
+        assert_eq!(decode("1\t2\t3\t4\t/tmp/file").unwrap().modified, None);
+        for text in [
+            "v2\t1\t2\t3\t4\tbad\t/tmp/file",
+            "1\t2\t3\t4\t/tmp/file\textra",
+            "1\t2\t3\t4\t/tmp/../file",
+        ] {
+            assert_eq!(decode(text).unwrap_err().kind(), io::ErrorKind::InvalidData);
+        }
+        let oversized = "x".repeat(usize::try_from(RECORD_LIMIT).unwrap() + 1);
+        assert_eq!(
+            decode(&oversized).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+        assert!(pin(Path::new("/../file"), true).is_err());
+        assert_eq!(
+            opening(OpenError::Failed(io::ErrorKind::PermissionDenied.into())).kind(),
+            io::ErrorKind::PermissionDenied
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn inventory_skips_invalid_slot_names_and_timestamps_without_hiding_valid_items() {
+        let tree = tempfile::tempdir().unwrap();
+        let home = tree.path().canonicalize().unwrap();
+        let vault = Vault::open(&home).unwrap();
+        let root = home.join(QUARANTINE);
+        for (slot, time) in [("1", "12"), ("invalid", "12"), ("2", "bad"), ("3", "34")] {
+            let record = format!("v2\t1\t2\t3\t4\t{time}\t{}/archive", home.display());
+            fs::write(root.join(format!("{slot}.info")), record).unwrap();
+            fs::write(root.join(format!("{slot}.held")), b"kept").unwrap();
+        }
+        let (items, skipped) = vault.inventory().unwrap();
+        assert_eq!(skipped, 2);
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| item.slot.as_str())
+                .collect::<Vec<_>>(),
+            ["3", "1"]
+        );
+        assert_eq!(fs::read(root.join("invalid.held")).unwrap(), b"kept");
+        assert_eq!(fs::read(root.join("2.held")).unwrap(), b"kept");
+
+        fs::write(root.join("bad\nname"), b"unknown").unwrap();
+        assert_eq!(
+            vault.inventory().unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+    }
+
+    #[cfg(unix)]
+    #[derive(Clone, Copy, Debug)]
+    enum Change {
+        Record,
+        Size,
+        Modified,
+        Identity,
+    }
+
+    #[cfg(unix)]
+    #[rstest::rstest]
+    #[case::record(Change::Record)]
+    #[case::size(Change::Size)]
+    #[case::modified(Change::Modified)]
+    #[case::identity(Change::Identity)]
+    fn a_changed_inventory_or_payload_prevents_restore(#[case] change: Change) {
+        let tree = tempfile::tempdir().unwrap();
+        let home = fs::canonicalize(tree.path()).unwrap();
+        let original = home.join("archive");
+        fs::write(&original, b"kept").unwrap();
+        let held = pin(&home, true).unwrap();
+        let parent = held.last().unwrap();
+        let (_, id) = parent.record("archive").unwrap();
+        let vault = Vault::open(&home).unwrap();
+        vault
+            .store(
+                parent.claim_file("archive", id).unwrap(),
+                parent,
+                &original,
+                id,
+                4,
+            )
+            .unwrap();
+        let item = vault.inventory().unwrap().0.pop().unwrap();
+        let root = home.join(QUARANTINE);
+        let payload = root.join(format!("{}.held", item.slot));
+        let info = root.join(format!("{}.info", item.slot));
+        let saved = root.join("original");
+        let record = fs::read_to_string(&info).unwrap();
+        let modified = fs::metadata(&payload).unwrap().modified().unwrap();
+        let set_time = |time| {
+            File::options()
+                .write(true)
+                .open(&payload)
+                .unwrap()
+                .set_modified(time)
+                .unwrap();
+        };
+        match change {
+            Change::Record => {
+                let prefix = record.strip_suffix("archive").unwrap();
+                fs::write(&info, format!("{prefix}other")).unwrap();
+            }
+            Change::Size => {
+                fs::write(&payload, b"larger").unwrap();
+                set_time(modified);
+            }
+            Change::Modified => set_time(SystemTime::UNIX_EPOCH),
+            Change::Identity => {
+                fs::rename(&payload, &saved).unwrap();
+                fs::write(&payload, b"kept").unwrap();
+                set_time(modified);
+            }
+        }
+        let before = fs::read(&payload).unwrap();
+        let before_info = fs::read(&info).unwrap();
+        assert_eq!(
+            vault.restore(&item).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+        assert!(!original.exists());
+        assert_eq!(fs::read(&payload).unwrap(), before);
+        assert_eq!(fs::read(&info).unwrap(), before_info);
+        match change {
+            Change::Record => fs::write(&info, record).unwrap(),
+            Change::Size => {
+                fs::write(&payload, b"kept").unwrap();
+                set_time(modified);
+            }
+            Change::Modified => set_time(modified),
+            Change::Identity => fs::rename(&saved, &payload).unwrap(),
+        }
+        vault.restore(&item).unwrap().recorded.unwrap();
+        assert_eq!(fs::read(original).unwrap(), b"kept");
+        assert!(!info.exists() && !payload.exists());
     }
 }

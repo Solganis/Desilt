@@ -78,13 +78,15 @@ impl Rest {
                 || !input.keys_down.is_empty()
         });
         let now = Instant::now();
-        if active || matches!(self, Self::Pending) {
+        let since = if let Self::Waiting(since) = self
+            && !active
+        {
+            *since
+        } else {
             *self = Self::Waiting(now);
-        }
-        let Self::Waiting(since) = self else {
-            return false;
+            now
         };
-        let remaining = SETTLE.saturating_sub(now.duration_since(*since));
+        let remaining = SETTLE.saturating_sub(now.duration_since(since));
         if remaining.is_zero() {
             *self = Self::Done;
             return true;
@@ -162,10 +164,34 @@ mod tests {
     }
 
     #[test]
-    fn restoring_during_heap_reclaim_cancels_the_working_set_request() {
+    fn holding_a_key_across_quiet_frames_restarts_the_idle_interval() {
+        let context = Context::default();
+        context.input_mut(|input| {
+            input.keys_down.insert(eframe::egui::Key::Space);
+        });
+        let started = Instant::now();
+        let mut rest = Rest::Waiting(started.checked_sub(SETTLE).unwrap());
+        assert!(!rest.due(&context, false));
+        assert!(matches!(rest, Rest::Waiting(since) if since >= started));
+        context.input_mut(|input| input.keys_down.clear());
+        assert!(!rest.due(&context, false));
+        rest = Rest::Waiting(Instant::now().checked_sub(SETTLE).unwrap());
+        assert!(rest.due(&context, false));
+    }
+
+    #[rstest::rstest]
+    #[case::already_visible(0, false, 1)]
+    #[case::restored_during_heap_reclaim(1, false, 2)]
+    #[case::still_hidden(2, true, 2)]
+    fn reclaim_checks_visibility_before_each_request(
+        #[case] idle_checks: usize,
+        #[case] expected: bool,
+        #[case] calls: usize,
+    ) {
         let checks = std::cell::Cell::new(0);
-        assert!(!release_if(|| checks.replace(checks.get() + 1) == 0));
-        assert_eq!(checks.get(), 2);
+        let released = release_if(|| checks.replace(checks.get() + 1) < idle_checks);
+        assert_eq!(released, expected);
+        assert_eq!(checks.get(), calls);
     }
 
     /// The bytes of this process that are in memory at the moment.

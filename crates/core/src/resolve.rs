@@ -58,11 +58,19 @@ pub fn directories(
 /// A link on the way is an error. `None` when the volume is not there.
 pub fn frontier(pattern: &Path, hold: Hold) -> Result<Option<Frontier>, Refusal> {
     let (root, names) = split(pattern).unwrap_or_default();
-    let Some((mut directory, mut path)) = open_root(&root)? else {
+    follow(open_root(&root)?, &names, hold)
+}
+
+fn follow(
+    opened: Option<(Directory, PathBuf)>,
+    names: &[&str],
+    hold: Hold,
+) -> Result<Option<Frontier>, Refusal> {
+    let Some((mut directory, mut path)) = opened else {
         return Ok(None);
     };
     let mut followed = 0;
-    for name in &names {
+    for name in names {
         if Wildcard::is_pattern(name) || (cfg!(windows) && directory.is_case_sensitive()) {
             break;
         }
@@ -132,7 +140,14 @@ fn split(pattern: &Path) -> Option<(PathBuf, Vec<&str>)> {
 
 /// `None` when the volume is not there.
 fn open_root(root: &Path) -> Result<Option<(Directory, PathBuf)>, Refusal> {
-    match Directory::open_root(root).map_err(OpenError::from) {
+    root_result(root, Directory::open_root(root))
+}
+
+fn root_result(
+    root: &Path,
+    opened: std::io::Result<Directory>,
+) -> Result<Option<(Directory, PathBuf)>, Refusal> {
+    match opened.map_err(OpenError::from) {
         Ok(directory) => {
             let path = directory.path();
             let path = path.or(Err(Refusal::Unreadable(root.to_owned())))?;
@@ -150,14 +165,14 @@ fn descend(
     hold: Hold,
     buffer: &mut Buffer,
 ) -> Result<Vec<Found>, Refusal> {
-    let Some((directory, path)) = open_root(root)? else {
-        return Ok(Vec::new());
-    };
-    let mut found = vec![Found {
-        directory: Arc::new(directory),
-        parent: None,
-        path,
-    }];
+    let mut found: Vec<_> = open_root(root)?
+        .into_iter()
+        .map(|(directory, path)| Found {
+            directory: Arc::new(directory),
+            parent: None,
+            path,
+        })
+        .collect();
     for name in names {
         let is_literal = !Wildcard::is_pattern(name);
         let mut next = Vec::new();
@@ -180,9 +195,7 @@ fn descend(
                     }
                 };
                 let path = directory.path().or(Err(Refusal::Unreadable(spelled)))?;
-                if matches!(purpose, Purpose::Target(_)) && lies_in_protected(&path) {
-                    return Err(Refusal::Protected(path));
-                }
+                let path = checked_path(path, purpose)?;
                 next.push(Found {
                     directory: Arc::new(directory),
                     parent: Some((Arc::clone(&parent.directory), child)),
@@ -193,6 +206,13 @@ fn descend(
         found = next;
     }
     Ok(found)
+}
+
+fn checked_path(path: PathBuf, purpose: Purpose) -> Result<PathBuf, Refusal> {
+    if matches!(purpose, Purpose::Target(_)) && lies_in_protected(&path) {
+        return Err(Refusal::Protected(path));
+    }
+    Ok(path)
 }
 
 /// What a listing said of a name: the object, and how the directory told names apart then.
@@ -768,5 +788,67 @@ mod tests {
         assert!(!present(&tree.path(r"Vendor\Missing*")));
         assert!(!present(&tree.path(r"Missing\marker.ini")));
         assert!(!present(&tree.path(r"Vendor\Link\Below")));
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_tests {
+    use super::*;
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::symlink;
+
+    const TARGET: Purpose = Purpose::Target(Syntax::Winapp2);
+
+    #[test]
+    fn an_absent_volume_differs_from_an_invalid_or_unreadable_root() {
+        let root = Path::new("/");
+        let missing = root_result(root, Err(std::io::ErrorKind::NotFound.into())).unwrap();
+        assert!(follow(missing, &["cache"], Hold::Pinned).unwrap().is_none());
+        assert!(matches!(
+            frontier(Path::new("relative"), Hold::Pinned),
+            Err(Refusal::Unreadable(_))
+        ));
+        let mut buffer = Buffer::default();
+        assert!(exists(root, Syntax::Winapp2, &mut buffer).unwrap());
+        let invalid = root.join(OsStr::from_bytes(b"\xff"));
+        assert!(!exists(&invalid, Syntax::Winapp2, &mut buffer).unwrap());
+        assert!(
+            directories(&invalid, TARGET, Hold::Pinned, &mut buffer)
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn links_and_protected_storage_never_become_cleaning_targets() {
+        let tree = tempfile::tempdir().unwrap();
+        let root = tree.path().canonicalize().unwrap();
+        let wildcard = frontier(&root.join("*/cache"), Hold::Shared)
+            .unwrap()
+            .unwrap();
+        assert_eq!(wildcard.path, root);
+        assert_eq!(wildcard.rest, ["*", "cache"]);
+        let protected = root.join(".ssh");
+        std::fs::create_dir(&protected).unwrap();
+        let link = root.join("alias");
+        symlink(&protected, &link).unwrap();
+        let list =
+            |path: &Path, purpose| directories(path, purpose, Hold::Shared, &mut Buffer::default());
+        assert!(list(&link, TARGET).unwrap().is_empty());
+        assert!(list(&root.join("*"), TARGET).unwrap().is_empty());
+        assert!(
+            matches!(list(&root.join("ali*"),Purpose::Exclusion),Err(Refusal::Unreadable(path)) if path==link)
+        );
+        assert!(
+            matches!(frontier(&link,Hold::Shared),Err(Refusal::Unreadable(path)) if path==link)
+        );
+        assert!(matches!(list(&protected,TARGET),Err(Refusal::Protected(path)) if path==protected));
+        let key = protected.join("private");
+        assert_eq!(
+            checked_path(key.clone(), TARGET),
+            Err(Refusal::Protected(key))
+        );
+        assert!(exists(&root.join("ali*"), Syntax::Winapp2, &mut Buffer::default()).unwrap());
     }
 }

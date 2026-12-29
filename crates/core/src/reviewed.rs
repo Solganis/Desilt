@@ -119,6 +119,9 @@ pub fn holds(rule: &Rule) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
+    use proptest::prelude::*;
 
     use super::*;
     use crate::class::Class;
@@ -126,6 +129,65 @@ mod tests {
 
     fn shipped() -> Vec<Rule> {
         winapp2::parse(include_str!("../../../rules/Winapp2.ini")).rules
+    }
+
+    #[test]
+    fn cache_roots_end_at_the_profile_boundary() {
+        for cache in [
+            "Edge/User Data/ShaderCache",
+            "Profiles/dev/cache2/entries",
+            "EBWebView/GPUCache",
+            "User Data/Guest Profile/Code Cache",
+            "User Data/System Profile/Cache",
+            "Profiles/dev/shader-cache",
+            "Opera Software/Opera Stable/Cache",
+        ] {
+            assert!(browser_cache(Path::new(cache)), "{cache}");
+        }
+        for other in [
+            "Cache",
+            "User Data",
+            "Profiles/dev",
+            "App/Data/Cache",
+            "User Data/Default/IndexedDB/Cache",
+        ] {
+            assert!(!browser_cache(Path::new(other)), "{other}");
+        }
+    }
+
+    proptest! {
+        #[test]
+        fn site_data_cannot_become_a_browser_cache_by_its_nested_name(
+            profile in any::<u32>(),
+            site in "[a-z][a-z0-9]{0,20}",
+            storage in prop::sample::select(vec!["IndexedDB", "Local Storage", "Service Worker", "storage/default"]),
+        ) {
+            let chromium = Path::new("Chromium/User Data").join(format!("Profile {profile}"));
+            let firefox = Path::new("Firefox/Profiles").join(format!("{profile}.default"));
+            for (directory, cache) in [(&chromium, "Cache"), (&firefox, "cache2")] {
+                prop_assert!(browser_cache(&directory.join(cache)));
+                let data = directory.join(storage).join(&site);
+                for child in ["Cache", "cache2", "User Data/Default/Cache", "Profiles/dev/cache2"] {
+                    let nested = data.join(child);
+                    prop_assert!(!browser_cache(&nested), "{}", nested.display());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn browser_sections_require_consent_outside_cache_rules() {
+        let mut rule = Rule::new("Editor Caches");
+        assert_eq!(scope(&rule), Scope::Ordinary);
+        for section in ["Web Browsers", "SeaMonkey Internet Suite"] {
+            rule.category = Some(Category::Section(section.to_owned()));
+            assert_eq!(scope(&rule), Scope::BrowserCache);
+        }
+        rule.name = "Editor History".to_owned();
+        assert_eq!(scope(&rule), Scope::Explicit);
+        rule.origin = Origin::Own;
+        assert_eq!(scope(&rule), Scope::Ordinary);
+        assert!(!holds(&rule));
     }
 
     #[test]

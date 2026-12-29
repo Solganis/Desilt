@@ -111,6 +111,19 @@ mod tests {
     }
 
     #[test]
+    fn only_duplicates_remaining_in_the_selection_are_ambiguous() {
+        let rules = || vec![Rule::new("Cache"), Rule::new("CACHE"), Rule::new("Other")];
+        let mut selection = Selection::default();
+        let error = selection.of(rules()).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "more than one selected rule is named `CACHE`"
+        );
+        selection.except.push("cache".to_owned());
+        assert_eq!(selection.of(rules()).unwrap(), [Rule::new("Other")]);
+    }
+
+    #[test]
     fn name_that_fits_no_rule_is_an_error_wherever_it_is_given() {
         let chosen_name = chosen(&["Missing"], &[], &[]).unwrap_err();
         let excepted_name = chosen(&[], &[Class::Junk], &["Gone"]).unwrap_err();

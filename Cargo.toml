@@ -10,6 +10,9 @@ authors = ["Solganis <solganis.dev@gmail.com>"]
 license = "MIT"
 publish = false
 
+[profile.release]
+trim-paths = "object"
+
 [workspace.dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 desilt-core = { path = "crates/core" }

@@ -3,8 +3,12 @@
 use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::io::{self, Write};
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
+#[cfg(unix)]
+use std::process::Stdio;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -168,7 +172,16 @@ pub fn run<R: Registry>(
 
 /// Starts `program` with a file or an address as its one argument and does not wait for it.
 pub fn open_with(program: &str, what: impl AsRef<OsStr>) -> io::Result<()> {
-    let child = Command::new(program).arg(what).spawn()?;
+    let mut command = Command::new(program);
+    // The viewer can outlive Desilt and must not keep its caller's pipes open.
+    #[cfg(windows)]
+    command.inherit_handles(false);
+    #[cfg(unix)]
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let child = command.arg(what).spawn()?;
     #[cfg(windows)]
     drop(child);
     #[cfg(unix)]
@@ -184,6 +197,118 @@ pub fn open_error(program: Option<&str>, what: impl AsRef<OsStr>) -> Option<Stri
     Some(crate::locale::message("Not opened: {}", &[&error]))
 }
 
+#[cfg(test)]
+mod viewer_checks {
+    use std::env;
+    use std::fs;
+    use std::path::Path;
+    use std::sync::mpsc;
+    use std::thread;
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    fn wait_for(path: &Path) {
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while !path.exists() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert!(path.exists(), "missing viewer signal: {path:?}");
+    }
+
+    #[test]
+    fn output_reaches_eof_while_the_viewer_is_still_open() {
+        const DIRECTORY: &str = "DESILT_VIEWER_DIRECTORY";
+        let executable = env::current_exe().unwrap();
+        let current = thread::current();
+        let test = current.name().unwrap();
+        if let Some(directory) = env::var_os(DIRECTORY) {
+            let root = Path::new(&directory);
+            // Only the launcher receives --exact. The viewer receives a single argument.
+            if env::args_os().any(|arg| arg == "--exact") {
+                open_with(executable.to_str().unwrap(), test).unwrap();
+            } else {
+                fs::write(root.join("started"), []).unwrap();
+                wait_for(&root.join("release"));
+                fs::write(root.join("finished"), []).unwrap();
+            }
+            return;
+        }
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        let mut launcher = Command::new(executable);
+        launcher.args(["--exact", test]).env(DIRECTORY, root);
+        let (send, output) = mpsc::channel();
+        let reader = thread::spawn(move || send.send(launcher.output()).unwrap());
+        wait_for(&root.join("started"));
+        let result = output.recv_timeout(Duration::from_secs(5));
+        fs::write(root.join("release"), []).unwrap();
+        wait_for(&root.join("finished"));
+        reader.join().unwrap();
+        let result = result.unwrap().unwrap();
+        assert!(result.status.success(), "{result:?}");
+    }
+}
+
+#[cfg(test)]
+mod progress_checks {
+    use desilt_core::environment::ExpandError;
+
+    use super::*;
+    use crate::rules::testing::scan;
+
+    #[test]
+    fn unreadable_directories_do_not_count_as_files_kept() {
+        let problems = vec![
+            ScanProblem::Unreadable("Cache".into()),
+            ScanProblem::Unpruned("Cache".into()),
+            ScanProblem::Unresolved {
+                template: "%Unknown%".parse().unwrap(),
+                error: ExpandError::UnknownVariable("Unknown".into()),
+            },
+            ScanProblem::Protected("logins.json".into()),
+        ];
+        let progress = Progress::default();
+
+        progress.finish_rule(&RuleScan::new(Vec::new(), problems), &mut HashSet::new());
+
+        assert_eq!(progress.step().kept, 0);
+        assert_eq!(progress.step().unresolved, 1);
+        assert_eq!(
+            (progress.step().unreadable, progress.step().unpruned),
+            (1, 1)
+        );
+    }
+
+    #[test]
+    fn a_failed_attempt_advances_progress_and_a_later_success_clears_the_kept_file() {
+        let path = PathBuf::from("Cache").join("busy.tmp");
+        let listed = scan("Cache", &[("busy.tmp", 7)], Vec::new());
+        let failed = RuleScan::new(Vec::new(), vec![ScanProblem::Undeletable(path.clone())]);
+        let progress = Progress::new(false);
+        let mut kept = HashSet::new();
+        progress.begin(&Rule::new("Cache"), Some(&listed));
+        progress.attempted(None);
+        let attempted = progress.step();
+        assert_eq!(
+            (attempted.processed, attempted.files, attempted.bytes),
+            (1, 0, 0)
+        );
+        progress.finish_rule(&failed, &mut kept);
+        assert_eq!(kept, HashSet::from([path]));
+        assert_eq!(progress.step().kept, 1);
+
+        progress.begin(&Rule::new("Temporary files"), Some(&listed));
+        progress.attempted(Some(7));
+        progress.finish_rule(&listed, &mut kept);
+        let done = progress.step();
+        assert_eq!(
+            (done.processed, done.files, done.bytes, done.kept),
+            (2, 1, 7, 0)
+        );
+    }
+}
+
 #[cfg(windows)]
 #[cfg(test)]
 mod tests {
@@ -192,7 +317,6 @@ mod tests {
     use std::time::UNIX_EPOCH;
 
     use desilt_core::environment::Environment;
-    use desilt_core::environment::ExpandError;
     use desilt_core::journal::testing::flaky_journal;
     use desilt_core::registry::SystemRegistry;
     use desilt_core::winapp2;
@@ -344,29 +468,6 @@ mod tests {
         assert_eq!((report.done.unreadable, report.done.unpruned), (1, 1));
         let log = fs::read_to_string(report.journal).unwrap();
         assert_eq!(log.lines().filter(|line| line.starts_with("! ")).count(), 2);
-    }
-
-    #[test]
-    fn unreadable_directories_do_not_count_as_files_kept() {
-        let problems = vec![
-            ScanProblem::Unreadable("Cache".into()),
-            ScanProblem::Unpruned("Cache".into()),
-            ScanProblem::Unresolved {
-                template: "%Unknown%".parse().unwrap(),
-                error: ExpandError::UnknownVariable("Unknown".into()),
-            },
-            ScanProblem::Protected("logins.json".into()),
-        ];
-        let progress = Progress::default();
-
-        progress.finish_rule(&RuleScan::new(Vec::new(), problems), &mut HashSet::new());
-
-        assert_eq!(progress.step().kept, 0);
-        assert_eq!(progress.step().unresolved, 1);
-        assert_eq!(
-            (progress.step().unreadable, progress.step().unpruned),
-            (1, 1)
-        );
     }
 
     #[test]

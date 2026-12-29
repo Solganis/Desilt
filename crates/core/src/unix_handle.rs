@@ -67,22 +67,17 @@ impl Directory {
 
     fn open_directory(&self, name: &str, hold: Hold, exact: bool) -> Result<Self, OpenError> {
         check_name(name)?;
-        let fd = match fs::openat(&self.0.fd, name, DIRECTORY, Mode::empty()) {
-            Ok(fd) => fd,
-            Err(Errno::LOOP) => return Err(OpenError::Link),
-            Err(Errno::NOTDIR) => {
-                return Err(match fs::statat(&self.0.fd, name, NO_FOLLOW) {
-                    Ok(stat) if kind_of(&stat) == Kind::Link => OpenError::Link,
-                    Ok(_) | Err(Errno::NOENT) => OpenError::Absent,
-                    Err(error) => io::Error::from(error).into(),
-                });
+        let fd = fs::openat(&self.0.fd, name, DIRECTORY, Mode::empty()).map_err(|error| {
+            if error == Errno::NOTDIR {
+                not_directory(fs::statat(&self.0.fd, name, NO_FOLLOW))
+            } else {
+                open_failure(error)
             }
-            Err(error) => return Err(io::Error::from(error).into()),
-        };
+        })?;
         let stat = fs::fstat(&fd).map_err(io::Error::from)?;
         let actual = self.actual_name(&fd, name)?;
-        if exact && actual != name {
-            return Err(OpenError::Absent);
+        if exact {
+            require_exact(&actual, name)?;
         }
         let child = Self(Arc::new(Located {
             fd,
@@ -190,23 +185,28 @@ impl Directory {
         check_name(name)?;
         self.verify()?;
         let named = fs::statat(&self.0.fd, name, NO_FOLLOW).map_err(io::Error::from)?;
-        if kind_of(&named) != Kind::File {
-            return Err(if kind_of(&named) == Kind::Link {
+        self.open_named_file(name, access, &named)
+    }
+
+    fn open_named_file(
+        &self,
+        name: &str,
+        access: OFlags,
+        named: &Stat,
+    ) -> Result<Claim, OpenError> {
+        if kind_of(named) != Kind::File {
+            return Err(if kind_of(named) == Kind::Link {
                 OpenError::Link
             } else {
                 OpenError::Absent
             });
         }
         let flags = access | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC;
-        let fd = match fs::openat(&self.0.fd, name, flags, Mode::empty()) {
-            Ok(fd) => fd,
-            Err(Errno::LOOP) => return Err(OpenError::Link),
-            Err(error) => return Err(io::Error::from(error).into()),
-        };
+        let fd = fs::openat(&self.0.fd, name, flags, Mode::empty()).map_err(open_failure)?;
         let stat = fs::fstat(&fd).map_err(io::Error::from)?;
         let id = Identity::of(&stat);
         if kind_of(&stat) != Kind::File
-            || id != Identity::of(&named)
+            || id != Identity::of(named)
             || self.actual_name(&fd, name)? != name
         {
             return Err(OpenError::Absent);
@@ -233,13 +233,18 @@ impl Directory {
                 return Ok(false);
             }
         }
-        let stage = Staged::move_entry(self, name, child.0.id, Kind::Directory, |_| Ok(()))?;
+        let stage = Staged::move_entry(self, name, child.0.id, Kind::Directory, &|_| Ok(()))?;
         let result = fs::unlinkat(stage.fd(), name, AtFlags::REMOVEDIR).map_err(io::Error::from);
-        match stage.finish(result) {
-            Ok(()) => Ok(true),
-            Err(error) if error.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(false),
-            Err(error) => Err(error.into()),
+        directory_removed(stage.finish(result))
+    }
+
+    fn listed_kind(&self, stat: &Stat, inode: u64) -> io::Result<Kind> {
+        if sys::volume(stat) != self.0.id.volume {
+            return Ok(Kind::Link);
         }
+        (stat.st_ino == inode)
+            .then(|| kind_of(stat))
+            .ok_or(io::ErrorKind::InvalidData.into())
     }
 
     pub fn each_entry(&self, buffer: &mut Buffer, visit: impl FnMut(Entry<'_>)) -> io::Result<()> {
@@ -258,25 +263,13 @@ impl Directory {
                 return Ok(true);
             };
             let entry = entry?;
-            let name = entry
-                .file_name()
-                .to_str()
-                .map_err(|_| io::ErrorKind::InvalidData)?;
-            if name.contains(char::is_control) {
-                return Err(io::ErrorKind::InvalidData.into());
-            }
+            let name = listed_name(entry.file_name())?;
             if matches!(name, "." | "..") {
                 continue;
             }
             let stat = fs::statat(&self.0.fd, entry.file_name(), NO_FOLLOW)?;
             let id = Identity::of(&stat);
-            let kind = if id.volume != self.0.id.volume {
-                Kind::Link
-            } else if stat.st_ino == entry.ino() {
-                kind_of(&stat)
-            } else {
-                return Err(io::ErrorKind::InvalidData.into());
-            };
+            let kind = self.listed_kind(&stat, entry.ino())?;
             let last_write = write_time(&stat);
             let changed = windows_ticks(stat.st_ctime.into(), stat.st_ctime_nsec.into());
             let accessed = windows_ticks(stat.st_atime.into(), stat.st_atime_nsec.into());
@@ -341,7 +334,7 @@ impl Claim {
     }
 
     fn stage(&self) -> io::Result<Staged<'_>> {
-        let stage = Staged::move_entry(&self.parent, &self.name, self.id, Kind::File, |stat| {
+        let stage = Staged::move_entry(&self.parent, &self.name, self.id, Kind::File, &|stat| {
             self.check_before_move(stat)
         })?;
         let inspected = fs::fstat(&self.file)
@@ -409,6 +402,41 @@ impl Claim {
             fs::unlinkat(stage.fd(), self.name.as_str(), AtFlags::empty()).map_err(io::Error::from)
         });
         stage.finish(result)
+    }
+}
+
+fn directory_removed(result: io::Result<()>) -> Result<bool, OpenError> {
+    match result {
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(false),
+        Err(error) => Err(error.into()),
+    }
+}
+
+fn listed_name(name: &std::ffi::CStr) -> io::Result<&str> {
+    let name = name.to_str().map_err(|_| io::ErrorKind::InvalidData)?;
+    if name.contains(char::is_control) {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
+    Ok(name)
+}
+
+fn require_exact(actual: &str, expected: &str) -> Result<(), OpenError> {
+    (actual == expected).then_some(()).ok_or(OpenError::Absent)
+}
+
+fn not_directory(named: Result<Stat, Errno>) -> OpenError {
+    match named {
+        Ok(stat) if kind_of(&stat) == Kind::Link => OpenError::Link,
+        Ok(_) | Err(Errno::NOENT) => OpenError::Absent,
+        Err(error) => io::Error::from(error).into(),
+    }
+}
+
+fn open_failure(error: Errno) -> OpenError {
+    match error {
+        Errno::LOOP => OpenError::Link,
+        error => io::Error::from(error).into(),
     }
 }
 

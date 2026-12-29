@@ -146,7 +146,6 @@ mod tests {
     use std::path::Path;
     use std::sync::atomic::Ordering;
     use std::sync::mpsc;
-    use std::thread;
     use std::time::{Duration, Instant};
 
     use desilt_core::environment::Environment;
@@ -391,9 +390,12 @@ mod tests {
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
         harness.get_by_label("Delete 2 files").click();
-        harness.run();
-
-        harness.get_by_label_contains("Nothing was deleted: cannot create the journal `");
+        let refusal = "Nothing was deleted: cannot create the journal `";
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while harness.query_by_label_contains(refusal).is_none() && Instant::now() < deadline {
+            harness.step();
+        }
+        harness.get_by_label_contains(refusal);
         harness.get_by_label("Cancel");
         assert_eq!(left(&directory).len(), 3);
         assert!(matches!(harness.state().state, State::Done(_)));
@@ -825,6 +827,7 @@ mod tests {
         let app = App::new(rules, Environment::default(), None);
         let mut app = app.with_settings(Settings::default(), Some(kept.clone()), settings::utc);
         let (release, released) = mpsc::channel::<()>();
+        let (begun, has_begun) = mpsc::channel();
         let journal = PathBuf::from(r"C:\logs\clean.txt");
         let context = egui::Context::default();
         // What eframe gives a minimized window: no frame, only a tick with the state of the window.
@@ -846,6 +849,7 @@ mod tests {
             journal.clone(),
             move |stop, progress| {
                 progress.note("Program Caches", 2, 7);
+                begun.send(()).unwrap();
                 released.recv().unwrap();
                 Report {
                     done: progress.step(),
@@ -855,14 +859,8 @@ mod tests {
                 }
             },
         );
-        let at_a_rule_by = Instant::now() + Duration::from_secs(10);
-        while !is_at_a_rule(&app) {
-            assert!(
-                Instant::now() < at_a_rule_by,
-                "the run did not come to a rule"
-            );
-            thread::sleep(Duration::from_millis(1));
-        }
+        has_begun.recv_timeout(Duration::from_secs(10)).unwrap();
+        assert!(is_at_a_rule(&app));
         let asked = tick(&mut app, true);
         let is_stopping =
             matches!(&app.state, State::Cleaning { stop, .. } if stop.load(Ordering::Relaxed));

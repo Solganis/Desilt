@@ -1,6 +1,5 @@
 //! Runs the real executable. The smoke runs open a window for a moment and need a desktop.
 
-#![cfg(windows)]
 #![expect(
     clippy::unwrap_used,
     reason = "a setup step that fails should fail the test"
@@ -9,9 +8,13 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-use std::process::{Child, Command, Output, Stdio};
+#[cfg(windows)]
+use std::process::Child;
+use std::process::{Command, Output, Stdio};
 use std::thread::sleep;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(windows)]
+use std::time::Instant;
 
 use tempfile::TempDir;
 
@@ -20,9 +23,17 @@ use tempfile::TempDir;
 /// scan the machine. Its local data is the working directory: the settings of whoever runs
 /// the tests, and the rule bases they downloaded, are not its own.
 fn run(working_directory: &Path, arguments: &[&str]) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_desilt"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_desilt"));
+    #[cfg(windows)]
+    command.env("LOCALAPPDATA", working_directory);
+    #[cfg(unix)]
+    command
+        .env("HOME", working_directory.canonicalize().unwrap())
+        .env("XDG_DATA_HOME", working_directory.join("data"))
+        .env("XDG_CONFIG_HOME", working_directory.join("config"))
+        .env("XDG_CACHE_HOME", working_directory.join("cache"));
+    let mut child = command
         .current_dir(working_directory)
-        .env("LOCALAPPDATA", working_directory)
         .args(arguments)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -59,15 +70,21 @@ fn fixture() -> TempDir {
     for name in ["a.tmp", "b.tmp", "c.tmp"] {
         fs::write(root.join("Cache").join(name), name).unwrap();
     }
+    #[cfg(windows)]
     let rules = format!(
         "[Program Caches *]\nDetectFile={0}\nFileKey1={0}\\Cache|*.tmp\n",
         root.display()
     );
+    #[cfg(unix)]
+    let rules = "[Program Caches *]\nDetectFile=%Home%/Cache\nFileKey1=%Home%/Cache|*.tmp\n";
     fs::write(root.join("rules.ini"), rules).unwrap();
+    #[cfg(windows)]
     let nothing = format!(
         "[Empty *]\nDetectFile={0}\nFileKey1={0}\\Nothing|*\n",
         root.display()
     );
+    #[cfg(unix)]
+    let nothing = "[Empty *]\nDetectFile=%Home%/Cache\nFileKey1=%Home%/Nothing|*\n";
     fs::write(root.join("nothing.ini"), nothing).unwrap();
     directory
 }
@@ -107,32 +124,54 @@ fn smoke_run_opens_the_window_scans_reports_and_exits_and_changes_no_file() {
     assert_eq!(before.len(), 3);
 }
 
-/// The sign shows in the tray for a moment, and keys nobody uses are held for as long. On a
-/// machine where a program does hold them the run says so and this fails.
-#[test]
-fn smoke_run_of_a_window_that_sits_in_the_tray_still_exits() {
+/// Linux needs a real tray host and exercises this in the desktop matrix.
+#[cfg(not(target_os = "linux"))]
+#[rstest::rstest]
+#[case("Ctrl+Alt+Shift+F10", "in the tray, holding Ctrl+Alt+Shift+F10")]
+#[cfg_attr(target_os = "macos", case("", "in the tray"))]
+#[cfg_attr(
+    target_os = "macos",
+    case(
+        "Ctrl+NoSuchKey",
+        "in the tray, without its keys: `Ctrl+NoSuchKey` names no keys"
+    )
+)]
+#[cfg_attr(
+    target_os = "macos",
+    case(
+        "Ctrl+F24",
+        "in the tray, without its keys: Ctrl+F24 is not free, another program may hold it"
+    )
+)]
+fn smoke_run_of_a_window_that_sits_in_the_tray_still_exits(
+    #[case] keys: &str,
+    #[case] expected: &str,
+) {
     let directory = fixture();
     let root = directory.path();
-    fs::create_dir(root.join("desilt")).unwrap();
-    let settings = "tray=On\ntray_keys=Ctrl+Alt+Shift+F10\n";
-    fs::write(root.join("desilt").join("settings.txt"), settings).unwrap();
+    #[cfg(windows)]
+    let data = root.join("desilt");
+    #[cfg(target_os = "macos")]
+    let data = root.join("Library/Application Support/desilt");
+    fs::create_dir_all(&data).unwrap();
+    fs::write(
+        data.join("settings.txt"),
+        format!("tray=On\ntray_keys={keys}\n"),
+    )
+    .unwrap();
 
     let output = run(root, &["--rules", "rules.ini", "--smoke", "4"]);
 
     let report = String::from_utf8_lossy(&output.stdout);
     assert!(output.status.success(), "{output:?}");
     assert!(report.contains(" ms, 1 rules, 3 files"), "{report}");
-    assert!(
-        report
-            .trim_end()
-            .ends_with("in the tray, holding Ctrl+Alt+Shift+F10"),
-        "{report}"
-    );
+    assert!(report.lines().last() == Some(expected), "{report}");
 }
 
 /// Three runs of a moment each. The first has no place and writes where Windows put it, so it is
 /// the exit that writes. The others write back the place they were given, maximized in the last:
 /// a window that was not moved there, or not maximized, would write something else.
+#[cfg(windows)]
 #[test]
 fn smoke_run_opens_the_window_where_it_stood_and_keeps_that_place() {
     let directory = fixture();
@@ -164,6 +203,7 @@ fn smoke_run_opens_the_window_where_it_stood_and_keeps_that_place() {
 
 /// The name a start of the program over `home` listens on: FNV-1a of the folder, as
 /// `instance.rs` has it.
+#[cfg(windows)]
 fn listened_on(home: &Path) -> String {
     let folded = home.to_string_lossy().to_lowercase();
     let hash = folded
@@ -174,12 +214,14 @@ fn listened_on(home: &Path) -> String {
     format!("desilt-{hash:016x}")
 }
 
+#[cfg(windows)]
 fn is_listened_on(name: &str) -> bool {
     let pipes = fs::read_dir(r"\\.\pipe\").unwrap();
     let mut names = pipes.filter_map(Result::ok).map(|pipe| pipe.file_name());
     names.any(|pipe| pipe.to_string_lossy() == name)
 }
 
+#[cfg(windows)]
 fn within_a_minute(mut is_so: impl FnMut() -> bool) -> bool {
     (0..1200).any(|_| {
         sleep(Duration::from_millis(50));
@@ -188,8 +230,10 @@ fn within_a_minute(mut is_so: impl FnMut() -> bool) -> bool {
 }
 
 /// Ends a start of the program when a test is done with it, also when the test fails on the way.
+#[cfg(windows)]
 struct Started(Child);
 
+#[cfg(windows)]
 impl Drop for Started {
     fn drop(&mut self) {
         self.0.kill().ok();
@@ -197,15 +241,22 @@ impl Drop for Started {
     }
 }
 
-/// Wait for the main window on this test's desktop. The pipe can be ready before it appears.
+/// The named pipe exists before the native renderer is ready to display the window.
+#[cfg(windows)]
 #[expect(
     unsafe_code,
-    reason = "target WM_CLOSE at the test child's own top-level window"
+    reason = "address the test child's own visible top-level window"
 )]
-fn request_close(child: &Child) -> bool {
+fn notify_window(
+    child: &Child,
+    original: &mut windows_sys::Win32::Foundation::HWND,
+    minimized: bool,
+    message: u32,
+    parameter: usize,
+) -> bool {
     use std::ptr::null_mut;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        FindWindowExW, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, WM_CLOSE,
+        FindWindowExW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, PostMessageW,
     };
     use windows_sys::w;
 
@@ -217,11 +268,16 @@ fn request_close(child: &Child) -> bool {
             return false;
         }
         let mut owner = 0;
-        // SAFETY: The owner is writable. WM_CLOSE carries no pointers.
+        // SAFETY: The owner is writable and these window messages carry no pointers.
         unsafe {
             GetWindowThreadProcessId(window, &raw mut owner);
-            if owner == child.id() && IsWindowVisible(window) != 0 {
-                return PostMessageW(window, WM_CLOSE, 0, 0) != 0;
+            if owner == child.id()
+                && IsWindowVisible(window) != 0
+                && (original.is_null() || *original == window)
+            {
+                *original = window;
+                return (IsIconic(window) != 0) == minimized
+                    && PostMessageW(window, message, parameter, 0) != 0;
             }
         }
     }
@@ -229,8 +285,13 @@ fn request_close(child: &Child) -> bool {
 
 /// A window stays open for a moment: the first start is no smoke run and is asked to close.
 /// The second ends only once the first has answered that it shows its window.
+#[cfg(windows)]
 #[test]
 fn second_start_over_the_same_data_ends_at_once_and_the_first_goes_on() {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SC_MINIMIZE, WM_CLOSE, WM_NULL, WM_SYSCOMMAND,
+    };
+
     let directory = fixture();
     let root = directory.path();
     let start = || {
@@ -244,9 +305,24 @@ fn second_start_over_the_same_data_ends_at_once_and_the_first_goes_on() {
     let has_ended = |started: &mut Started| started.0.try_wait().unwrap().is_some();
 
     let mut first = start();
+    let mut window = std::ptr::null_mut();
     assert!(
         within_a_minute(|| is_listened_on(&name)),
         "no instance pipe"
+    );
+    assert!(
+        within_a_minute(|| notify_window(
+            &first.0,
+            &mut window,
+            false,
+            WM_SYSCOMMAND,
+            SC_MINIMIZE as usize
+        )),
+        "first instance never displayed a window"
+    );
+    assert!(
+        within_a_minute(|| notify_window(&first.0, &mut window, true, WM_NULL, 0)),
+        "first window did not minimize"
     );
     let mut second = start();
     assert!(
@@ -255,8 +331,8 @@ fn second_start_over_the_same_data_ends_at_once_and_the_first_goes_on() {
     );
     assert!(!has_ended(&mut first), "first instance exited early");
     assert!(
-        within_a_minute(|| request_close(&first.0)),
-        "main window missing"
+        within_a_minute(|| notify_window(&first.0, &mut window, false, WM_CLOSE, 0)),
+        "second start did not restore the first window"
     );
     assert!(
         within_a_minute(|| has_ended(&mut first)),
@@ -268,6 +344,7 @@ fn second_start_over_the_same_data_ends_at_once_and_the_first_goes_on() {
 
 /// The installer starts the program with these around an install, an update and an uninstall,
 /// gives it 15 to 30 seconds and may not show a window.
+#[cfg(windows)]
 #[test]
 fn starts_of_the_installer_end_at_once_without_a_window_and_touch_no_data() {
     let directory = TempDir::new().unwrap();

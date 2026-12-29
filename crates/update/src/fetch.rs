@@ -358,6 +358,11 @@ mod tests {
         assert_eq!(urls, expected);
         assert_eq!(official.each_ref().map(Source::base), published);
         assert!(Source::official(Base::Developer).is_none());
+        #[cfg(unix)]
+        for base in [Base::System, Base::Applications] {
+            assert!(Source::official(base).is_none());
+            assert_eq!(page(base), None);
+        }
         let pages = [
             "https://github.com/MoscaDotTo/Winapp2",
             "https://github.com/MoscaDotTo/Winapp2/tree/master/Winapp3",

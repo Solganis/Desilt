@@ -243,20 +243,19 @@ impl<R: Registry> Scanner<R> {
             Detection::Path(template) => self.environment.expand(template).is_ok_and(|patterns| {
                 patterns.iter().any(|pattern| {
                     // On Unix open descriptors do not prevent a directory from being renamed.
-                    if cfg!(windows)
-                        && self
-                            .bases
-                            .iter()
-                            .filter(|base| pattern.starts_with(&base.named))
-                            .max_by_key(|base| base.named.as_os_str().len())
-                            .is_some_and(|base| base.missing_child(pattern))
-                    {
-                        return false;
-                    }
-                    resolve::exists(pattern, template.syntax, buffer) == Ok(true)
+                    !(cfg!(windows) && self.missing_at_base(pattern))
+                        && resolve::exists(pattern, template.syntax, buffer) == Ok(true)
                 })
             }),
         }
+    }
+
+    fn missing_at_base(&self, pattern: &Path) -> bool {
+        self.bases
+            .iter()
+            .filter(|base| pattern.starts_with(&base.named))
+            .max_by_key(|base| base.named.as_os_str().len())
+            .is_some_and(|base| base.missing_child(pattern))
     }
 
     fn search(
@@ -532,7 +531,21 @@ fn exclusion_key(name: &std::ffi::OsStr) -> std::borrow::Cow<'_, std::ffi::OsStr
     }
     #[cfg(not(target_os = "linux"))]
     {
-        std::borrow::Cow::Owned(name.to_string_lossy().to_lowercase().into())
+        #[cfg(target_os = "macos")]
+        use unicode_normalization::UnicodeNormalization;
+
+        if name.is_ascii() {
+            return std::borrow::Cow::Owned(name.to_ascii_lowercase());
+        }
+        let name = name.to_string_lossy();
+        // Whole-string lowercasing depends on adjacent letters, unlike filesystem lookups.
+        let folded = name
+            .chars()
+            .flat_map(char::to_lowercase)
+            .map(|ch| Folding::Broad.fold(ch));
+        #[cfg(target_os = "macos")]
+        let folded = folded.nfc();
+        std::borrow::Cow::Owned(folded.collect::<String>().into())
     }
 }
 
@@ -547,6 +560,91 @@ fn wildcards(masks: &[FileMask], folding: Folding) -> Vec<Wildcard> {
         .iter()
         .map(|mask| Wildcard::compile(mask.as_str(), folding, mask.syntax))
         .collect()
+}
+
+#[cfg(test)]
+#[rstest::rstest]
+fn exclusions_protect_equivalent_names_even_when_the_path_did_not_exist_yet(
+    #[values(false, true)] subtree: bool,
+) {
+    use std::fs;
+    use std::path::MAIN_SEPARATOR;
+
+    let tree = tempfile::tempdir().unwrap();
+    let root = plain(&tree.path().canonicalize().unwrap());
+    let cache = root.join("cache");
+    fs::create_dir(&cache).unwrap();
+    let pairs = [
+        ("ΟΣ", "οσ"),
+        ("résumé", "re\u{301}sume\u{301}"),
+        ("Test", "test"),
+        ("unique", "unique"),
+    ];
+    let excluded = pairs.map(|(_, alias)| cache.join(alias));
+    let environment = Environment::default().with("Home", root.to_str());
+    let unfiltered =
+        Scanner::new(environment.clone(), crate::registry::SystemRegistry).identifying();
+    let scanner = Scanner::new(environment, crate::registry::SystemRegistry).excluding(&excluded);
+    let mut rule = Rule::new("Cache");
+    rule.file_targets.push(FileTarget {
+        directory: format!("%Home%{MAIN_SEPARATOR}cache").parse().unwrap(),
+        masks: vec!["*".parse().unwrap()],
+        recursion: Recursion::Recurse,
+    });
+
+    let mut protected = Vec::new();
+    for ((stored, requested), alias) in pairs.into_iter().zip(excluded) {
+        let mut file = cache.join(stored);
+        if subtree {
+            fs::create_dir(&file).unwrap();
+            file = file.join("keep");
+        }
+        fs::write(&file, b"keep").unwrap();
+        let same = if cfg!(target_os = "linux") {
+            stored == requested
+        } else {
+            alias.try_exists().unwrap()
+        };
+        if same {
+            protected.push(file);
+        }
+    }
+    let ordinary = cache.join("test-more");
+    fs::write(&ordinary, b"clean").unwrap();
+    let stale = unfiltered.scan(&rule);
+    assert_eq!(stale.len(), pairs.len() + 1);
+    let listed = scanner.scan(&rule);
+    let removed = scanner.clean_listed(&rule, &stale, &AtomicBool::new(false));
+    for scan in [&listed, &removed] {
+        assert!(scan.problems.is_empty(), "{scan:?}");
+        let paths: Vec<_> = scan.files().map(|file| file.path()).collect();
+        assert!(paths.contains(&ordinary));
+        assert!(
+            paths.iter().all(|path| !protected.contains(path)),
+            "{paths:?}"
+        );
+        #[cfg(target_os = "linux")]
+        assert_eq!(paths.len(), pairs.len() + 1 - protected.len());
+    }
+    assert!(!ordinary.exists());
+    for file in protected {
+        assert_eq!(fs::read(file).unwrap(), b"keep");
+    }
+}
+
+#[cfg(test)]
+#[cfg(not(target_os = "linux"))]
+#[test]
+fn exclusion_keys_do_not_depend_on_a_letters_position_in_a_word() {
+    use std::ffi::OsStr;
+
+    for prefix in ["", "Ο", "cache/Ο"] {
+        let key =
+            |suffix: &str| exclusion_key(OsStr::new(&format!("{prefix}{suffix}"))).into_owned();
+        assert_eq!(key("Σ"), key("σ"));
+        #[cfg(target_os = "macos")]
+        assert_eq!(key("é"), key("e\u{301}"));
+    }
 }
 
 #[cfg(windows)]
@@ -1036,5 +1134,208 @@ FileKey1=%Root%\C|*.tmp
             ("Alpha", vec![file(third, 4)]),
         ];
         assert_eq!(summary, expected);
+    }
+}
+
+#[cfg(unix)]
+#[cfg(test)]
+mod unix_tests {
+    use super::*;
+    use crate::journal::Journal;
+    use crate::registry::SystemRegistry;
+    use std::fs;
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    use std::time::UNIX_EPOCH;
+
+    #[test]
+    fn unix_detection_rechecks_the_path_after_a_pinned_project_moves() {
+        let tree = tempfile::tempdir().unwrap();
+        let root = tree.path().canonicalize().unwrap();
+        let project = root.join("project");
+        fs::create_dir(&project).unwrap();
+        let alias = root.join("alias");
+        symlink(&project, &alias).unwrap();
+        let scanner = Scanner::new(
+            Environment::default().with("Home", root.to_str()),
+            SystemRegistry,
+        )
+        .projects(&[
+            project.clone(),
+            alias,
+            root.join("absent"),
+            root.join("*"),
+            PathBuf::from("relative"),
+        ]);
+        assert_eq!(scanner.bases.len(), 2);
+        assert!(!scanner.missing_at_base(&project));
+        assert!(!scanner.missing_at_base(&project.join("*")));
+        let marker = project.join("marker");
+        assert!(scanner.missing_at_base(&marker));
+        let mut rule = Rule::new("project");
+        rule.detections.push(Detection::RegistryKey(
+            r"HKCU\Software\Example".parse().unwrap(),
+        ));
+        rule.detections
+            .push(Detection::Path("%DesiltProject%/marker".parse().unwrap()));
+        assert!(!scanner.applies(&rule));
+        fs::rename(&project, root.join("old")).unwrap();
+        fs::create_dir(&project).unwrap();
+        fs::write(&marker, b"new").unwrap();
+        assert!(scanner.missing_at_base(&marker));
+        assert!(scanner.applies(&rule));
+    }
+
+    fn cache_rule(recursion: Recursion) -> Rule {
+        let mut rule = Rule::new("cache");
+        rule.file_targets.push(FileTarget {
+            directory: "%Home%/cache".parse().unwrap(),
+            masks: vec!["*".parse().unwrap()],
+            recursion,
+        });
+        rule
+    }
+
+    #[test]
+    fn recursive_cleanup_rechecks_missing_bases_and_refuses_a_new_link() {
+        let tree = tempfile::tempdir().unwrap();
+        let home = tree.path().canonicalize().unwrap();
+        let cache = home.join("cache");
+        let missing = home.join("future");
+        fs::create_dir(&cache).unwrap();
+        let file = cache.join("old");
+        fs::write(&file, b"kept").unwrap();
+        let environment = Environment::default()
+            .with("Home", home.to_str())
+            .with("Future", missing.to_str());
+        let scanner = Scanner::new(environment.clone(), SystemRegistry);
+        let mut rule = cache_rule(Recursion::Recurse);
+        assert_eq!(scanner.scan(&rule).len(), 1);
+        symlink(&cache, &missing).unwrap();
+        assert_eq!(
+            scanner.clean(&rule).problems,
+            [ScanProblem::Protected(cache.clone())]
+        );
+        let unexamined = Scanner::new(environment, SystemRegistry);
+        assert_eq!(
+            unexamined.clean(&rule).problems,
+            [ScanProblem::Protected(cache)]
+        );
+        rule.file_targets[0].directory = "%Home%".parse().unwrap();
+        assert_eq!(
+            scanner.clean(&rule).problems,
+            [ScanProblem::Protected(home)]
+        );
+        rule.file_targets[0].directory = "%Unknown%/cache".parse().unwrap();
+        assert!(matches!(
+            scanner.clean(&rule).problems.as_slice(),
+            [ScanProblem::Unresolved { .. }]
+        ));
+        assert_eq!(fs::read(file).unwrap(), b"kept");
+    }
+
+    #[test]
+    fn a_resumed_clean_keeps_files_and_directories_added_after_the_scan() {
+        let tree = tempfile::tempdir().unwrap();
+        let home = tree.path().canonicalize().unwrap();
+        let cache = home.join("cache");
+        fs::create_dir(&cache).unwrap();
+        let empty = cache.join("empty");
+        fs::create_dir(&empty).unwrap();
+        for name in ["one", "two"] {
+            fs::write(cache.join(name), b"old").unwrap();
+        }
+        let scanner = Scanner::new(
+            Environment::default().with("Home", home.to_str()),
+            SystemRegistry,
+        )
+        .identifying();
+        let rule = cache_rule(Recursion::RemoveSelf);
+        let listed = scanner.scan(&rule);
+        assert_eq!(listed.len(), 2);
+        let later = cache.join("later");
+        let new_file = cache.join("new");
+        fs::create_dir(&later).unwrap();
+        fs::write(&new_file, b"kept").unwrap();
+        let mut journal = Journal::create_in(&home, UNIX_EPOCH).unwrap();
+        let next = Rule::new("next");
+        for interrupt in [true, false] {
+            let stop = AtomicBool::new(false);
+            let mut finished = Vec::new();
+            let ended = scanner.clean_all_watched(
+                [(&rule, Some(&listed)), (&next, None)],
+                &mut journal,
+                &stop,
+                Some(&|size| {
+                    assert_eq!(size, Some(3));
+                    stop.store(interrupt, Ordering::Relaxed);
+                }),
+                |_, result| {
+                    assert_eq!(result.problems, []);
+                    finished.push(result.len());
+                },
+            );
+            ended.written.unwrap();
+            assert_eq!(ended.was_stopped, interrupt);
+            assert_eq!(finished, if interrupt { vec![1] } else { vec![1, 0] });
+            assert_eq!(fs::read(&new_file).unwrap(), b"kept");
+            assert!(later.is_dir());
+            assert_eq!(empty.exists(), interrupt);
+        }
+        assert_eq!(scanner.clean(&rule).len(), 1);
+        assert!(!cache.exists());
+    }
+
+    #[test]
+    fn journal_failure_prevents_even_an_attempt_and_shared_directories_refuse_removal() {
+        let tree = tempfile::tempdir().unwrap();
+        let home = tree.path().canonicalize().unwrap();
+        let cache = home.join("cache");
+        fs::create_dir(&cache).unwrap();
+        let file = cache.join("old");
+        let excluded = cache.join("excluded");
+        let protected = cache.join("logins.json");
+        for path in [&file, &excluded, &protected] {
+            fs::write(path, b"kept").unwrap();
+        }
+        let scanner = Scanner::new(
+            Environment::default().with("Home", home.to_str()),
+            SystemRegistry,
+        )
+        .excluding(std::slice::from_ref(&excluded));
+        let rule = cache_rule(Recursion::Flat);
+        let stop = AtomicBool::new(false);
+        let broken = crate::journal::testing::flaky_journal(usize::MAX, 1).unwrap();
+        let attempted = AtomicBool::new(false);
+        let report = |_| attempted.store(true, Ordering::Relaxed);
+        let mut remove = Pass::new(Mode::Remove, &stop);
+        remove.on_file = Some(&report);
+        let failed = scanner.run(&rule, remove.telling(&broken));
+        assert!(!attempted.load(Ordering::Relaxed));
+        assert!(failed.was_stopped);
+        assert_eq!(failed.problems, [ScanProblem::Protected(protected.clone())]);
+        assert_eq!(fs::read(&file).unwrap(), b"kept");
+
+        fs::set_permissions(&cache, fs::Permissions::from_mode(0o777)).unwrap();
+        let journal = Journal::create_in(&home, UNIX_EPOCH).unwrap();
+        for pass in [remove, remove.telling(&journal)] {
+            let result = scanner.run(&rule, pass);
+            assert!(attempted.swap(false, Ordering::Relaxed));
+            assert_eq!(
+                result.problems,
+                [
+                    ScanProblem::Protected(protected.clone()),
+                    ScanProblem::Undeletable(file.clone())
+                ]
+            );
+            assert!(result.is_empty());
+        }
+        journal.sync().unwrap();
+        assert!(
+            fs::read_to_string(journal.path())
+                .unwrap()
+                .contains("~ not deleted: ")
+        );
+        assert_eq!(fs::read(&excluded).unwrap(), b"kept");
+        assert_eq!(fs::read(file).unwrap(), b"kept");
     }
 }

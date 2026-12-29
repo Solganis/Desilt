@@ -362,17 +362,19 @@ mod tests {
         assert_eq!(told(&app.settings, &app.presence), None);
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn wayland_tray_without_shortcut_requests_attention_and_never_intercepts_close() {
         let settings = Settings {
             tray_keys: Some(String::new()),
             ..kept_in_tray()
         };
-        let app = App::new(Vec::new(), Environment::default(), None)
-            .with_settings(settings, None, settings::utc)
-            .with_wayland(true)
-            .with_tray(Some(put), rest, &Context::default());
+        let mut app = App::new(Vec::new(), Environment::default(), None).with_settings(
+            settings,
+            None,
+            settings::utc,
+        );
+        app.presence.wayland = Some(Wayland::default());
+        let app = app.with_tray(Some(put), rest, &Context::default());
         assert!(shown(&app.settings, &app.presence).unwrap().wayland);
         assert_eq!(
             told(&app.settings, &app.presence).as_deref(),
@@ -390,11 +392,69 @@ mod tests {
         assert!(!ask_to_close(&mut harness).contains(&ViewportCommand::CancelClose));
     }
 
+    #[test]
+    fn wayland_status_reports_the_tray_and_shortcut_independently() {
+        let mut app = App::new(Vec::new(), Environment::default(), None)
+            .with_settings(kept_in_tray(), None, settings::utc)
+            .with_tray(Some(put_without_keys), rest, &Context::default());
+        app.presence.wayland = Some(Wayland::default());
+        #[cfg(not(target_os = "linux"))]
+        assert_eq!(
+            told(&app.settings, &app.presence).as_deref(),
+            Some("in the tray, Ctrl+Alt+D is not free, another program may hold it")
+        );
+        app.presence.in_tray = Some(Err("no host".into()));
+        assert_eq!(
+            told(&app.settings, &app.presence).as_deref(),
+            Some("not in the tray: no host")
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn wayland_falls_back_to_attention_and_survives_loss_of_host_and_portal() {
+        crate::tray::testing::private_bus(|| {
+            let mut app = App::new(Vec::new(), Environment::default(), None)
+                .with_settings(kept_in_tray(), None, settings::utc)
+                .with_wayland(true)
+                .with_tray(Some(put), rest, &Context::default());
+            app.refresh_tray_language();
+            assert_eq!(
+                told(&app.settings, &app.presence).as_deref(),
+                Some("in the tray, Waiting for shortcut permission")
+            );
+            let mut harness = window(app);
+            run_until(&mut harness, |app| {
+                app.presence.key_status() == Some("Global shortcut unavailable")
+            });
+            assert_eq!(after(&mut harness, Wake::Activate("token".into())), []);
+            let context = harness.ctx.clone();
+            let frame = eframe::Frame::_new_kittest();
+            harness.state_mut().activate_wayland(&frame, &context);
+            harness.state_mut().activate_wayland(&frame, &context);
+            harness.step();
+            assert_eq!(
+                asked(&harness),
+                [ViewportCommand::RequestUserAttention(
+                    eframe::egui::UserAttentionType::Informational
+                )]
+            );
+            assert_eq!(after(&mut harness, Wake::TrayLost), []);
+            let app = harness.state();
+            assert_eq!(
+                told(&app.settings, &app.presence).as_deref(),
+                Some("not in the tray: D-Bus StatusNotifierHost, Global shortcut unavailable")
+            );
+        });
+    }
+
     #[cfg(target_os = "linux")]
     #[test]
     fn losing_the_tray_brings_a_hidden_window_back_and_allows_it_to_close() {
         let (_directory, mut harness) = in_tray(kept_in_tray(), put);
         assert_eq!(after(&mut harness, Wake::Toggle), HIDDEN);
+        assert_eq!(after(&mut harness, Wake::Activate("stale".into())), []);
+        assert!(harness.state().presence.is_hidden);
         assert_eq!(after(&mut harness, Wake::TrayLost), SHOWN);
         assert!(!harness.state().stays_in_tray());
         assert!(!ask_to_close(&mut harness).contains(&ViewportCommand::CancelClose));

@@ -287,11 +287,11 @@ fn faces(language: Language) -> &'static [(&'static str, u32)] {
 
 fn add_face(
     fonts: &mut FontDefinitions,
-    language: Language,
+    candidates: &[(&str, u32)],
     root: &Path,
     previous: &FontDefinitions,
 ) {
-    for &(file, index) in faces(language) {
+    for &(file, index) in candidates {
         if fonts.font_data.contains_key(file) {
             return;
         }
@@ -359,14 +359,14 @@ fn language_fonts(context: &egui::Context, language: Language, menu: bool) {
         }
     }
     let directory = system_fonts();
-    let root = directory.as_deref().unwrap_or_else(|| Path::new("/"));
+    let root = directory.as_deref().unwrap_or(Path::new("/"));
     if let Some(primary) = wanted.0 {
-        add_face(&mut definitions, primary, root, &previous);
+        add_face(&mut definitions, faces(primary), root, &previous);
     }
     if menu {
         for other in CJK {
             if other != language {
-                add_face(&mut definitions, other, root, &previous);
+                add_face(&mut definitions, faces(other), root, &previous);
             }
         }
     }
@@ -539,7 +539,7 @@ mod tests {
         let directory = TempDir::new().unwrap();
         add_face(
             &mut definitions,
-            Language::Chinese,
+            faces(Language::Chinese),
             directory.path(),
             &before,
         );
@@ -549,12 +549,56 @@ mod tests {
     }
 
     #[test]
+    fn fallback_face_is_shared_across_families_and_reused_without_reading_it_again() {
+        let directory = TempDir::new().unwrap();
+        let root = directory.path();
+        let fallback = "fallback.ttf";
+        let choices = [("missing.ttc", 1), (fallback, 0)];
+        let mut previous = fonts(None);
+        add_face(&mut previous, &choices, root, &fonts(None));
+        assert!(!previous.font_data.contains_key(fallback));
+        fs::write(root.join(fallback), include_bytes!("../assets/icons.ttf")).unwrap();
+        let mut loaded = fonts(None);
+        add_face(&mut loaded, &choices, root, &previous);
+        fs::remove_file(root.join(fallback)).unwrap();
+        let mut reused = fonts(None);
+        add_face(&mut reused, &choices, root, &loaded);
+        assert!(Arc::ptr_eq(
+            &loaded.font_data[fallback].font,
+            &reused.font_data[fallback].font
+        ));
+        for family in [
+            FontFamily::Proportional,
+            FontFamily::Monospace,
+            FontFamily::Name(STRONG.into()),
+        ] {
+            assert_eq!(reused.families[&family].last().unwrap(), fallback);
+            assert_eq!(reused.families[&family], loaded.families[&family]);
+        }
+    }
+
+    fn check_catalog(ctx: &egui::Context, language: Language, expected: bool) {
+        assert_eq!(available(ctx, language), expected);
+        assert_eq!(crate::locale::current() == language, expected);
+        if expected {
+            for font in [FontId::proportional(14.0), strong(14.0)] {
+                ctx.fonts_mut(|fonts| {
+                    for line in language.source().lines() {
+                        let text = line.split_once('|').unwrap().1;
+                        assert!(fonts.has_glyphs(&font, text), "{language:?}: {text}");
+                    }
+                });
+            }
+        }
+    }
+
+    #[test]
     fn language_switch_keeps_only_the_selected_face_and_covers_its_catalog() {
-        let show = |ui: &mut egui::Ui, language: &mut Language| {
+        let show = |ui: &mut egui::Ui, (language, menu): &mut (Language, bool)| {
             ui.label("Layout before the font change");
-            select_language(ui.ctx(), *language, false);
+            select_language(ui.ctx(), *language, *menu);
         };
-        let mut view = Harness::new_ui_state(themed(show), Language::English);
+        let mut view = Harness::new_ui_state(themed(show), (Language::English, false));
         for language in CJK {
             let font = required_font(language);
             assert!(matches!(
@@ -562,29 +606,20 @@ mod tests {
                 Some("ttf" | "ttc")
             ));
             assert_ne!(language_name(&view.ctx, language), language.name());
-            *view.state_mut() = language;
+            *view.state_mut() = (language, true);
             view.run_steps(3);
             let directory = system_fonts();
-            let root = directory.as_deref().unwrap_or_else(|| Path::new("/"));
+            let root = directory.as_deref().unwrap_or(Path::new("/"));
             let installed = faces(language)
                 .iter()
                 .any(|(file, _)| root.join(file).is_file());
             assert_eq!(available(&view.ctx, language), installed);
-            assert_eq!(crate::locale::current() == language, installed);
-            if installed {
-                let catalog = language.source();
-                for font in [FontId::proportional(14.0), strong(14.0)] {
-                    view.ctx.fonts_mut(|fonts| {
-                        for line in catalog.lines() {
-                            let text = line.split_once('|').unwrap().1;
-                            assert!(fonts.has_glyphs(&font, text), "{language:?}: {text}");
-                        }
-                    });
-                }
-            }
-            *view.state_mut() = Language::English;
+            view.state_mut().1 = false;
             view.run_steps(3);
-            assert!(!available(&view.ctx, language));
+            check_catalog(&view.ctx, language, installed);
+            *view.state_mut() = (Language::English, false);
+            view.run_steps(3);
+            check_catalog(&view.ctx, language, false);
         }
     }
 

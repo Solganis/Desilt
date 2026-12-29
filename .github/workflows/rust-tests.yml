@@ -1,0 +1,105 @@
+name: Rust tests
+
+on:
+  pull_request:
+    paths:
+      - 'crates/**'
+      - '.github/ci/setup.sh'
+      - 'Cargo.*'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/rust-tests.yml'
+  schedule:
+    - cron: '21 3 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  miri:
+    name: Miri / rules and file identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the interpreter
+        run: |
+          rustup toolchain install nightly --profile minimal --component miri
+          cargo +nightly miri setup
+      - name: Exercise parsing, protection and file identity without host I/O
+        shell: bash
+        run: |
+          cargo +nightly miri test --locked -p desilt-core --lib -- \
+            rule::tests:: protect::tests:: scan::found::tests::ids_stay_with_their_files \
+            scan::found::tests::directory_without_a_volume \
+            --test-threads=1 | tee "$RUNNER_TEMP/miri.log"
+          grep -E '^test result: ok\. [0-9]+ passed; 0 failed; 0 ignored;' "$RUNNER_TEMP/miri.log" >/dev/null
+          for suite in rule::tests protect::tests; do
+            grep -E "^test ${suite}::.* \.\.\. ok$" "$RUNNER_TEMP/miri.log" >/dev/null
+          done
+          for test in ids_stay_with_their_files_when_a_listing_is_out_of_order_and_when_two_are_joined \
+            directory_without_a_volume_or_without_the_id_of_each_file_lists_none_of_them; do
+            grep -Fx "test scan::found::tests::$test ... ok" "$RUNNER_TEMP/miri.log" >/dev/null
+          done
+
+  mutants:
+    name: Mutation tests / workspace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select changed Rust sources before installing tools
+        id: scope
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git diff --no-color --no-ext-diff HEAD^1 HEAD -- ':(glob)crates/**/src/**/*.rs' > "$RUNNER_TEMP/changes.diff"
+          if [[ -s $RUNNER_TEMP/changes.diff ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "No changed Rust source files"
+          fi
+      - name: Prepare the native toolchain
+        if: github.event_name != 'pull_request' || steps.scope.outputs.changed == 'true'
+        run: bash .github/ci/setup.sh
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        if: github.event_name != 'pull_request' || steps.scope.outputs.changed == 'true'
+        with:
+          tool: cargo-mutants@27.1.0
+          fallback: none
+      # cargo-mutants 27.1.0 only baselines the mutated packages, even with --test-workspace.
+      - name: Verify the complete unmodified workspace
+        if: github.event_name != 'pull_request' || steps.scope.outputs.changed == 'true'
+        run: xvfb-run -a dbus-run-session -- cargo test --workspace --locked --no-fail-fast
+      - name: Test the PR diff or the file protection rules
+        if: github.event_name != 'pull_request' || steps.scope.outputs.changed == 'true'
+        shell: bash
+        run: |
+          args=(--workspace --test-workspace=true --in-place --baseline=skip --timeout=150
+                --cap-lints=false --cargo-arg=--locked --cargo-test-arg=--no-fail-fast --no-shuffle)
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            args+=(--in-diff "$RUNNER_TEMP/changes.diff")
+          else
+            args+=(--file crates/core/src/protect.rs)
+          fi
+          xvfb-run -a dbus-run-session -- cargo mutants "${args[@]}"
+      - name: Save mutation results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-results
+          path: mutants.out/
+          if-no-files-found: ignore
+          retention-days: 7

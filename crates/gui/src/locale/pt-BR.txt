@@ -248,7 +248,7 @@ Could not start the installer|Não foi possível iniciar o instalador
 {} is up to date|{} está atualizado
 Desilt {} available · {}|Desilt {} disponível · {}
 Downloading Desilt · {}%|Baixando o Desilt · {}%
-Desilt {} ready|Desilt {} pronto para instalar
+Desilt {} ready|Desilt {} pronto
 Edition of {} is out|Versão de {} disponível
 No answer: {}|Sem resposta · {}
 Not opened: {}|Não foi possível abrir · {}

@@ -259,6 +259,35 @@ fn action_that_cannot_be_followed_whole_is_left_out_and_says_why(
 }
 
 #[test]
+fn unknown_variable_attributes_and_glob_filenames_do_not_widen_a_file_action() {
+    let source = cleaner(
+        r#"
+        <running type="exe">editor.exe</running>
+        <running type="exe">editor.exe</running>
+        <var name="bad"><value regex="foo">C:\Cache</value></var>
+        <var name="mask"><value search="glob">*.log</value></var>
+        <option id="logs">
+          <action command="delete" search="file" path="$$bad$$\a.log"/>
+          <action command="delete" search="file" path="C:\Cache\$$mask$$"/>
+          <action command="delete" search="file" path="C:\Cache\editor.log"/>
+        </option>"#,
+    );
+    let read = windows(&source);
+    assert_eq!(read.left_out[0].why, Why::Variable("bad".into()));
+    assert_eq!(
+        read.left_out[1].why,
+        Why::WildcardInAFile(r"C:\Cache\*.log".into())
+    );
+    assert_eq!(read.left_out.len(), 2);
+    let [rule]: [_; 1] = read.rules.try_into().unwrap();
+    assert_eq!(rule.file_targets.len(), 1);
+    assert_eq!(
+        rule.warning.as_deref(),
+        Some("Close editor.exe before cleaning (running status not verified)")
+    );
+}
+
+#[test]
 fn variable_of_several_values_stands_for_each_and_one_that_is_looked_up_for_none() {
     let vars = r#"<var name="a"><value>C:\A1</value><value>C:\A2</value></var>
                   <var name="b"><value search="glob">B*</value><value os="linux">x</value></var>
@@ -675,4 +704,30 @@ fn whitespace_in_a_variable_cannot_select_the_trimmed_directory() {
     let windows = windows(&xml);
     assert_eq!(windows.rules, []);
     assert_eq!(windows.left_out.len(), 3);
+}
+
+#[test]
+fn duplicate_options_are_checked_after_platform_filtering() {
+    let source = r#"<cleaner id="Editor">
+        <running type="pathname">~/Editor/lock</running>
+        <option id="Cache"><action command="delete" search="walk.files" path="~/Editor/Cache"/></option>
+        <option id="cache"><action command="delete" search="walk.files" path="~/Editor/Other" os="linux"/></option>
+    </cleaner>"#;
+    let linux = parse_for(source, Platform::Linux);
+    assert_eq!(linux.rules, []);
+    assert_eq!(
+        linux.left_out,
+        [LeftOut {
+            line: 4,
+            part: "Editor".to_owned(),
+            why: Why::Duplicate("Editor cache".to_owned()),
+        }]
+    );
+    let mac = parse_for(source, Platform::Mac);
+    assert_eq!(mac.left_out, []);
+    assert_eq!(mac.rules.len(), 1);
+    assert_eq!(
+        mac.rules[0].warning.as_deref(),
+        Some("Close Editor before cleaning (running status not verified)")
+    );
 }

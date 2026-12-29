@@ -15,10 +15,14 @@ use crate::locale::tr;
 pub const HOST: &str = "D-Bus StatusNotifierHost";
 
 /// `DISPLAY` can point to `XWayland` even when the window is a native Wayland surface.
-pub fn for_window(window: &impl HasWindowHandle) -> (Option<Put>, bool) {
-    match window.window_handle().map(|handle| handle.as_raw()) {
-        Ok(RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_)) => (Some(put), false),
-        Ok(RawWindowHandle::Wayland(_)) => (Some(put_wayland), true),
+pub fn for_window(window: &dyn HasWindowHandle) -> (Option<Put>, bool) {
+    for_handle(window.window_handle().ok().map(|handle| handle.as_raw()))
+}
+
+fn for_handle(handle: Option<RawWindowHandle>) -> (Option<Put>, bool) {
+    match handle {
+        Some(RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_)) => (Some(put), false),
+        Some(RawWindowHandle::Wayland(_)) => (Some(put_wayland), true),
         _ => (None, false),
     }
 }
@@ -151,13 +155,18 @@ fn put_wayland(relay: Relay, _: &str) -> Result<InTray, Box<dyn Error>> {
     })
 }
 
-fn put(relay: Relay, keys: &str) -> Result<InTray, Box<dyn Error>> {
-    let mut sign = register(relay.clone(), false)?;
-    GlobalHotKeyEvent::set_event_handler(Some(move |event: GlobalHotKeyEvent| {
-        if event.state == HotKeyState::Pressed {
+fn on_keys(relay: Relay) -> impl Fn(GlobalHotKeyEvent) {
+    move |event| {
+        // X11 temporarily moves keyboard focus away from the window during the grab.
+        if event.state == HotKeyState::Released {
             relay.pass(Wake::Summon);
         }
-    }));
+    }
+}
+
+fn put(relay: Relay, keys: &str) -> Result<InTray, Box<dyn Error>> {
+    let mut sign = register(relay.clone(), false)?;
+    GlobalHotKeyEvent::set_event_handler(Some(on_keys(relay)));
     let held = (!keys.is_empty()).then(|| hold(keys)).transpose();
     let no_keys = held.as_ref().err().map(ToString::to_string);
     sign.keys = held.unwrap_or_default();
@@ -165,4 +174,138 @@ fn put(relay: Relay, keys: &str) -> Result<InTray, Box<dyn Error>> {
         sign: Box::new(sign),
         no_keys,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::mpsc;
+    use std::thread;
+
+    use ksni::Tray;
+    use zbus::blocking::{Connection, MessageIterator};
+    use zbus::zvariant::Value;
+
+    use super::*;
+    use crate::tray::testing::{next_call, private_bus, private_session};
+
+    #[test]
+    fn x11_only_summons_after_the_keyboard_grab_ends() {
+        let (send, received) = mpsc::channel();
+        let handler = on_keys(Relay::new(send, eframe::egui::Context::default()));
+        handler(GlobalHotKeyEvent {
+            id: 1,
+            state: HotKeyState::Pressed,
+        });
+        assert!(received.try_recv().is_err());
+        handler(GlobalHotKeyEvent {
+            id: 1,
+            state: HotKeyState::Released,
+        });
+        assert_eq!(received.try_recv(), Ok(Wake::Summon));
+        assert!(for_window(&eframe::Frame::_new_kittest()).0.is_none());
+        let xlib = raw_window_handle::XlibWindowHandle::new(1);
+        let xcb = raw_window_handle::XcbWindowHandle::new(std::num::NonZeroU32::MIN);
+        for handle in [RawWindowHandle::Xlib(xlib), RawWindowHandle::Xcb(xcb)] {
+            let (register, wayland) = for_handle(Some(handle));
+            assert!(register.is_some() && !wayland);
+        }
+    }
+
+    fn watch(registrations: usize) -> thread::JoinHandle<Connection> {
+        let bus = Connection::session().unwrap();
+        let mut messages = MessageIterator::from(&bus);
+        let watcher = "org.kde.StatusNotifierWatcher";
+        bus.request_name(watcher).unwrap();
+        thread::spawn(move || {
+            for _ in 0..registrations {
+                let call = next_call(&mut messages, "RegisterStatusNotifierItem");
+                let service: String = call.body().deserialize().unwrap();
+                assert_ne!(service, "");
+                bus.reply(&call.header(), &()).unwrap();
+                let query = next_call(&mut messages, "Get");
+                let body = query.body();
+                let property: (&str, &str) = body.deserialize().unwrap();
+                assert_eq!(property, (watcher, "IsStatusNotifierHostRegistered"));
+                bus.reply(&query.header(), &Value::from(true)).unwrap();
+            }
+            bus
+        })
+    }
+
+    #[test]
+    fn a_registration_requires_a_host_and_x11_reports_an_exclusive_key_conflict() {
+        private_session(true, || {
+            assert!(std::env::var("DISPLAY").unwrap().starts_with(':'));
+            assert!(std::path::Path::new(&std::env::var_os("XAUTHORITY").unwrap()).is_file());
+            let (send, _received) = mpsc::channel();
+            let relay = Relay::new(send, eframe::egui::Context::default());
+            assert_eq!(put(relay.clone(), "").unwrap_err().to_string(), HOST);
+            assert_eq!(
+                put_wayland(relay.clone(), "").unwrap_err().to_string(),
+                HOST
+            );
+            let watcher = watch(2);
+            let keys = "Ctrl+Alt+Shift+F9";
+            let wayland = put_wayland(relay.clone(), keys).unwrap();
+            assert!(wayland.no_keys.is_none());
+            let _held = hold(keys).unwrap();
+            let x11 = put(relay, keys).unwrap();
+            assert_eq!(
+                x11.no_keys,
+                Some(format!("{keys} is not free, another program may hold it"))
+            );
+            let _host = watcher.join().unwrap();
+        });
+    }
+
+    #[test]
+    fn desktop_menus_expose_argb_pixels_refresh_tips_and_report_host_loss() {
+        private_bus(|| {
+            let watcher = watch(2);
+            for wayland in [false, true] {
+                let (send, received) = mpsc::channel();
+                let registered =
+                    register(Relay::new(send, eframe::egui::Context::default()), wayland).unwrap();
+                registered.say("Scanning");
+                registered
+                    .handle
+                    .update(|item| {
+                        assert_eq!(item.id(), "desilt");
+                        assert_eq!(item.title(), TITLE);
+                        assert_eq!(item.tool_tip().title, "Scanning");
+                        let drawn = icon::tray_icon();
+                        let icons = item.icon_pixmap();
+                        assert_eq!(icons.len(), 1);
+                        assert_eq!(icons[0].data.len(), drawn.rgba.len());
+                        let pixels = icons[0].data.as_chunks::<4>().0;
+                        for (pixel, rgba) in pixels.iter().zip(drawn.rgba.as_chunks::<4>().0) {
+                            assert_eq!(*pixel, [rgba[3], rgba[0], rgba[1], rgba[2]]);
+                        }
+                        item.activate(0, 0);
+                        let mut labels = Vec::new();
+                        let mut actions = item.menu().into_iter();
+                        assert_eq!(actions.len(), 2);
+                        while let Some(ksni::MenuItem::Standard(action)) = actions.next() {
+                            assert!(action.enabled && action.visible);
+                            labels.push(action.label);
+                            (action.activate)(item);
+                        }
+                        let open = if wayland {
+                            "Show Desilt"
+                        } else {
+                            "Show / Hide"
+                        };
+                        assert_eq!(labels, [open, "Quit"]);
+                        assert!(!item.watcher_offline(ksni::OfflineReason::No));
+                    })
+                    .unwrap();
+                let open = if wayland { Wake::Show } else { Wake::Toggle };
+                assert_eq!(
+                    received.try_iter().collect::<Vec<_>>(),
+                    [Wake::Show, open, Wake::Quit, Wake::TrayLost]
+                );
+            }
+            let _host = watcher.join().unwrap();
+        });
+    }
 }

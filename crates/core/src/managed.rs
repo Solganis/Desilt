@@ -159,16 +159,22 @@ impl Preview {
             return Err(Error::Changed);
         }
         active(stop)?;
-        recorded(journal, &target, || {
-            active(stop)?;
-            match (&self.owner, &self.inventory, index) {
-                (Owner::Ollama, Inventory::Models(models), Some(index)) => {
-                    ollama::delete(&models[index])
-                }
-                (Owner::Command(program), _, None) => program.remove(stop),
-                _ => Err(Error::Changed),
+        recorded(journal, &target, || self.dispatch(index, stop))
+    }
+
+    fn dispatch(&self, index: Option<usize>, stop: &AtomicBool) -> Result<(), Error> {
+        active(stop)?;
+        match (&self.owner, &self.inventory, index) {
+            (Owner::Ollama, Inventory::Models(models), Some(index)) => {
+                ollama::delete(models.get(index).ok_or(Error::Changed)?)
             }
-        })
+            (
+                Owner::Command(program),
+                Inventory::Cache(_) | Inventory::Archives(_) | Inventory::BuildCache(_),
+                None,
+            ) => program.remove(stop),
+            _ => Err(Error::Changed),
+        }
     }
 
     fn target(&self, index: Option<usize>) -> Result<String, Error> {

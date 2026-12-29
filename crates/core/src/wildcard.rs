@@ -5,7 +5,7 @@ pub enum Folding {
     Exact,
     /// ASCII letters only. Never equates names the file system tells apart.
     Narrow,
-    /// Every one-character case mapping, both ways. Meant to equate whatever the file system equates.
+    /// Conservative matching for exclusions, including equivalent spellings on macOS.
     Broad,
 }
 
@@ -85,11 +85,77 @@ impl Wildcard {
         if self.skip_dotted && name.starts_with('.') {
             return false;
         }
-        let pattern = &self.pattern;
         let name: Vec<char> = name
             .chars()
             .map(|character| self.folding.fold(character))
             .collect();
+        if Self::matches_chars(&self.pattern, &name, &[]) {
+            return true;
+        }
+        // APFS also equates decomposed accents and some multi-character case mappings.
+        #[cfg(target_os = "macos")]
+        if self.folding == Folding::Broad
+            && self.pattern.iter().chain(&name).any(|ch| !ch.is_ascii())
+        {
+            use unicode_normalization::UnicodeNormalization;
+
+            let normalized = |chars: &[char]| -> Vec<char> {
+                chars
+                    .iter()
+                    .copied()
+                    .nfd()
+                    .flat_map(char::to_uppercase)
+                    .nfc()
+                    .collect()
+            };
+            let pattern = normalized(&self.pattern);
+            if Self::matches_chars(&pattern, &normalized(&name), &[]) {
+                return true;
+            }
+            if pattern.contains(&'?') {
+                let canonical: Vec<_> = name.iter().copied().nfc().collect();
+                let decomposed: Vec<_> = name.iter().copied().nfd().collect();
+                let spellings = [name.as_slice(), &canonical, &decomposed];
+                // Composition can join two input scalars. Decomposition can reorder their marks.
+                if Self::matches_spelling(&pattern, spellings, true) {
+                    return true;
+                }
+                let pattern: Vec<_> = pattern.into_iter().nfd().collect();
+                return Self::matches_spelling(&pattern, spellings, false);
+            }
+        }
+        false
+    }
+
+    #[cfg(target_os = "macos")]
+    fn matches_spelling(pattern: &[char], spellings: [&[char]; 3], compose: bool) -> bool {
+        use unicode_normalization::UnicodeNormalization;
+
+        let mut expanded = Vec::new();
+        let mut ends = Vec::new();
+        for spelling in spellings {
+            expanded.clear();
+            ends.clear();
+            for &character in spelling {
+                let upper = std::iter::once(character)
+                    .nfd()
+                    .flat_map(char::to_uppercase);
+                if compose {
+                    expanded.extend(upper.nfc());
+                } else {
+                    expanded.extend(upper.nfd());
+                }
+                // '?' consumes one original scalar including its full case mapping.
+                ends.resize(expanded.len(), expanded.len());
+            }
+            if Self::matches_chars(pattern, &expanded, &ends) {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn matches_chars(pattern: &[char], name: &[char], ends: &[usize]) -> bool {
         let mut pattern_index = 0;
         let mut name_index = 0;
         let mut retry: Option<(usize, usize)> = None;
@@ -99,7 +165,11 @@ impl Wildcard {
                     pattern_index += 1;
                     retry = Some((pattern_index, name_index + 1));
                 }
-                Some(&expected) if expected == '?' || expected == name[name_index] => {
+                Some('?') => {
+                    pattern_index += 1;
+                    name_index = ends.get(name_index).copied().unwrap_or(name_index + 1);
+                }
+                Some(&expected) if expected == name[name_index] => {
                     pattern_index += 1;
                     name_index += 1;
                 }
@@ -160,17 +230,49 @@ mod tests {
     #[case::extension_without_dot("*.log", "catalog")]
     #[case::question_mark_needs_a_character("f_00000?", "f_00000")]
     #[case::question_mark_takes_one_character_only("f_?", "f_12")]
+    #[case::normalization_preserves_a_different_accent("?é.tmp", "ße\u{300}.tmp")]
+    #[case::a_missing_accent_is_not_a_different_spelling("résumé.tmp", "résume.tmp")]
     #[case::empty_pattern("", "a")]
     #[case::star_dot_star_inside_a_longer_pattern_keeps_its_dot("a*.*", "abc")]
     #[case::literal_dot_is_required("a.b", "aXb")]
-    #[case::dotted_capital_i_is_not_i_with_a_combining_dot("İ.tmp", "i\u{307}.tmp")]
-    #[case::sharp_s_is_not_double_s("ß.tmp", "SS.tmp")]
     fn name_does_not_fit_the_pattern_under_either_folding(
         #[case] pattern: &str,
         #[case] name: &str,
     ) {
         assert!(!Wildcard::new(pattern, Folding::Narrow).matches(name));
         assert!(!Wildcard::new(pattern, Folding::Broad).matches(name));
+    }
+
+    #[rstest]
+    #[case("İ.tmp", "i\u{307}.tmp")]
+    #[case("ß.tmp", "SS.tmp")]
+    #[case("?é.tmp", "ße\u{301}.tmp")]
+    #[case("?\u{301}SS.tmp", "e\u{301}ß.tmp")]
+    #[case("?\u{301}SS.tmp", "éß.tmp")]
+    #[case("?SS.tmp", "ßß.tmp")]
+    #[case("ß?.tmp", "SSß.tmp")]
+    #[case("??á\u{338}SS.tmp", "ßéá\u{338}ß.tmp")]
+    #[case("ΐ.tmp", "Ϊ\u{301}.tmp")]
+    #[case("*résumé.tmp", "a-re\u{301}sume\u{301}.tmp")]
+    fn only_macos_exclusions_accept_expanded_spellings(#[case] pattern: &str, #[case] name: &str) {
+        // A wildcard can consume a single character whose uppercase form has several scalars.
+        for (mask, file) in [
+            (pattern.to_owned(), name.to_owned()),
+            (format!("?{pattern}*"), format!("ß{name}end")),
+            (format!("*{pattern}?"), format!("start{name}ﬃ")),
+        ] {
+            for targets in [Folding::Narrow, Folding::Exact] {
+                assert!(
+                    !Wildcard::new(&mask, targets).matches(&file),
+                    "{mask} / {file}"
+                );
+            }
+            assert_eq!(
+                Wildcard::new(&mask, Folding::Broad).matches(&file),
+                cfg!(target_os = "macos"),
+                "{mask} / {file}"
+            );
+        }
     }
 
     #[rstest]
@@ -247,6 +349,7 @@ mod tests {
             ("ǅ", "Ǆ"),
             ("ΐ", "Ϊ́"),
             ("a", "b"),
+            ("same", "same"),
         ];
 
         let same_on_disk: Vec<(&str, &str)> = pairs
@@ -261,9 +364,7 @@ mod tests {
             .map(|(_, pair)| pair)
             .collect();
         let equal = |folding: Folding, (stored, asked): (&str, &str)| {
-            let folded =
-                |text: &str| -> String { text.chars().map(|one| folding.fold(one)).collect() };
-            folded(stored) == folded(asked)
+            Wildcard::new(asked, folding).matches(stored)
         };
         let folding = Folding::of_targets(!same_on_disk.contains(&("a", "A")));
         let narrow_too_wide: Vec<(&str, &str)> = pairs
@@ -313,6 +414,15 @@ mod tests {
 
             prop_assert_eq!(Wildcard::new(&pattern, Folding::Narrow).matches(&name), expected);
             prop_assert_eq!(Wildcard::new(&pattern, Folding::Broad).matches(&name), expected);
+        }
+    }
+
+    #[test]
+    fn glob_respects_hidden_names_and_the_parent_case_policy() {
+        for sensitive in [true, false] {
+            let mask = Wildcard::compile("*.txt", Folding::of_targets(sensitive), Syntax::Glob);
+            assert!(!mask.matches(".hidden.txt"));
+            assert_eq!(mask.matches("file.TXT"), !sensitive);
         }
     }
 }

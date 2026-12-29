@@ -37,6 +37,7 @@ mod tray;
 mod update;
 mod widgets;
 
+#[cfg(windows)]
 use std::env;
 use std::error::Error;
 use std::ffi::OsString;
@@ -108,17 +109,36 @@ fn main() -> Result<(), Box<dyn Error>> {
     let home = journal::home(data.clone()).ok();
     // A smoke run measures and ends by itself, beside whatever window is open.
     let alone = home.as_deref().filter(|_| smoke.is_none());
-    let claimed = alone.map(instance::claim);
-    if matches!(claimed, Some(None)) {
-        return Ok(());
-    }
-    let first = claimed.flatten();
-    let program = env::current_exe().unwrap_or_default();
+    instance::claim(alone).map_or(Ok(()), |first| {
+        open_window(
+            arguments,
+            data,
+            home,
+            first,
+            smoke,
+            #[cfg(unix)]
+            unix_program,
+        )
+    })
+}
+
+fn open_window(
+    arguments: Arguments,
+    data: Option<OsString>,
+    home: Option<PathBuf>,
+    first: instance::First,
+    smoke: Option<(Instant, NonZeroU16)>,
+    #[cfg(unix)] unix_program: Option<program::Program>,
+) -> Result<(), Box<dyn Error>> {
+    #[cfg(windows)]
+    let program = Some(env::current_exe().unwrap_or_default());
+    #[cfg(unix)]
+    let program: Option<PathBuf> = None;
     let kept = settings::file(data.clone());
     let settings = kept.as_deref().map_or_default(Settings::load);
     let named = arguments.rules.as_deref();
-    let wanted = wanted(named, settings.bases, &program, home.as_deref());
-    let own = own_rules(named, arguments.own_rules.clone(), &settings);
+    let wanted = wanted(named, settings.bases, program.as_deref(), home.as_deref());
+    let own = own_rules(named, arguments.own_rules, &settings);
     let built_in = built_in(named);
     let loaded = source::load_with_built_in(wanted, own.as_deref(), &built_in);
     let app = app(loaded, journals(data), smoke)?;
@@ -154,7 +174,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         #[cfg(windows)]
         let rest = memory::release_once_settled;
         #[cfg(unix)]
-        let rest: tray::Rest = |_| {};
+        let rest: tray::Rest = drop;
         #[cfg(target_os = "linux")]
         let (put, wayland) = tray::system::for_window(creation);
         #[cfg(target_os = "linux")]
@@ -166,9 +186,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let window = creation.window_handle().ok().map(|handle| handle.as_raw());
         #[cfg(windows)]
         let app = app.with_window(window.and_then(Window::of), &creation.egui_ctx);
-        if let (Some(first), Some(relay)) = (first, app.relay()) {
-            first.serve(relay);
-        }
+        first.serve(app.relay());
         Ok(Box::new(app))
     });
     eframe::run_native(app::TITLE, options, creator)?;
@@ -176,7 +194,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 /// A named file replaces the bases from settings for this run.
-fn wanted(named: Option<&Path>, in_use: InUse, program: &Path, home: Option<&Path>) -> [Wanted; 3] {
+fn wanted(
+    named: Option<&Path>,
+    in_use: InUse,
+    program: Option<&Path>,
+    home: Option<&Path>,
+) -> [Wanted; 3] {
     let requested = named.map(|path| {
         if path
             .file_name()
@@ -191,8 +214,7 @@ fn wanted(named: Option<&Path>, in_use: InUse, program: &Path, home: Option<&Pat
         let is_named = requested == Some(base);
         let file = match named {
             Some(named) => is_named.then(|| named.to_owned()),
-            None if cfg!(unix) => None,
-            None => source::at_hand(base, program, home),
+            None => program.and_then(|program| source::at_hand(base, program, home)),
         };
         let is_on = is_named || (named.is_none() && in_use.has(base));
         Wanted { base, file, is_on }
@@ -339,11 +361,11 @@ mod tests {
         both.set(Base::Developer, true);
         both.set(Base::Winapp2, false);
 
-        let with_a_name = wanted(Some(named), both, &program, None);
-        let without = wanted(None, InUse::default(), &program, None);
+        let with_a_name = wanted(Some(named), both, Some(&program), None);
+        let without = wanted(None, InUse::default(), Some(&program), None);
 
         let files = |wanted: &[Wanted; 3]| wanted.each_ref().map(|wanted| wanted.file.clone());
-        let developer = wanted(Some(&own), InUse::default(), &program, None);
+        let developer = wanted(Some(&own), InUse::default(), Some(&program), None);
         assert_eq!(files(&developer), [None, None, Some(own.clone())]);
         assert!(developer[2].is_on);
         assert_eq!(files(&with_a_name), [Some(named.to_owned()), None, None]);
@@ -373,4 +395,68 @@ mod tests {
         assert_eq!(own_of(Some(named), Some(&own)), Some(own.clone()));
         assert_eq!(own_of(None, Some(&own)), Some(own));
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_named_developer_file_replaces_all_bundled_bases() {
+    let tree = tempfile::tempdir().unwrap();
+    let program = tree.path().join("desilt");
+    let developer = tree.path().join("rules/Developer.ini");
+    std::fs::create_dir(tree.path().join("rules")).unwrap();
+    std::fs::write(&developer, "; Developer.ini").unwrap();
+    let shipped = wanted(None, InUse::default(), Some(&program), None);
+    assert_eq!(shipped[2].file.as_deref(), Some(developer.as_path()));
+    let defaults = wanted(None, InUse::default(), None, None);
+    assert_eq!(
+        defaults.each_ref().map(|item| item.is_on),
+        [true, false, false]
+    );
+    assert!(defaults.iter().all(|item| item.file.is_none()));
+    let custom = tree.path().join("custom.ini");
+    let single = wanted(Some(&custom), InUse::default(), None, None);
+    assert_eq!(single[0].base, Base::System);
+    assert_eq!(single[0].file.as_deref(), Some(custom.as_path()));
+    assert!(single[0].is_on);
+    assert!(
+        single[1..]
+            .iter()
+            .all(|base| !base.is_on && base.file.is_none())
+    );
+    let named = wanted(Some(&developer), InUse::default(), None, None);
+    assert_eq!(
+        named.each_ref().map(|item| item.is_on),
+        [false, false, true]
+    );
+    assert_eq!(named[2].base, Base::Developer);
+    let saved = Settings {
+        own_rules: Some(tree.path().join("personal.ini")),
+        ..Settings::default()
+    };
+    assert_eq!(own_rules(None, None, &saved), saved.own_rules);
+    assert_eq!(own_rules(Some(&developer), None, &saved), None);
+    assert_eq!(named[2].file, Some(developer));
+}
+
+#[test]
+fn a_window_without_settings_only_accepts_later_launches_after_the_relay_is_attached() {
+    let app = App::new(Vec::new(), Environment::default(), None);
+    assert!(app.relay().is_none());
+    let first = instance::claim(None).unwrap();
+    first.serve(app.relay());
+    let app = app.with_tray(None, drop, &eframe::egui::Context::default());
+    assert!(app.relay().unwrap().pass(tray::Wake::Show));
+}
+
+#[cfg(unix)]
+#[test]
+fn journal_location_requires_application_data() {
+    assert_eq!(
+        journals(Some(OsString::from("/tmp/data"))),
+        Ok(PathBuf::from("/tmp/data/desilt/journal"))
+    );
+    assert_eq!(
+        journals(None).unwrap_err(),
+        "No absolute application data directory is available"
+    );
 }

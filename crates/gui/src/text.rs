@@ -134,16 +134,20 @@ mod tests {
     #[test]
     fn paths_keep_complete_folders_on_both_platforms() {
         let windows = r"C:\Users\Administrator\AppData\Local\desilt\journal";
+        let monospace = |_: char| 1.0;
         assert_eq!(
-            short_path(windows, 33.0, |_| 1.0),
+            short_path(windows, 33.0, monospace),
             r"C:\…\AppData\Local\desilt\journal"
         );
         assert_eq!(
-            short_path("/home/anna/.local/share/desilt", 15.0, |_| 1.0),
+            short_path("/home/anna/.local/share/desilt", 15.0, monospace),
             "/…/share/desilt"
         );
-        assert_eq!(short_path(windows, 100.0, |_| 1.0), windows);
-        assert_eq!(short_path(windows, 5.0, |_| 1.0), "…rnal");
+        assert_eq!(short_path(windows, 100.0, monospace), windows);
+        assert_eq!(short_path(windows, 5.0, monospace), "…rnal");
+        assert_eq!(short_path("report.txt", 6.0, monospace), "re…xt");
+        assert_eq!(short_path("report.txt", 0.5, monospace), "");
+        assert_eq!(short_path("report.txt", 10.0, monospace), "report.txt");
     }
 
     #[test]

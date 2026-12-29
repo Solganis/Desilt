@@ -206,7 +206,11 @@ impl Walk<'_> {
                         .filter
                         .is_some_and(|filter| !filter.allows(&path, &entry))
                     {
-                        if allowed.is_some() && is_allowed(&entry) {
+                        if self
+                            .pass
+                            .listed
+                            .is_some_and(|scan| scan.size_of(&path, entry.name).is_some())
+                        {
                             named.unlisted += 1;
                         }
                         return;
@@ -546,3 +550,6 @@ mod removal_checks;
 #[cfg(windows)]
 #[cfg(test)]
 mod stop_checks;
+
+#[cfg(all(test, unix))]
+mod unix_checks;

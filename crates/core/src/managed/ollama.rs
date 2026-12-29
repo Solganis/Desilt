@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::net::{Ipv4Addr, SocketAddrV4};
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
@@ -6,6 +7,13 @@ use serde_json::Value;
 use ureq::{Agent, Body, http::Response};
 
 use super::{Error, LIMIT, Model};
+
+fn endpoint(route: &str) -> String {
+    let address = SocketAddrV4::new(Ipv4Addr::LOCALHOST, 11434);
+    #[cfg(test)]
+    let address = SocketAddrV4::new(*address.ip(), tests::port());
+    format!("http://{address}/api/{route}")
+}
 
 fn local() -> Agent {
     Agent::config_builder()
@@ -39,9 +47,9 @@ fn read(agent: &Agent, url: &str) -> Result<Value, Error> {
 
 pub(super) fn list(stop: &AtomicBool) -> Result<Vec<Model>, Error> {
     let agent = local();
-    let tags = read(&agent, "http://127.0.0.1:11434/api/tags")?;
+    let tags = read(&agent, &endpoint("tags"))?;
     super::active(stop)?;
-    let running = read(&agent, "http://127.0.0.1:11434/api/ps")?;
+    let running = read(&agent, &endpoint("ps"))?;
     models(&tags, &running)
 }
 
@@ -49,7 +57,7 @@ pub(super) fn delete(model: &Model) -> Result<(), Error> {
     let body = serde_json::json!({"model": model.name}).to_string();
     checked(
         local()
-            .delete("http://127.0.0.1:11434/api/delete")
+            .delete(endpoint("delete"))
             .header("Content-Type", "application/json")
             .force_send_body()
             .send(body.as_str()),
@@ -115,3 +123,6 @@ pub(super) fn models(tags: &Value, running: &Value) -> Result<Vec<Model>, Error>
     }
     Ok(models)
 }
+
+#[cfg(test)]
+mod tests;

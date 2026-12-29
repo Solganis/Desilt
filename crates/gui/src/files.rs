@@ -588,6 +588,7 @@ mod tests {
     #[cfg(unix)]
     #[rstest]
     #[case::root(&["/a", "/b"], None)]
+    #[case::mixed_roots(&["/home/cache", "home/cache"], None)]
     #[case::shared(&["/home/user/a", "/home/user/ab"], Some("/home/user"))]
     #[case::literal_backslash(&[r"/tmp/a\x", r"/tmp/a\y"], Some("/tmp"))]
     fn common_directory_on_unix(#[case] paths: &[&str], #[case] folder: Option<&str>) {
@@ -622,7 +623,9 @@ mod tests {
             .map(|path| FoundDirectory::new(Path::new(path), [("f", 1)]));
         let directories: Vec<FoundDirectory> = found.map(Result::unwrap).collect();
 
-        assert_eq!(folder_of(&directories), folder.map(PathBuf::from));
+        let expected = folder.map(PathBuf::from);
+        assert_eq!(folder_by_components(&directories), expected);
+        assert_eq!(folder_of(&directories), expected);
     }
 
     #[test]

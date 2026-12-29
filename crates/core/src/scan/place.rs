@@ -208,6 +208,22 @@ mod tests {
     }
 
     #[test]
+    fn native_scanner_protects_a_recursive_profile_root() {
+        let tree = Tree::new();
+        let file = tree.file(r"Profile\settings.tmp", 12);
+        let root = tree.root.to_str().unwrap();
+        let scanner = Scanner::new(
+            Environment::default().with("Root", [root]),
+            crate::registry::SystemRegistry,
+        );
+        let target = rule("FileKey1=%Root%|*.tmp|RECURSE");
+        let expected = RuleScan::new(vec![], vec![ScanProblem::Protected(tree.root.clone())]);
+        assert_eq!(scanner.scan(&target), expected);
+        assert_eq!(scanner.clean(&target), expected);
+        assert_eq!(fs::read(file).unwrap(), vec![b'x'; 12]);
+    }
+
+    #[test]
     fn recursive_target_on_a_base_directory_or_above_one_is_refused() {
         let tree = Tree::new();
         tree.file("top.tmp", 1);

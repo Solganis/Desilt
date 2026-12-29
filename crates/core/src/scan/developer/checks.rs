@@ -1,23 +1,43 @@
 use std::collections::BTreeSet;
 use std::fs;
+#[cfg(windows)]
 use std::os::windows::fs::{FileTimesExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, SystemTime};
 
+#[cfg(windows)]
 use windows_sys::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_ATTRIBUTES};
 
 use crate::base::Base;
 use crate::environment::Environment;
+use crate::registry::SystemRegistry;
 use crate::rule::Rule;
-use crate::scan::fixture::FakeRegistry;
-use crate::scan::{ScanProblem, Scanner};
+#[cfg(windows)]
+use crate::scan::ScanProblem;
+use crate::scan::Scanner;
+#[cfg(windows)]
 use crate::testing::Tree;
+#[cfg(unix)]
+use unix::Tree;
+
+#[cfg(unix)]
+mod unix;
 
 const SOURCE: &str = include_str!("../../../../../rules/Developer.ini");
 const INSTALL: &str = r"npm-cache\_npx\0123456789abcdef";
+const ARTIFACTS: [(&str, &str); 8] = [
+    ("target", ".rustc_info.json"),
+    ("node_modules", ".package-lock.json"),
+    (".venv", "pyvenv.cfg"),
+    ("__pycache__", "module.pyc"),
+    (".pytest_cache", "CACHEDIR.TAG"),
+    (".ruff_cache", "CACHEDIR.TAG"),
+    ("build", "test.obj"),
+    ("dist", "package.whl"),
+];
 
-fn developer(tree: &Tree) -> (Scanner<FakeRegistry>, Vec<Rule>) {
+fn developer(tree: &Tree) -> (Scanner<SystemRegistry>, Vec<Rule>) {
     let root = tree.root.to_str().unwrap();
     let environment = Environment::default()
         .with("UserProfile", [root])
@@ -27,21 +47,23 @@ fn developer(tree: &Tree) -> (Scanner<FakeRegistry>, Vec<Rule>) {
             [tree.path("Project").display().to_string()],
         )
         .with("LocalAppData", [root]);
-    let scanner = Scanner::new(environment, FakeRegistry(Vec::new())).identifying();
+    let scanner = Scanner::new(environment, SystemRegistry).identifying();
     (scanner, Base::Developer.parse(SOURCE).rules)
 }
 
 fn days_old(path: &Path, days: u64) {
+    #[cfg(windows)]
     let file = fs::OpenOptions::new()
         .access_mode(FILE_WRITE_ATTRIBUTES)
         .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
         .open(path)
         .unwrap();
+    #[cfg(unix)]
+    let file = fs::File::open(path).unwrap();
     let old = SystemTime::now() - Duration::from_secs(days * 86_400);
-    let times = fs::FileTimes::new()
-        .set_created(old)
-        .set_accessed(old)
-        .set_modified(old);
+    let times = fs::FileTimes::new().set_accessed(old).set_modified(old);
+    #[cfg(windows)]
+    let times = times.set_created(old);
     file.set_times(times).unwrap();
 }
 
@@ -73,7 +95,10 @@ fn shipped_rules_only_list_recognised_entries_and_leave_sibling_data_alone() {
         r"JetBrains\Rider2025.2\tmp\file.tmp",
         r"npm-cache\_logs\2026-10-14T10_11_12_345Z-debug-0.log",
     ];
-    let mut expected: BTreeSet<_> = installation(&tree).into_iter().collect();
+    let mut expected = BTreeSet::new();
+    let installed = installation(&tree);
+    #[cfg(windows)]
+    expected.extend(installed);
     for name in normal {
         let file = tree.file(name, 2);
         days_old(&file, 15);
@@ -107,16 +132,7 @@ fn shipped_rules_only_list_recognised_entries_and_leave_sibling_data_alone() {
         days_old(&file, 35);
         expected.insert(file);
     }
-    for dir in [
-        "target",
-        "node_modules",
-        ".venv",
-        "__pycache__",
-        ".pytest_cache",
-        ".ruff_cache",
-        "build",
-        "dist",
-    ] {
+    for (dir, _) in ARTIFACTS {
         tree.directory(&format!(r"Project\{dir}"));
     }
     let retained = [
@@ -163,6 +179,8 @@ fn shipped_rules_only_list_recognised_entries_and_leave_sibling_data_alone() {
     }
     assert!(expected.iter().all(|path| !path.exists()));
     assert!(retained.iter().all(|path| path.exists()));
+    #[cfg(unix)]
+    assert!(installed.iter().all(|path| path.is_file()));
 }
 
 #[test]
@@ -170,20 +188,27 @@ fn a_recent_write_or_an_ide_start_after_the_scan_prevents_removal() {
     let tree = Tree::new();
     let log = tree.file(r".gradle\daemon\8.0\daemon-45.out.log", 3);
     days_old(&log, 16);
+    let resized = tree.file(r".gradle\daemon\8.0\daemon-46.out.log", 3);
+    days_old(&resized, 16);
     let file = tree.file(r"JetBrains\PyCharm2026.3\caches\data", 3);
     let (scanner, rules) = developer(&tree);
     let scans = scanner.scan_all(&rules);
-    assert_eq!(scans.iter().map(|(_, scan)| scan.len()).sum::<usize>(), 2);
+    assert_eq!(scans.iter().map(|(_, scan)| scan.len()).sum::<usize>(), 3);
     fs::write(&log, "new").unwrap();
+    fs::write(&resized, "extra data").unwrap();
+    let fresh = tree.file(r".gradle\daemon\8.0\daemon-47.out.log", 3);
     tree.file(r"JetBrains\PyCharm2026.3\.port", 1);
     for (rule, listed) in scans {
         let result = scanner.clean_listed(rule, &listed, &AtomicBool::new(false));
         assert_eq!(result.len(), 0);
-        assert_eq!(result.unlisted, listed.len());
+        assert_eq!(result.unlisted, listed.len(), "{}", rule.name);
     }
-    assert!(file.is_file() && log.is_file());
+    for path in [file, log, resized, fresh] {
+        assert!(path.is_file());
+    }
 }
 
+#[cfg(windows)]
 #[test]
 fn npx_requires_a_complete_old_install_without_links_locks_or_unreadable_children() {
     let tree = Tree::new();
@@ -226,27 +251,24 @@ fn npx_requires_a_complete_old_install_without_links_locks_or_unreadable_childre
     assert_eq!(scanner.scan(rule).len(), 0);
 }
 
-#[test]
-fn project_artifacts_need_an_old_manifest_and_recognized_contents() {
-    let tree = Tree::new();
-    let (scanner, rules) = developer(&tree);
-    let manifest = tree.file(r"Project\pyproject.toml", 1);
+fn project_artifacts(tree: &Tree) -> Vec<PathBuf> {
     let mut artifacts = Vec::new();
-    for (folder, name) in [
-        ("target", ".rustc_info.json"),
-        ("node_modules", ".package-lock.json"),
-        (".venv", "pyvenv.cfg"),
-        ("__pycache__", "module.pyc"),
-        (".pytest_cache", "CACHEDIR.TAG"),
-        (".ruff_cache", "CACHEDIR.TAG"),
-        ("build", "test.obj"),
-        ("dist", "package.whl"),
-    ] {
+    for (folder, name) in ARTIFACTS {
         let file = tree.file(&format!(r"Project\{folder}\{name}"), 3);
         days_old(&file, 94);
         days_old(file.parent().unwrap(), 94);
         artifacts.push(file);
     }
+    artifacts
+}
+
+#[cfg(windows)]
+#[test]
+fn project_artifacts_need_an_old_manifest_and_recognized_contents() {
+    let tree = Tree::new();
+    let (scanner, rules) = developer(&tree);
+    let manifest = tree.file(r"Project\pyproject.toml", 1);
+    let artifacts = project_artifacts(&tree);
     let count = || {
         scanner
             .scan_all(&rules)
@@ -289,6 +311,7 @@ fn project_artifacts_need_an_old_manifest_and_recognized_contents() {
     assert_eq!(count(), 8);
 }
 
+#[cfg(windows)]
 #[test]
 fn absent_or_linked_projects_do_not_block_unrelated_roots() {
     let tree = Tree::new();

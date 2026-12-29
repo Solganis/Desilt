@@ -82,6 +82,15 @@ enum State {
     Cleaned(Report),
 }
 
+impl State {
+    fn results(&self) -> Option<&Found> {
+        match self {
+            Self::Done(found) => Some(found),
+            _ => None,
+        }
+    }
+}
+
 /// The dialog that is open over the window.
 #[derive(Debug)]
 enum Dialog {
@@ -222,9 +231,7 @@ impl App {
         if matches!(self.state, State::Failed) {
             return self.smoke.take().map(|_| "the scan failed".to_owned());
         }
-        let State::Done(found) = &self.state else {
-            return None;
-        };
+        let found = self.state.results()?;
         let smoke = self.smoke.take_if(|smoke| smoke.is_over())?;
         let of_the_tray = tray::told(&self.settings, &self.presence);
         let lines = [Some(smoke.report(found)), of_the_tray];
@@ -263,9 +270,8 @@ impl App {
             let was_stopped = stop.load(Ordering::Relaxed);
             match job.poll() {
                 Poll::Running => {}
-                Poll::Done(_) if was_stopped => self.state = State::Stopped,
-                Poll::Done(None) => self.state = State::Stopped,
-                Poll::Done(Some(found)) => self.state = State::Done(found),
+                Poll::Done(Some(found)) if !was_stopped => self.state = State::Done(found),
+                Poll::Done(_) => self.state = State::Stopped,
                 Poll::Died => self.state = State::Failed,
             }
         }
@@ -601,14 +607,25 @@ mod tests {
     }
 
     pub(super) fn is_done(app: &App) -> bool {
-        matches!(app.state, State::Done(_))
+        app.state.results().is_some()
     }
 
     fn is_in_order(app: &App) -> bool {
-        let State::Done(found) = &app.state else {
-            return false;
-        };
-        found.chosen().is_some_and(|chosen| !chosen.is_sorting())
+        app.state
+            .results()
+            .and_then(Found::chosen)
+            .is_some_and(|chosen| !chosen.is_sorting())
+    }
+
+    fn chosen_folder(app: &App) -> Option<&Path> {
+        app.state.results()?.chosen()?.folder()
+    }
+
+    fn scan_job(app: &App) -> Option<&Job<Option<Found>>> {
+        match &app.state {
+            State::Scanning { job, .. } => Some(job),
+            _ => None,
+        }
     }
 
     /// `Held Caches` with one file, found with these base directories left unexamined.
@@ -1195,8 +1212,10 @@ mod tests {
         let app = App::new(rules, Environment::default(), None);
         let mut view = sized(app, egui::vec2(760.0, 420.0));
         view.run();
+        assert_eq!(chosen_folder(view.state()), None);
         view.get_by_label("Scan").click();
         run_until(&mut view, is_done);
+        assert_eq!(chosen_folder(view.state()), None);
         view.get_by_role_and_label(Role::Label, "Program Caches")
             .click();
         run_until(&mut view, is_in_order);
@@ -1219,10 +1238,7 @@ mod tests {
         );
         view.get_by_label("View details").click();
         view.run();
-        let State::Done(results) = &view.state().state else {
-            unreachable!()
-        };
-        let parent = results.chosen().unwrap().folder().unwrap().to_owned();
+        let parent = chosen_folder(view.state()).unwrap().to_owned();
         assert!(parent.is_absolute());
         assert_eq!(
             parent.canonicalize().unwrap(),
@@ -1241,16 +1257,13 @@ mod tests {
                 .find(|button| button.rect().y_range().contains(row.center().y))
                 .unwrap()
                 .click();
-            let mut copies = Vec::new();
+            let mut commands = Vec::new();
             for _ in 0..5 {
                 view.step();
-                for command in &view.output().platform_output.commands {
-                    if let egui::OutputCommand::CopyText(path) = command {
-                        copies.push(path.clone());
-                    }
-                }
+                commands.extend_from_slice(&view.output().platform_output.commands);
             }
-            assert_eq!(copies, [parent.join(name).to_string_lossy()]);
+            let path = parent.join(name).display().to_string();
+            assert_eq!(commands, [egui::OutputCommand::CopyText(path)]);
             assert!(
                 view.get_by_label("Copied")
                     .rect()
@@ -1288,16 +1301,7 @@ mod tests {
         run_until(&mut view, is_in_order);
         view.get_by_label("View details").click();
         view.run();
-        let State::Done(results) = &view.state().state else {
-            unreachable!()
-        };
-        let heading = results
-            .chosen()
-            .unwrap()
-            .folder()
-            .unwrap()
-            .display()
-            .to_string();
+        let heading = chosen_folder(view.state()).unwrap().display().to_string();
         let top = painted_whole(&view);
         assert!(top.contains(&heading));
         assert!(top.iter().any(|line| line == "Login Data 00.tmp"));
@@ -1353,6 +1357,15 @@ mod tests {
             (bar.left() - stripe.right() - 6.0).abs() <= 0.5,
             "{stripe:?} {bar:?}"
         );
+        view.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .maximized = Some(true);
+        view.run_steps(3);
+        let maximized = view.get_by_role(Role::ScrollBar).rect();
+        assert!(maximized.right() > bar.right(), "{maximized:?} {bar:?}");
+        assert!(maximized.bottom() > bar.bottom(), "{maximized:?} {bar:?}");
     }
 
     #[test]
@@ -1431,18 +1444,97 @@ mod tests {
         assert!(harness.query_by_label("Held Caches").is_none());
     }
 
+    fn with_deferred_rules() -> (TempDir, App) {
+        let (directory, _) = two_files();
+        let root = directory.path();
+        let file = root.join("Winapp2.ini");
+        fs::write(&file, source_of(root) + "\n;" + &"x".repeat(128 * 1024)).unwrap();
+        let wanted = Wanted {
+            base: Base::Winapp2,
+            file: Some(file),
+            is_on: true,
+        };
+        let loaded = source::load([wanted], None);
+        let app = App::new(loaded.rules, Environment::default(), None);
+        assert_eq!(app.rules.expanded().len(), 4);
+        (directory, app)
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn idle_frame_releases_the_catalog_and_requests_a_resident_redraw() {
+        use crate::memory::Rest;
+        use std::time::Duration;
+
+        let (_directory, mut app) = with_deferred_rules();
+        let context = egui::Context::default();
+        theme::install(&context, None);
+        let mut frame = eframe::Frame::_new_kittest();
+        app.memory = Rest::Waiting(Instant::now().checked_sub(Duration::from_secs(2)).unwrap());
+        let mut output = context.run_ui(egui::RawInput::default(), |ui| {
+            eframe::App::ui(&mut app, ui, &mut frame);
+        });
+        output.textures_delta.clear();
+        assert!(matches!(app.memory, Rest::Done));
+        assert!(!app.rules.is_expanded());
+        assert!(
+            output.viewport_output[&egui::ViewportId::ROOT]
+                .repaint_delay
+                .is_zero()
+        );
+    }
+
+    #[test]
+    fn a_failed_smoke_scan_closes_the_window_after_reporting_once() {
+        let mut app = App::new(
+            Vec::new(),
+            Environment::default(),
+            Some((Instant::now(), NonZeroU16::MIN)),
+        );
+        app.state = State::Failed;
+        let context = egui::Context::default();
+        theme::install(&context, None);
+        let mut frame = eframe::Frame::_new_kittest();
+        let mut output = context.run_ui(egui::RawInput::default(), |ui| {
+            eframe::App::ui(&mut app, ui, &mut frame);
+        });
+        output.textures_delta.clear();
+        let commands = &output.viewport_output[&egui::ViewportId::ROOT].commands;
+        assert_eq!(
+            commands
+                .iter()
+                .filter(|cmd| matches!(cmd, ViewportCommand::Close))
+                .count(),
+            1
+        );
+        assert!(app.take_report().is_none());
+    }
+
+    #[test]
+    fn a_running_scan_keeps_the_expanded_catalog_until_it_returns() {
+        let (_directory, mut app) = with_deferred_rules();
+        let release = held_scan(&mut app);
+        app.release_rules();
+        assert!(app.rules.is_expanded());
+        release.send(()).unwrap();
+        scan_job(&app).unwrap().wait();
+        app.poll();
+        app.release_rules();
+        assert!(!app.rules.is_expanded());
+        assert!(is_done(&app));
+    }
+
     #[test]
     fn stop_after_worker_delivery_still_discards_the_results() {
         let (_directory, rules) = two_files();
         let mut app = App::new(rules, Environment::default(), None);
         let release = held_scan(&mut app);
         release.send(()).unwrap();
-        if let State::Scanning { job, .. } = &app.state {
-            job.wait();
-        }
+        scan_job(&app).unwrap().wait();
         app.stop();
         app.poll();
         assert!(matches!(app.state, State::Stopped));
+        assert!(scan_job(&app).is_none());
     }
 
     #[test]
