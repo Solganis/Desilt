@@ -13,7 +13,7 @@ workspace = true
 
 [dependencies]
 desilt-core.workspace = true
-thiserror = "2.0.24"
+thiserror = "2.0.27"
 ureq = { version = "3.6.1", default-features = false, features = ["native-tls", "win-system-proxy"] }
 
 [dev-dependencies]

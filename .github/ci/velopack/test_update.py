@@ -57,23 +57,17 @@ def prepare_workspace(work: Path) -> None:
 
 def set_version(work: Path, version: str) -> None:
     locked = tomllib.loads((work / "Cargo.lock").read_text(encoding="utf-8"))
-    for component in ("gui", "cli"):
-        manifest = work / f"crates/{component}/Cargo.toml"
-        package = f"desilt-{component}"
-        (previous,) = (entry["version"] for entry in locked["package"] if entry["name"] == package)
-        old = "version.workspace = true\n" if version == INITIAL else f'version = "{previous}"\n'
-        replace_once(manifest, "\n" + old, f'\nversion = "{version}"\n')
-        prefix = f'name = "{package}"\nversion = '
-        replace_once(work / "Cargo.lock", f'{prefix}"{previous}"', f'{prefix}"{version}"')
+    (previous,) = (entry["version"] for entry in locked["package"] if entry["name"] == "desilt-gui")
+    old = "version.workspace = true\n" if version == INITIAL else f'version = "{previous}"\n'
+    replace_once(work / "crates/gui/Cargo.toml", "\n" + old, f'\nversion = "{version}"\n')
+    prefix = 'name = "desilt-gui"\nversion = '
+    replace_once(work / "Cargo.lock", f'{prefix}"{previous}"', f'{prefix}"{version}"')
 
 
 def build_package(work: Path, tool: Path, version: str) -> Path:
     set_version(work, version)
-    programs = ["--bin", "desilt"]
-    if CHANNEL == "win":
-        programs += ["--bin", "desilt-cli"]
     subprocess.run(
-        ["cargo", "build", "--locked", *programs, "--target-dir", work / "target"],
+        ["cargo", "build", "--locked", "--bin", "desilt", "--target-dir", work / "target"],
         cwd=work,
         env={**os.environ, "CARGO_PROFILE_DEV_DEBUG": "0"},
         check=True,
@@ -98,10 +92,8 @@ def install(feed: Path, directory: Path) -> Path:
 
 
 def probe(executable: Path, feed: Path, version: str) -> None:
-    if CHANNEL == "win":
-        cli = executable.with_name("desilt-cli.exe")
-        if subprocess.check_output([cli, "--version"], text=True, timeout=120).strip() != f"desilt-cli {version}":
-            raise RuntimeError(f"Expected installed CLI {version}")
+    if CHANNEL == "win" and executable.with_name("desilt-cli.exe").exists():
+        raise RuntimeError("Unexpected CLI in desktop installation")
     result = feed.parent / f"result-{version}"
     environment = {
         **os.environ,
@@ -123,19 +115,15 @@ def wait_for_payload(executable: Path, feed: Path) -> None:
         "darwin": "lib/app/Contents/MacOS/desilt",
     }[sys.platform]
     with ZipFile(package) as archive:
-        checksums = {executable: payload_sha256(archive, payload)}
-        if CHANNEL == "win":
-            checksums[executable.with_name("desilt-cli.exe")] = payload_sha256(archive, "lib/app/desilt-cli.exe")
+        checksum = payload_sha256(archive, payload)
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         try:
-            for program, checksum in checksums.items():
-                with program.open("rb") as installed:
-                    if hashlib.file_digest(installed, "sha256").hexdigest() != checksum:
-                        break
-            else:
+            with executable.open("rb") as installed:
+                replaced = hashlib.file_digest(installed, "sha256").hexdigest() == checksum
+            if replaced:
                 if CHANNEL == "win":
-                    # The installer still holds an exclusive lock briefly after replacing both files.
+                    # The installer holds an exclusive lock briefly after replacing the executable.
                     lock = executable.parents[1] / "packages" / ".velopack_lock"
                     with suppress(FileNotFoundError):
                         lock.open("rb").close()

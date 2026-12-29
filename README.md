@@ -15,5 +15,5 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Solganis/Desilt/releases">Releases</a> · <a href="USAGE.md">User guide</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SECURITY.md">Security</a>
+  Download the latest build for your platform from <a href="https://github.com/Solganis/Desilt/releases">Releases</a>
 </p>

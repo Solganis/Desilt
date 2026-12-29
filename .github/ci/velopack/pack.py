@@ -3,6 +3,7 @@
 import hashlib
 import platform
 import plistlib
+import re
 import shutil
 import struct
 import subprocess
@@ -36,14 +37,18 @@ def payload_sha256(archive: ZipFile, name: str) -> str:
     return checksum.hexdigest()
 
 
+def verify_vpk_version(help_text: str, version: str) -> None:
+    if not re.search(rf"^\s*Velopack CLI {re.escape(version)}(?: \(prerelease\))?,", help_text, re.MULTILINE):
+        raise RuntimeError(f"Expected Velopack CLI {version}")
+
+
 def install_vpk(work: Path) -> Path:
     locked = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
     (version,) = (entry["version"] for entry in locked["package"] if entry["name"] == "velopack")
     tools = work / "tools"
     subprocess.run(["dotnet", "tool", "install", "vpk", "--version", version, "--tool-path", tools], check=True)
     tool = tools / f"vpk{SUFFIX}"
-    if f"Velopack CLI {version}," not in subprocess.check_output([tool, "--help"], text=True):
-        raise RuntimeError(f"Expected Velopack CLI {version}")
+    verify_vpk_version(subprocess.check_output([tool, "--help"], text=True), version)
     return tool
 
 
@@ -87,7 +92,6 @@ def stage(work: Path, version: str, binaries: Path) -> tuple[Path, list[str | Pa
         options = ["--noInst"]
     elif sys.platform == "win32":
         shutil.copy2(binaries / "desilt.exe", directory)
-        shutil.copy2(binaries / "desilt-cli.exe", directory)
         (directory / "rules").mkdir()
         for rule in WINDOWS_RULES:
             shutil.copy2(ROOT / rule, directory / rule)

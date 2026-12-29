@@ -10,7 +10,7 @@
 
 ## Selection of Winapp2 files
 
-Only ordinary cache directories at known browser profile locations are eligible for preselection. Selecting extra browser data requires separate consent even after Select all. Browser telemetry, browser crash reports, Windows Logs, Windows Temporary Files, Nuclear Dawn Cache, Microsoft NuGet Package Cache and rules with warnings require manual review. The CLI requires an explicit `--rule` when confirming browser, warned, high-risk and Winapp3 rules.
+Only ordinary cache directories at known browser profile locations are eligible for preselection. Selecting extra browser data requires separate consent even after Select all. Browser telemetry, browser crash reports, Windows Logs, Windows Temporary Files, Nuclear Dawn Cache, Microsoft NuGet Package Cache and rules with warnings require manual review.
 
 ## Linux and macOS
 
@@ -28,9 +28,9 @@ The 24 rules use Winapp2 syntax with a Desilt extension. Keep `DesiltFilter` wit
 * npx installations must have a recognized layout and pass a whole-tree check. Recent directory writes or file creation, modification or access within 90 days disqualify the installation. Windows may delay or omit access timestamps. An old timestamp does not prove a package is unused.
 
 * NuGet HTTP response files in recognized feeds, VS Code logs under timestamped sessions and incomplete rustup downloads with a digest name require 30 days without writes.
-* Project rules inspect only roots added in Preferences with Developer enabled. They require an appropriate project manifest, an old artifact directory and no recent activity recorded for root files or files inside the artifact for 90 days. A link, unreadable child, protected name or nested repository disqualifies the artifact. Python build and dist rules match only object files, bytecode and distribution archives. Review every path, especially environments and archives. The CLI receives no project paths from GUI settings.
+* Project rules inspect only roots added in Preferences with Developer enabled. They require an appropriate project manifest, an old artifact directory and no recent activity recorded for root files or files inside the artifact for 90 days. A link, unreadable child, protected name or nested repository disqualifies the artifact. Python build and dist rules match only object files, bytecode and distribution archives. Review every path, especially environments and archives.
 
-For a preview run `desilt-cli scan --rules rules/Developer.ini`. A confirmed CLI clean needs each developer rule named explicitly with `--rule`, even when a class is selected. Exit code 3 signals incomplete cleaning.
+To preview matches, enable Developer in Settings and select Scan. Review the file list for each rule before choosing what to clean.
 
 ## Managed caches
 

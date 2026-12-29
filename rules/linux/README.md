@@ -2,7 +2,7 @@
 
 Close the applications before cleaning. A browser or client may download resources again. Rebuilding thumbnails and compiling shaders can slow the next launch. Application rules start unchecked.
 
-Run `desilt-cli scan --files --base applications` on Linux to inspect the bundled paths. To check the working copy before rebuilding, run `desilt-cli scan --files --rules rules/linux/Applications.ini` from the repository root.
+Enable the application rules in Settings, select Scan and inspect the file list. To check a working copy before rebuilding, start Desilt with `--rules rules/linux/Applications.ini` from the repository root.
 
 ## Checking a path
 

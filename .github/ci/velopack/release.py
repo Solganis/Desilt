@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+from collections.abc import Iterable
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -80,10 +81,17 @@ def manifest(archive: ZipFile, channel: str, version: str) -> None:
             raise ValueError(f"Invalid {key} in {channel} manifest")
 
 
+def check_desktop_files(paths: Iterable[Path]) -> None:
+    for path in paths:
+        if path.name.casefold() in {"desilt-cli", "desilt-cli.exe"}:
+            raise ValueError(f"Unexpected CLI in desktop package: {path}")
+
+
 def check_archive(archive: ZipFile) -> None:
     entries = archive.namelist()
     if len(entries) != len(set(entries)) or archive.testzip() is not None:
         raise ValueError(f"Duplicate or corrupt entries in {archive.filename}")
+    check_desktop_files(Path(name) for name in entries)
 
 
 def verify_windows_setup(setup: Path, package: Path) -> None:
@@ -110,7 +118,9 @@ def verify_payload(folder: Path, channel: str, version: str, binaries: Path) -> 
                 subprocess.run(
                     [image.resolve(), "--appimage-extract"], cwd=directory, check=True, stdout=subprocess.DEVNULL
                 )
-                installed = Path(directory) / "squashfs-root/usr/bin"
+                extracted = Path(directory) / "squashfs-root"
+                check_desktop_files(extracted.rglob("*"))
+                installed = extracted / "usr/bin"
                 for name, source in files.items():
                     if sha256(installed / name) != sha256(source):
                         raise ValueError(f"Wrong {name} in AppImage")
@@ -119,7 +129,7 @@ def verify_payload(folder: Path, channel: str, version: str, binaries: Path) -> 
         if channel == "win":
             verify_windows_setup(folder / setup[0], folder / package)
             files.update({name: ROOT / name for name in WINDOWS_RULES})
-            files.update({name: binaries / name for name in ("desilt.exe", "desilt-cli.exe")})
+            files["desilt.exe"] = binaries / "desilt.exe"
             common = ["sq.version"]
             prefix = "current/"
         else:

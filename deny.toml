@@ -9,17 +9,6 @@ targets = [
 
 [advisories]
 yanked = "deny"
-ignore = [
-    { id = "RUSTSEC-2024-0388", reason = "derivative is unmaintained with no known flaw, a derive macro that velopack 1.2.161 runs at build time and velopack 1.3 drops" },
-    { id = "RUSTSEC-2026-0367", reason = "about ZipArchive::extract of zip 8, velopack 1.2 extracts entry by entry with code of its own and needs zip 8" },
-    { id = "RUSTSEC-2026-0368", reason = "about ZipArchive::extract of zip 8, velopack 1.2 extracts entry by entry with code of its own and needs zip 8" },
-    { id = "RUSTSEC-2026-0369", reason = "about ZipArchive::extract and ZipStreamReader::extract of zip 8, velopack 1.2 uses neither and needs zip 8" },
-    { id = "RUSTSEC-2026-0429", reason = "Velopack reads entries by index and never calls ZipArchive::extract" },
-    { id = "RUSTSEC-2026-0545", reason = "The zip AES decoder is disabled and banned below" },
-    { id = "RUSTSEC-2026-0546", reason = "Velopack does not call ZipArchive::extract to unpack symlinks" },
-    { id = "RUSTSEC-2026-0547", reason = "The legacy zip decoders are disabled and banned below" },
-    { id = "RUSTSEC-2026-0548", reason = "Velopack reads entries by index and never uses ZipStreamReader" },
-]
 
 [licenses]
 allow = [
@@ -27,7 +16,6 @@ allow = [
     "MIT",
     "Apache-2.0",
     "Unicode-3.0",
-    "BSL-1.0",
     "ISC",
     "Zlib",
     "OFL-1.1",
@@ -42,10 +30,13 @@ multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
 # CI checks the dependency kind separately because wrappers cannot distinguish dev-dependencies.
-deny = [{ crate = "zip@8", wrappers = ["velopack", "desilt-gui"], reason = "Only Velopack and the GUI test package writer may use zip 8" }]
+deny = [
+    { crate = "zip:<9.0.5", reason = "Earlier versions are affected by RustSec archive handling advisories" },
+    { crate = "zip:>=9.0.5", wrappers = ["velopack", "desilt-gui"], reason = "Only Velopack and the GUI test package writer may use zip" },
+]
 
 [[bans.features]]
-crate = "zip@8"
+crate = "zip"
 deny = ["aes-crypto", "legacy-zip"]
 
 [sources]

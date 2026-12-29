@@ -5,10 +5,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from pack import APP_ID, LICENSES, ROOT
-from release import CHANNELS, assemble, assets, verify_payload, verify_windows_setup, version_for
+from pack import APP_ID, LICENSES, ROOT, stage, verify_vpk_version
+from release import CHANNELS, assemble, assets, check_archive, verify_payload, verify_windows_setup, version_for
 
 
 class ReleaseTests(unittest.TestCase):
@@ -35,6 +36,34 @@ class ReleaseTests(unittest.TestCase):
                 "SHA256": hashlib.sha256(content).hexdigest().upper(),
             }
             (folder / feed).write_text(json.dumps({"Assets": [record]}), encoding="utf-8")
+
+    def test_cli_version_must_match_the_full_sdk_version(self) -> None:
+        version = "1.3.39-g8d2844f"
+        verify_vpk_version("  Velopack CLI 1.2.161, for distributing applications.", "1.2.161")
+        banner = f"Description:\n  Velopack CLI {version} (prerelease), for distributing applications."
+        verify_vpk_version(banner, version)
+        for wrong in ("1.3.39", "1.3.39-g8d2844", "1.3.39-g8d2844e"):
+            with self.subTest(version=wrong), self.assertRaises(RuntimeError):
+                verify_vpk_version(banner, wrong)
+        with self.assertRaises(RuntimeError):
+            verify_vpk_version(banner.replace(".", "x"), version)
+
+    def test_windows_staging_leaves_the_cli_in_the_build_directory(self) -> None:
+        (self.root / "desilt.exe").write_bytes(b"desktop")
+        (self.root / "desilt-cli.exe").write_bytes(b"developer tool")
+        with patch("pack.sys.platform", "win32"):
+            directory, _ = stage(self.root, self.version, self.root)
+        self.assertEqual((directory / "desilt.exe").read_bytes(), b"desktop")
+        self.assertFalse((directory / "desilt-cli.exe").exists())
+        self.assertTrue((self.root / "desilt-cli.exe").exists())
+
+    def test_desktop_archives_reject_an_embedded_cli(self) -> None:
+        for entry in ("lib/app/desilt-cli.exe", "current/Desilt-CLI.exe", "Desilt.app/Contents/MacOS/desilt-cli"):
+            with self.subTest(entry=entry):
+                with ZipFile(self.root / "desktop.zip", "w") as archive:
+                    archive.writestr(entry, b"developer tool")
+                with ZipFile(self.root / "desktop.zip") as archive, self.assertRaisesRegex(ValueError, "Unexpected CLI"):
+                    check_archive(archive)
 
     def test_matching_tag_or_main_only(self) -> None:
         self.assertEqual(version_for(f"refs/tags/v{self.version}"), self.version)
@@ -85,20 +114,48 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different update"):
             verify_windows_setup(setup, package)
 
+    def write_linux_package(self, channel: str, arch: str) -> None:
+        _, package, _ = assets(channel, self.version)
+        with ZipFile(self.root / package, "w") as bundle:
+            bundle.writestr(f"lib/app/{APP_ID}.AppImage", b"original")
+            bundle.writestr(
+                f"{APP_ID}.nuspec",
+                f"<package><metadata><id>{APP_ID}</id><version>{self.version}</version><channel>{channel}</channel>"
+                f"<os>linux</os><machineArchitecture>{arch}</machineArchitecture>"
+                "<mainExe>desilt</mainExe></metadata></package>",
+            )
+
     def test_wrong_architecture_or_appimage(self) -> None:
         channel = "linux-arm64"
-        _, package, image = assets(channel, self.version)
+        _, _, image = assets(channel, self.version)
         (self.root / image).write_bytes(b"modified")
         for arch, reason in (("x64", "machineArchitecture"), ("arm64", "differs")):
-            with ZipFile(self.root / package, "w") as bundle:
-                bundle.writestr(f"lib/app/{APP_ID}.AppImage", b"original")
-                bundle.writestr(
-                    f"{APP_ID}.nuspec",
-                    f"<package><metadata><id>{APP_ID}</id><version>{self.version}</version><channel>{channel}</channel>"
-                    f"<os>linux</os><machineArchitecture>{arch}</machineArchitecture>"
-                    "<mainExe>desilt</mainExe></metadata></package>",
-                )
+            self.write_linux_package(channel, arch)
             with self.subTest(arch=arch), self.assertRaisesRegex(ValueError, reason):
+                verify_payload(self.root, channel, self.version, self.root)
+
+    def test_appimage_rejects_the_cli_outside_usr_bin(self) -> None:
+        channel = "linux-x64"
+        _, _, image = assets(channel, self.version)
+        (self.root / image).write_bytes(b"original")
+        (self.root / "desilt").write_bytes(b"desktop")
+        self.write_linux_package(channel, "x64")
+
+        def extract(*args, cwd: str, **kwargs) -> None:
+            usr = Path(cwd) / "squashfs-root/usr"
+            installed = usr / "bin"
+            installed.mkdir(parents=True)
+            for source in [self.root / "desilt", *(ROOT / name for name in LICENSES)]:
+                (installed / source.name).write_bytes(source.read_bytes())
+            if include_cli:
+                (usr / "lib").mkdir()
+                (usr / "lib/Desilt-CLI").write_bytes(b"developer tool")
+
+        with patch("release.subprocess.run", side_effect=extract):
+            include_cli = False
+            verify_payload(self.root, channel, self.version, self.root)
+            include_cli = True
+            with self.assertRaisesRegex(ValueError, "Unexpected CLI"):
                 verify_payload(self.root, channel, self.version, self.root)
 
     def test_matching_mac_archives_must_also_match_the_built_program(self) -> None:

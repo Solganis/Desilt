@@ -6,21 +6,19 @@ Use [GitHub Issues](https://github.com/Solganis/Desilt/issues) for bugs and feat
 
 [Solganis](https://github.com/Solganis) is the sole maintainer. Contributors propose changes through issues and pull requests. The maintainer reviews proposals, decides scope and acceptance, handles private security reports and prepares releases. If a decision needs another look, add new evidence to the original discussion. The [code of conduct](CODE_OF_CONDUCT.md) applies throughout.
 
-Desilt earned the [OpenSSF Best Practices Passing badge](https://www.bestpractices.dev/en/projects/19017). The public assessment links to the evidence for each practice.
-
 ## Roadmap for 2027
 
 The priorities for the next year are reliable cleanup and recovery on Windows, Linux and macOS, broader application and Developer rules, and lower memory use during large scans. Changes to rules should preserve user exclusions and keep sensitive choices explicit. Advertising, telemetry and mandatory background services are outside the plan.
 
 ## Architecture
 
-The [desktop app](crates/gui) and [command line](crates/cli) share the [core](crates/core) for parsing rules, resolving paths, scanning, recording cleanup and handling files. The GUI keeps user preferences and scan selections. The CLI makes its own selection on each invocation. The core uses native filesystem handles on Windows and descriptor-relative operations on Unix.
+The [desktop app](crates/gui) keeps user preferences and scan selections. The [core](crates/core) parses rules, resolves paths, scans files and records cleanup operations. It uses native filesystem handles on Windows and descriptor-relative operations on Unix. Developers can build [desilt-cli](crates/cli) from source to test the core. Release packages include only the desktop app.
 
 The [rule updater](crates/update) downloads rule data. The [application updater](crates/gui/src/program.rs) uses Velopack to check and install compatible application packages. The two update settings are independent. See [security boundaries](SECURITY.md#security-boundaries).
 
 ## Small contributions
 
-Good first tasks include checking one translated dialog at a narrow window size, adding a parser test for a skipped rule or verifying a command example in the [user guide](USAGE.md). Include the steps and result in the pull request.
+Good first tasks include checking one translated dialog at a narrow window size, adding a parser test for a skipped rule or verifying a [startup option](USAGE.md#startup-options). Include the steps and result in the pull request.
 
 ## Build
 

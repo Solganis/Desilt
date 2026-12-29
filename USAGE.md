@@ -2,14 +2,13 @@
 
 ## Install and start
 
-Desilt 1.0.0 is in development. To try it now, clone [the repository](https://github.com/Solganis/Desilt), install the [build prerequisites](CONTRIBUTING.md#build) and run the following commands from the checkout.
+Desilt 1.0.0 is in development. To try it now, clone [the repository](https://github.com/Solganis/Desilt), install the [build prerequisites](CONTRIBUTING.md#build) and run this command from the checkout.
 
 ```sh
-cargo build --release --locked --workspace
 cargo run --release --locked -p desilt-gui
 ```
 
-The executables are in `target/release`. For future binary downloads use [GitHub Releases](https://github.com/Solganis/Desilt/releases). Match your operating system and CPU. Check the file against the SHA-256 in `SHA256SUMS` before opening it.
+Cargo builds the desktop app in `target/release` and starts it. For future binary downloads use [GitHub Releases](https://github.com/Solganis/Desilt/releases). Match your operating system and CPU. Check the file against the SHA-256 in `SHA256SUMS` before opening it.
 
 | Platform | Package | Start |
 | --- | --- | --- |
@@ -28,33 +27,14 @@ Permanent deletion cannot be undone in Desilt. Keep a separate backup of importa
 
 Automatic checks for rule and application updates are off by default. Review [rule sources and Developer operations](rules/README.md) before enabling them. Only load rules from sources you trust. Actions through external tools require a separate confirmation and do not use Desilt Trash.
 
-## Command line
+## Startup options
 
-The GUI accepts `--rules FILE` to replace the enabled bases and `--own-rules FILE` to add or override rules. `--smoke [FRAMES]` runs a timed scan and exits. Use `--help` or `--version` for command help or the build version.
+You can pass these options to the Desilt desktop app. When running from source, put them after `cargo run --release --locked -p desilt-gui --`.
 
-The separate `desilt-cli` executable uses its own selection. GUI exclusions and Desilt Trash do not apply. Run these read-only examples from a Windows checkout. On Linux and macOS, use `scan --base system --files` for the built-in rules.
-
-```sh
-cargo run --locked -p desilt-cli -- rules check rules/Winapp2.ini
-cargo run --locked -p desilt-cli -- scan --rules rules/Winapp2.ini --class junk --files
-```
-
-| Command | Result |
+| Option | Effect |
 | --- | --- |
-| `rules check FILE` | Reports parsed rules and diagnostics for INI or CleanerML XML without scanning |
-| `scan` | Lists matches and totals without deleting anything |
-| `clean` | Requires at least one `--rule` or `--class`. Previews results unless `--confirm` is present |
-
-Both `scan` and `clean` support the following options.
-
-| Option | Meaning |
-| --- | --- |
-| `--rules FILE` | Select an INI base. Required on Windows. Repeat for multiple bases, with earlier names taking precedence |
-| `--base NAME` | Linux and macOS only. Choose `system` (default), `applications` or `developer` instead of `--rules` |
-| `--own-rules FILE` | Add or override rules from INI or supported CleanerML XML |
-| `--rule NAME`, `--class CLASS`, `--except NAME` | Include rules by name or class, then exclude named rules. Each option can be repeated. Classes are `junk`, `personal` and `unsorted` |
-| `--files` | Include individual file paths and sizes |
-
-Only `clean` accepts `--confirm` for permanent deletion and `--journal FILE` for a new log file. Confirmed cleanup evaluates current files again. Name each sensitive, Developer, Winapp3 or CleanerML rule individually. Read the report for skipped paths or failures.
-
-Reports go to standard output. Errors go to standard error. Exit codes are 0 for success, 1 for a command failure, 2 for invalid arguments and 3 for partial cleanup.
+| `--rules FILE` | Use one INI file in place of the rule bases enabled in Settings |
+| `--own-rules FILE` | Add rules from an INI or CleanerML XML file and replace rules with matching names |
+| `--smoke [FRAMES]` | Scan immediately, scroll through the largest rule, print timings and exit. The default is 240 frames |
+| `--help` | Show the available options |
+| `--version` | Show the app version |
