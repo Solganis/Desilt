@@ -28,6 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo fmt --all --check
+      - run: cargo fmt --manifest-path fuzz/Cargo.toml --all --check
       - name: Test release packaging and reporting offline
         run: python3 -m unittest discover -s .github/ci/velopack
 

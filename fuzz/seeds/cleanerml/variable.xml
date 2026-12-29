@@ -1,0 +1,7 @@
+<cleaner id="browser">
+  <var name="profile"><value>~/Browser/Profile</value></var>
+  <option id="cache">
+    <label>Кеш</label>
+    <action command="delete" search="walk.files" path="$$profile$$/Cache/"/>
+  </option>
+</cleaner>

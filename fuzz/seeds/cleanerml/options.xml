@@ -1,0 +1,8 @@
+<cleaner id="editor">
+  <option id="cache">
+    <action command="delete" search="glob" path="~/Editor/Cache/*.tmp"/>
+  </option>
+  <option id="other">
+    <action command="unsupported" search="file" path="~/Editor/state"/>
+  </option>
+</cleaner>

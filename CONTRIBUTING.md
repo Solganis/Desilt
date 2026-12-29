@@ -42,6 +42,25 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo nextest run --workspace --locked
 ```
 
+## Rule import tests
+
+The [Fuzz workflow](.github/workflows/fuzz.yml) checks Winapp2 diagnostics and CleanerML import decisions in memory. It runs weekly for five minutes per format or manually for one minute per format. Each run starts with the examples in `fuzz/seeds` and reuses the previous successful corpus when available.
+
+For a short run on Linux x64, use the project Rust toolchain and a C++ compiler.
+
+```sh
+cargo install cargo-fuzz --version 0.13.2 --locked
+cargo fetch --manifest-path fuzz/Cargo.toml --locked
+for target in winapp2 cleanerml; do
+    mkdir -p "fuzz/corpus/$target"
+    cargo fuzz run --dev --sanitizer none --target x86_64-unknown-linux-gnu \
+        "$target" "fuzz/corpus/$target" "fuzz/seeds/$target" -- \
+        -dict="fuzz/$target.dict" -max_len=4096 -runs=2048 -seed=12345
+done
+```
+
+To replay a failing input, pass its path in place of the two corpus directories. Add a focused regression test to `desilt-core` when fixing a mismatch.
+
 ## Review
 
 Open a focused pull request against `main`. Describe the change, the platforms you tested, and the results. Update the user guide when behavior changes. The maintainer reviews the diff, reproduction steps, tests, documentation and [CI results](.github/workflows/ci.yml), including line and function coverage. For cleanup changes, demonstrate what stays on disk as well as what is removed. Address unresolved safety concerns and failing checks before acceptance. The maintainer can also push changes directly to `main`.
