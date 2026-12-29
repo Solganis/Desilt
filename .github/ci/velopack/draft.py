@@ -11,7 +11,7 @@ from pathlib import Path
 
 import reports
 from pack import sha256
-from release import OUTPUT, STABLE
+from release import OUTPUT, STABLE, requested_version
 
 RELEASES = f"repos/{reports.REPO}/releases"
 SIGNATURES = OUTPUT.parent / "signatures"
@@ -103,7 +103,7 @@ def verify_provenance(hashes: dict[str, str]) -> None:
         "--signer-workflow",
         f"{reports.REPO}/.github/workflows/release.yml",
         "--source-ref",
-        "refs/heads/main",
+        os.environ["GITHUB_REF"],
         "--source-digest",
         os.environ["GITHUB_SHA"],
         "--format",
@@ -122,10 +122,12 @@ def verify_provenance(hashes: dict[str, str]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("create", "verify", "attach", "report"))
+    parser.add_argument("command", choices=("create", "verify", "attach", "report", "check-signatures"))
     command = parser.parse_args().command
-    tag = "v" + os.environ["RELEASE_VERSION"]
-    if os.environ["GITHUB_REPOSITORY"] != reports.REPO or not re.fullmatch(rf"v{STABLE}-rc\.[1-9][0-9]*", tag):
+    tag = "v" + requested_version(os.environ["GITHUB_REF"], os.environ.get("RELEASE_VERSION", ""))
+    if os.environ["GITHUB_REPOSITORY"] != reports.REPO:
+        raise ValueError("Expected the Desilt repository")
+    if command != "check-signatures" and not re.fullmatch(rf"v{STABLE}-rc\.[1-9][0-9]*", tag):
         raise ValueError("Expected a Desilt release candidate")
     if not re.fullmatch("[a-f0-9]{40}", os.environ["GITHUB_SHA"]):
         raise ValueError("Expected a full commit SHA")
@@ -133,10 +135,13 @@ def main() -> None:
     hashes = {name: sha256(path) for name, path in paths.items()}
     downloads = reports.candidate_hashes(OUTPUT, tag, hashes)
     signatures = {}
-    if command in ("attach", "report") or (command == "verify" and SIGNATURES.exists()):
+    if command in ("attach", "report", "check-signatures") or (command == "verify" and SIGNATURES.exists()):
         sboms = [name for name in paths if name.endswith(".sbom.cdx.json")]
         bundles = {f"{name}.sigstore.json" for name in [*downloads, *sboms, "SHA256SUMS"]}
         signatures = files(SIGNATURES, bundles | {PROVENANCE, ENVELOPE})
+    if command == "check-signatures":
+        verify_provenance(hashes)
+        return
     release_id = create(tag) if command == "create" else int(os.environ["RELEASE_ID"])
     endpoint = f"{RELEASES}/{release_id}"
     if command == "attach":
@@ -177,7 +182,15 @@ def main() -> None:
             if latest["body"] != info["body"]:
                 raise ValueError("Draft edited while preparing the report")
             command_line = ["gh", "api", endpoint, "--method", "PATCH", "--input", "-"]
-            updated = json.loads(subprocess.check_output(command_line, input=json.dumps({"body": body}).encode()))
+            # A body-only update can reset an unpublished tag to untagged-<id>.
+            payload = {
+                "tag_name": tag,
+                "target_commitish": latest["target_commitish"],
+                "draft": True,
+                "prerelease": True,
+                "body": body,
+            }
+            updated = json.loads(subprocess.check_output(command_line, input=json.dumps(payload).encode()))
             check(updated, release_id, tag, hashes)
             if updated["body"] != body:
                 raise ValueError("GitHub returned a different report")

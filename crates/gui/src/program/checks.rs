@@ -303,7 +303,14 @@ fn a_dead_worker_leaves_a_retryable_status_and_progress_is_bounded() {
     let folder = TempDir::new().unwrap();
     let mut program = offered(folder.path());
     let context = Context::default();
-    program.phase = Phase::Checking(Job::start(context.clone(), || panic!("test failure")));
+    let (release_check, hold_check) = mpsc::channel::<()>();
+    program.phase = Phase::Checking(Job::start(context.clone(), move || {
+        hold_check.recv_timeout(Duration::from_secs(10)).unwrap();
+        panic!("test failure")
+    }));
+    program.poll(&context, true);
+    assert!(matches!(program.phase(), Phase::Checking(_)));
+    release_check.send(()).unwrap();
     finish(&mut program, true);
     assert!(matches!(program.phase(), Phase::Failed(Failure::Check)));
     let (sender, progress) = mpsc::channel();

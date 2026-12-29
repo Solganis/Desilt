@@ -157,6 +157,15 @@ def verify_windows_setup(setup: Path, package: Path) -> None:
             raise ValueError("Setup contains a different update")
 
 
+def verify_windows_launchers(portable: ZipFile, bundle: ZipFile) -> None:
+    portable.getinfo(".portable")
+    for name, packaged in (("Desilt.exe", "Desilt_ExecutionStub.exe"), ("Update.exe", "Squirrel.exe")):
+        if not portable.getinfo(name).file_size or payload_sha256(portable, name) != payload_sha256(
+            bundle, f"lib/app/{packaged}"
+        ):
+            raise ValueError(f"Portable {name} differs from the full update")
+
+
 def verify_payload(folder: Path, channel: str, version: str, binaries: Path) -> None:
     _, package, initial, *setup = assets(channel, version)
     files = {Path(name).name: ROOT / name for name in LICENSES}
@@ -200,8 +209,7 @@ def verify_payload(folder: Path, channel: str, version: str, binaries: Path) -> 
         with ZipFile(folder / initial) as portable:
             check_archive(portable)
             if channel == "win":
-                for name in ("Desilt.exe", "Update.exe", ".portable"):
-                    portable.getinfo(name)
+                verify_windows_launchers(portable, bundle)
             for name in [*common, *files]:
                 digest = payload_sha256(bundle, f"lib/app/{name}")
                 if (

@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from pack import APP_ID, LICENSES, ROOT, stage, verify_vpk_version
+from pack import APP_ID, LICENSES, ROOT, WINDOWS_RULES, stage, verify_vpk_version
 from release import (
     CHANNELS,
     assemble,
@@ -227,6 +227,38 @@ class ReleaseTests(unittest.TestCase):
         package.write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "different update"):
             verify_windows_setup(setup, package)
+
+    def test_windows_portable_helpers_match_the_full_update(self) -> None:
+        _, package, portable, setup = assets("win", self.version)
+        (self.root / "desilt.exe").write_bytes(b"application")
+        files = {Path(name).name: (ROOT / name).read_bytes() for name in LICENSES}
+        files.update({name: (ROOT / name).read_bytes() for name in WINDOWS_RULES})
+        files.update({"desilt.exe": b"application", "sq.version": b"version"})
+        with ZipFile(self.root / package, "w") as bundle:
+            bundle.writestr(
+                f"{APP_ID}.nuspec",
+                f"<package><metadata><id>{APP_ID}</id><version>{self.version}</version><channel>win</channel>"
+                "<os>win</os><machineArchitecture>x64</machineArchitecture>"
+                "<mainExe>desilt.exe</mainExe></metadata></package>",
+            )
+            bundle.writestr("lib/app/Desilt_ExecutionStub.exe", b"start")
+            bundle.writestr("lib/app/Squirrel.exe", b"apply")
+            for name, data in files.items():
+                bundle.writestr(f"lib/app/{name}", data)
+        (self.root / setup).write_bytes(b"MZ-stub" + (self.root / package).read_bytes())
+        for changed in (None, "Desilt.exe", "Update.exe"):
+            with self.subTest(changed=changed):
+                with ZipFile(self.root / portable, "w") as archive:
+                    archive.writestr(".portable", b"")
+                    for name, data in files.items():
+                        archive.writestr(f"current/{name}", data)
+                    for name, data in (("Desilt.exe", b"start"), ("Update.exe", b"apply")):
+                        archive.writestr(name, b"other" if name == changed else data)
+                if changed is None:
+                    verify_payload(self.root, "win", self.version, self.root)
+                else:
+                    with self.assertRaisesRegex(ValueError, f"Portable {changed} differs"):
+                        verify_payload(self.root, "win", self.version, self.root)
 
     def write_linux_package(self, channel: str, arch: str) -> None:
         _, package, _ = assets(channel, self.version)

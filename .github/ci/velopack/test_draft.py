@@ -32,6 +32,7 @@ class DraftTests(unittest.TestCase):
             patch.dict(
                 os.environ,
                 RELEASE_VERSION=TAG[1:],
+                GITHUB_REF="refs/heads/main",
                 GITHUB_SHA=SHA,
                 RELEASE_ID="42",
                 GITHUB_REPOSITORY=reports.REPO,
@@ -39,21 +40,25 @@ class DraftTests(unittest.TestCase):
                 VT_REPORT=str(self.report),
             )
         )
+        self.enterContext(patch("release.workspace_version", return_value="1.0.0"))
+        self.info: dict = {"id": 42, "assets": [], "published_at": None}
+        self.stored = {}
+        self.tags = b""
+        self.gh = self.enterContext(patch("draft.subprocess.run", side_effect=self.github))
+        self.distribution(TAG)
+
+    def distribution(self, tag: str) -> None:
         self.hashes = {}
-        for name in reports.release_files(TAG):
+        for name in reports.release_files(tag):
             data = name.encode()
             (self.directory / name).write_bytes(data)
             self.hashes[name] = hashlib.sha256(data).hexdigest()
         lines = [f"{digest}  {name}\n" for name, digest in self.hashes.items()]
         (self.directory / "SHA256SUMS").write_text("".join(lines), encoding="ascii")
-        self.info: dict = {"id": 42, "assets": [], "published_at": None}
-        self.stored = {}
-        self.tags = b""
         self.subjects = [
             {"name": path.name, "digest": {"sha256": hashlib.sha256(path.read_bytes()).hexdigest()}}
             for path in self.directory.iterdir()
         ]
-        self.gh = self.enterContext(patch("draft.subprocess.run", side_effect=self.github))
 
     def github(self, command, *, stdout=None, input=None, check=True, **kwargs):
         self.assertTrue(check)
@@ -63,7 +68,7 @@ class DraftTests(unittest.TestCase):
             self.assertEqual(options["--bundle"], self.signatures / draft.PROVENANCE)
             self.assertEqual(options["--repo"], reports.REPO)
             self.assertEqual(options["--source-digest"], SHA)
-            self.assertEqual(options["--source-ref"], "refs/heads/main")
+            self.assertEqual(options["--source-ref"], os.environ["GITHUB_REF"])
             self.assertEqual(options["--signer-workflow"], f"{reports.REPO}/.github/workflows/release.yml")
             envelope = json.loads(options["--bundle"].read_bytes())["dsseEnvelope"]
             statement = json.loads(base64.b64decode(envelope["payload"]))
@@ -84,7 +89,11 @@ class DraftTests(unittest.TestCase):
             else:
                 self.assertEqual(endpoint, release)
                 self.assertIn("PATCH", command)
-                self.assertEqual(set(payload), {"body"})
+                self.assertEqual(set(payload), {"body", "tag_name", "target_commitish", "draft", "prerelease"})
+                self.assertEqual(payload["tag_name"], TAG)
+                self.assertEqual(payload["target_commitish"], SHA)
+                self.assertIs(payload["draft"], True)
+                self.assertIs(payload["prerelease"], True)
             self.info.update(payload)
         elif endpoint.startswith(f"https://uploads.github.com/{release}/assets?name="):
             self.assertEqual(command[command.index("--method") + 1], "POST")
@@ -112,14 +121,17 @@ class DraftTests(unittest.TestCase):
 
     def stage(self) -> None:
         self.execute("create")
+        self.signatures_for(TAG)
+        scores = {self.hashes[name]: "0/62" for name in reports.downloads(TAG)}
+        self.report.write_text(json.dumps(scores), encoding="utf-8")
+
+    def signatures_for(self, tag: str) -> None:
         self.signatures.mkdir()
         sboms = [path.name for path in self.directory.glob("*.sbom.cdx.json")]
         self.assertEqual(len(sboms), 5)
-        for name in [*reports.downloads(TAG), *sboms, "SHA256SUMS"]:
+        for name in [*reports.downloads(tag), *sboms, "SHA256SUMS"]:
             (self.signatures / f"{name}.sigstore.json").write_bytes(name.encode())
         self.write_provenance(self.subjects)
-        scores = {self.hashes[name]: "0/62" for name in reports.downloads(TAG)}
-        self.report.write_text(json.dumps(scores), encoding="utf-8")
 
     def write_provenance(self, subjects: list[dict]) -> None:
         payload = base64.b64encode(json.dumps({"subject": subjects}).encode()).decode()
@@ -129,6 +141,7 @@ class DraftTests(unittest.TestCase):
 
     def test_upload_and_verify_draft_assets_and_download_table(self) -> None:
         self.stage()
+        self.execute("check-signatures")
         self.assertEqual(self.output.read_text(encoding="utf-8").strip(), "release_id=42")
         self.assertEqual(len(self.stored), 22)
         self.execute("attach")
@@ -138,6 +151,27 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(self.info["body"].count(f"/releases/download/{TAG}/"), 6)
         self.assertTrue(self.info["body"].endswith("Preview"))
         self.assertTrue(self.info["draft"])
+
+    def test_stable_verification_passes_the_source_ref_without_touching_releases(self) -> None:
+        for path in self.directory.iterdir():
+            path.unlink()
+        self.distribution("v1.0.0")
+        self.signatures_for("v1.0.0")
+        for ref in ("refs/heads/main", "refs/tags/v1.0.0"):
+            with self.subTest(ref=ref), patch.dict(os.environ, GITHUB_REF=ref, RELEASE_VERSION=""):
+                self.gh.reset_mock()
+                self.execute("check-signatures")
+                self.gh.assert_called_once()
+                self.assertEqual(self.gh.call_args.args[0][:3], ["gh", "attestation", "verify"])
+                for operation in ("create", "report", "attach"):
+                    with self.assertRaisesRegex(ValueError, "release candidate"):
+                        self.execute(operation)
+                self.gh.assert_called_once()
+        with (
+            patch.dict(os.environ, GITHUB_REF="refs/tags/v1.0.1", RELEASE_VERSION=""),
+            self.assertRaisesRegex(ValueError, r"matching v1\.0\.0 tag"),
+        ):
+            self.execute("check-signatures")
 
     def test_incomplete_or_mismatched_provenance_stops_before_attachment(self) -> None:
         self.stage()
@@ -173,6 +207,20 @@ class DraftTests(unittest.TestCase):
         with patch("reports.update_body", side_effect=edit_draft), self.assertRaisesRegex(ValueError, "Draft edited"):
             self.execute("report")
         self.assertEqual(self.info["body"], "Edited by the maintainer")
+
+    def test_report_fails_if_github_replaces_the_draft_tag(self) -> None:
+        self.stage()
+        self.execute("attach")
+
+        def reset_tag(command, **kwargs):
+            response = self.github(command, **kwargs)
+            if "PATCH" in command:
+                response.stdout = json.dumps(dict(self.info, tag_name="untagged-example")).encode()
+            return response
+
+        self.gh.side_effect = reset_tag
+        with self.assertRaisesRegex(ValueError, "original prerelease draft"):
+            self.execute("report")
 
     def test_changed_package_or_existing_draft_stops_before_post(self) -> None:
         self.tags = TAG.encode()
