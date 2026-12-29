@@ -103,6 +103,9 @@ jobs:
         run: cargo build --workspace --release --locked
       - name: Check versions and local paths in optimized binaries
         run: python .github/ci/check_build.py
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: cargo-cyclonedx@0.5.10
       - name: Package and compare installation and update contents
         env:
           CHANNEL: ${{ matrix.channel }}
@@ -171,12 +174,12 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.7
-      - name: Sign and verify the six downloads and checksums
+      - name: Sign and verify the six downloads, five SBOMs and checksums
         shell: bash
         run: |
           mkdir -p target/signatures
           identity="https://github.com/$GITHUB_WORKFLOW_REF"
-          for file in target/distribution/{*.zip,*.exe,*.AppImage,SHA256SUMS}; do
+          for file in target/distribution/{*.zip,*.exe,*.AppImage,*.sbom.cdx.json,SHA256SUMS}; do
             bundle="target/signatures/$(basename "$file").sigstore.json"
             cosign sign-blob --yes --bundle "$bundle" "$file"
             cosign verify-blob --bundle "$bundle" --certificate-identity "$identity" \
@@ -194,6 +197,7 @@ jobs:
           RELEASE_ID: ${{ steps.create.outputs.release_id }}
         run: |
           cp "$BUNDLE" target/signatures/provenance.sigstore.json
+          jq -ce '.dsseEnvelope' "$BUNDLE" > target/signatures/provenance.intoto.jsonl
           python3 .github/ci/velopack/draft.py attach
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

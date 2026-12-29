@@ -10,12 +10,14 @@ import tempfile
 from pathlib import Path
 
 import reports
-from release import OUTPUT, STABLE, sha256
+from pack import sha256
+from release import OUTPUT, STABLE
 
 RELEASES = f"repos/{reports.REPO}/releases"
 SIGNATURES = OUTPUT.parent / "signatures"
 PREVIEW = Path(__file__).with_name("preview.md")
 PROVENANCE = "provenance.sigstore.json"
+ENVELOPE = "provenance.intoto.jsonl"
 
 
 def files(directory: Path, expected: set[str]) -> dict[str, Path]:
@@ -108,6 +110,10 @@ def verify_provenance(hashes: dict[str, str]) -> None:
         "json",
     ]
     (verified,) = json.loads(subprocess.check_output(command))
+    bundle = json.loads((SIGNATURES / PROVENANCE).read_bytes())
+    lines = (SIGNATURES / ENVELOPE).read_bytes().splitlines()
+    if len(lines) != 1 or json.loads(lines[0]) != bundle["dsseEnvelope"]:
+        raise ValueError("DSSE envelope differs from the verified provenance bundle")
     subjects = verified["verificationResult"]["statement"]["subject"]
     actual = {entry["name"]: entry["digest"]["sha256"] for entry in subjects}
     if len(subjects) != len(hashes) or actual != hashes:
@@ -128,8 +134,9 @@ def main() -> None:
     downloads = reports.candidate_hashes(OUTPUT, tag, hashes)
     signatures = {}
     if command in ("attach", "report") or (command == "verify" and SIGNATURES.exists()):
-        bundles = {f"{name}.sigstore.json" for name in [*downloads, "SHA256SUMS"]}
-        signatures = files(SIGNATURES, bundles | {PROVENANCE})
+        sboms = [name for name in paths if name.endswith(".sbom.cdx.json")]
+        bundles = {f"{name}.sigstore.json" for name in [*downloads, *sboms, "SHA256SUMS"]}
+        signatures = files(SIGNATURES, bundles | {PROVENANCE, ENVELOPE})
     release_id = create(tag) if command == "create" else int(os.environ["RELEASE_ID"])
     endpoint = f"{RELEASES}/{release_id}"
     if command == "attach":

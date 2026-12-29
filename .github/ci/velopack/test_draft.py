@@ -1,5 +1,6 @@
 """Exercise draft uploads and downloads with an in-memory GitHub CLI substitute."""
 
+import base64
 import hashlib
 import json
 import os
@@ -64,7 +65,9 @@ class DraftTests(unittest.TestCase):
             self.assertEqual(options["--source-digest"], SHA)
             self.assertEqual(options["--source-ref"], "refs/heads/main")
             self.assertEqual(options["--signer-workflow"], f"{reports.REPO}/.github/workflows/release.yml")
-            verified = [{"verificationResult": {"statement": {"subject": self.subjects}}}]
+            envelope = json.loads(options["--bundle"].read_bytes())["dsseEnvelope"]
+            statement = json.loads(base64.b64decode(envelope["payload"]))
+            verified = [{"verificationResult": {"statement": statement}}]
             return subprocess.CompletedProcess(command, 0, json.dumps(verified).encode())
         self.assertEqual(command[:2], ["gh", "api"])
         endpoint = command[2]
@@ -110,18 +113,26 @@ class DraftTests(unittest.TestCase):
     def stage(self) -> None:
         self.execute("create")
         self.signatures.mkdir()
-        for name in [*reports.downloads(TAG), "SHA256SUMS"]:
+        sboms = [path.name for path in self.directory.glob("*.sbom.cdx.json")]
+        self.assertEqual(len(sboms), 5)
+        for name in [*reports.downloads(TAG), *sboms, "SHA256SUMS"]:
             (self.signatures / f"{name}.sigstore.json").write_bytes(name.encode())
-        (self.signatures / draft.PROVENANCE).write_bytes(b"provenance")
+        self.write_provenance(self.subjects)
         scores = {self.hashes[name]: "0/62" for name in reports.downloads(TAG)}
         self.report.write_text(json.dumps(scores), encoding="utf-8")
+
+    def write_provenance(self, subjects: list[dict]) -> None:
+        payload = base64.b64encode(json.dumps({"subject": subjects}).encode()).decode()
+        envelope = {"payloadType": "application/vnd.in-toto+json", "payload": payload, "signatures": [{"sig": "YQ=="}]}
+        (self.signatures / draft.PROVENANCE).write_text(json.dumps({"dsseEnvelope": envelope}), encoding="utf-8")
+        (self.signatures / draft.ENVELOPE).write_text(json.dumps(envelope) + "\n", encoding="utf-8")
 
     def test_upload_and_verify_draft_assets_and_download_table(self) -> None:
         self.stage()
         self.assertEqual(self.output.read_text(encoding="utf-8").strip(), "release_id=42")
-        self.assertEqual(len(self.stored), 17)
+        self.assertEqual(len(self.stored), 22)
         self.execute("attach")
-        self.assertEqual(len(self.stored), 25)
+        self.assertEqual(len(self.stored), 36)
         self.execute("report")
         self.execute("verify")
         self.assertEqual(self.info["body"].count(f"/releases/download/{TAG}/"), 6)
@@ -133,13 +144,23 @@ class DraftTests(unittest.TestCase):
         original = self.subjects
         swapped = [dict(original[0], digest=original[1]["digest"]), *original[1:]]
         for subjects in (original[:-1], [*original, original[0]], swapped):
-            self.subjects = subjects
+            self.write_provenance(subjects)
             with self.assertRaisesRegex(ValueError, "Attested files"):
                 self.execute("attach")
         (self.signatures / draft.PROVENANCE).unlink()
         with self.assertRaisesRegex(ValueError, "Unexpected files"):
             self.execute("attach")
-        self.assertEqual(len(self.stored), 17)
+        self.assertEqual(len(self.stored), 22)
+
+    def test_changed_or_repeated_envelope_stops_before_attachment(self) -> None:
+        self.stage()
+        path = self.signatures / draft.ENVELOPE
+        original = path.read_bytes()
+        for data in (original.replace(b"YQ==", b"Yg=="), original * 2):
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "DSSE envelope"):
+                self.execute("attach")
+        self.assertEqual(len(self.stored), 22)
 
     def test_manual_edit_while_preparing_report_survives(self) -> None:
         self.stage()

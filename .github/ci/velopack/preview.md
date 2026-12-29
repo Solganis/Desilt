@@ -21,4 +21,12 @@ cosign verify-blob --bundle "$file.sigstore.json" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com "$file"
 ```
 
-You can verify `SHA256SUMS` the same way before comparing the checksums. The signatures are separate from native operating system code signing.
+Use the same command to verify `SHA256SUMS` or a platform's `.sbom.cdx.json` file. Each CycloneDX inventory lists the desktop app's Rust dependencies for that target and the SHA-256 of its executable. It excludes system libraries and the packaging tools. These signatures are separate from native operating system code signing.
+
+To verify build provenance, download `provenance.sigstore.json` and run this command with [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)
+
+```bash
+gh attestation verify "$file" --bundle provenance.sigstore.json \
+  --repo Solganis/Desilt --source-ref refs/heads/main \
+  --signer-workflow Solganis/Desilt/.github/workflows/release.yml
+```

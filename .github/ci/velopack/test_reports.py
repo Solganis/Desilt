@@ -143,6 +143,13 @@ class ReportTests(unittest.TestCase):
 
     def test_candidate_and_published_use_the_same_six_files(self) -> None:
         info = self.published_fixture()
+        self.assertEqual(
+            {name for name in release_files(TAG) if name.endswith(".sbom.cdx.json")},
+            {
+                f"Solganis.Desilt-{channel}.sbom.cdx.json"
+                for channel in ("win", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64")
+            },
+        )
         self.assertEqual(downloads(TAG), EXPECTED)
         expected = {name: hashlib.sha256(name.encode()).hexdigest() for name in EXPECTED}
         self.assertEqual(candidate_hashes(self.folder, TAG), expected)

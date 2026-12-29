@@ -7,7 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from release import CHANNELS, OUTPUT, STABLE, assets, requested_version, sha256
+from pack import sha256
+from release import CHANNELS, OUTPUT, STABLE, assets, channel_files, requested_version
 from virustotal import VirusTotal
 
 REPO = "Solganis/Desilt"
@@ -44,7 +45,7 @@ def published(tag: str) -> dict:
 
 def release_files(tag: str) -> set[str]:
     downloads(tag)
-    return {name for channel in CHANNELS for name in assets(channel, tag[1:])}
+    return {name for channel in CHANNELS for name in channel_files(channel, tag[1:])}
 
 
 def digests(info: dict) -> dict[str, str]:

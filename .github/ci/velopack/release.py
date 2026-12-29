@@ -14,6 +14,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+import sbom
 from pack import (
     APP_ID,
     CHANNEL,
@@ -23,11 +24,13 @@ from pack import (
     install_vpk,
     pack,
     payload_sha256,
+    sha256,
 )
 
 CHANNELS = ("win", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64")
 BINARIES = ROOT / "target/release"
 OUTPUT = ROOT / "target/distribution"
+NATIVE_DIGEST = "desilt.sha256"
 STABLE = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
@@ -94,9 +97,8 @@ def assets(channel: str, version: str) -> tuple[str, ...]:
     return feed, package, portable
 
 
-def sha256(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+def channel_files(channel: str, version: str) -> set[str]:
+    return {*assets(channel, version), sbom.filename(channel)}
 
 
 def verify_feed(folder: Path, channel: str, version: str) -> None:
@@ -219,6 +221,10 @@ def build(channel: str, version: str) -> None:
         verify_feed(folder, channel, version)
         verify_payload(folder, channel, version, BINARIES)
         OUTPUT.mkdir(parents=True)
+        binary = BINARIES / ("desilt.exe" if channel == "win" else "desilt")
+        # Only the native runner can extract and compare its own AppImage.
+        (OUTPUT / NATIVE_DIGEST).write_text(sha256(binary), encoding="ascii")
+        sbom.generate(channel, version, binary, OUTPUT / sbom.filename(channel))
         for name in assets(channel, version):
             shutil.copy2(folder / name, OUTPUT / name)
 
@@ -227,8 +233,8 @@ def assemble(source: Path, destination: Path, version: str) -> None:
     verified: list[Path] = []
     for channel in CHANNELS:
         folder = source / f"package-{channel}"
-        expected = set(assets(channel, version))
-        if {path.name for path in folder.iterdir()} != expected:
+        expected = channel_files(channel, version)
+        if {path.name for path in folder.iterdir()} != expected | {NATIVE_DIGEST}:
             raise ValueError(f"Unexpected asset set for {channel}")
         for name in expected:
             path = folder / name
@@ -236,6 +242,9 @@ def assemble(source: Path, destination: Path, version: str) -> None:
                 raise ValueError(f"Invalid asset {name}")
             verified.append(path)
         verify_feed(folder, channel, version)
+        sbom.verify(
+            folder / sbom.filename(channel), channel, version, (folder / NATIVE_DIGEST).read_text(encoding="ascii")
+        )
     destination.mkdir(parents=True)
     with (destination / "SHA256SUMS").open("x", encoding="ascii", newline="\n") as checksums:
         for asset in sorted(verified, key=lambda path: path.name):

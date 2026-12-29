@@ -29,6 +29,11 @@ LICENSES = ("LICENSE", "NOTICE", "crates/gui/assets/LICENSE-APACHE.txt")
 WINDOWS_RULES = ("rules/Winapp2.ini", "rules/Developer.ini")
 
 
+def sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def payload_sha256(archive: ZipFile, name: str) -> str:
     checksum = hashlib.sha256()
     with archive.open(name) as stream:

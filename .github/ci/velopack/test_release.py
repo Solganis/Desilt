@@ -23,6 +23,7 @@ from release import (
     verify_windows_setup,
     version_for,
 )
+from test_sbom import inventory
 
 
 class ReleaseTests(unittest.TestCase):
@@ -38,6 +39,10 @@ class ReleaseTests(unittest.TestCase):
             feed, package, *downloads = assets(channel, self.version)
             content = package.encode()
             (folder / package).write_bytes(content)
+            (folder / "desilt.sha256").write_text(hashlib.sha256(channel.encode()).hexdigest(), encoding="ascii")
+            (folder / f"{APP_ID}-{channel}.sbom.cdx.json").write_text(
+                json.dumps(inventory(channel, self.version)), encoding="utf-8"
+            )
             for download in downloads:
                 (folder / download).write_text(download, encoding="utf-8")
             record = {
@@ -124,7 +129,10 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(output.read_text(encoding="utf-8"), f"version={candidate}\n")
         self.version = candidate
         self.packages(self.root / "target/packages")
-        with patch("sys.argv", ["release.py", "assemble"]), patch("release.OUTPUT", self.output):
+        with (
+            patch("sys.argv", ["release.py", "assemble"]),
+            patch("release.OUTPUT", self.output),
+        ):
             main()
         self.assertTrue((self.output / f"{APP_ID}-{candidate}-full.nupkg").is_file())
         for path in (manifest, lock):
@@ -158,13 +166,38 @@ class ReleaseTests(unittest.TestCase):
         checksums = (self.output / "SHA256SUMS").read_bytes()
         self.assertNotIn(b"\r", checksums)
         rows = checksums.decode("ascii").splitlines()
-        self.assertEqual(len(rows), 16)
+        self.assertEqual(len(rows), 21)
         for row in rows:
             digest, name = row.split("  ")
             self.assertEqual(hashlib.sha256((self.output / name).read_bytes()).hexdigest(), digest)
         self.assertTrue((self.output / f"Solganis.Desilt-{self.version}-full.nupkg").exists())
         self.assertTrue((self.output / "Solganis.Desilt-linux-arm64.AppImage").exists())
         self.assertTrue((self.output / "Solganis.Desilt-osx-x64-Portable.zip").exists())
+
+    def test_missing_sbom(self) -> None:
+        self.packages()
+        (self.root / "package-win/Solganis.Desilt-win.sbom.cdx.json").unlink()
+        with self.assertRaisesRegex(ValueError, "asset set"):
+            assemble(self.root, self.output, self.version)
+        self.assertFalse(self.output.exists())
+
+    def test_sbom_from_another_architecture(self) -> None:
+        self.packages()
+        other = self.root / "package-osx-x64/Solganis.Desilt-osx-x64.sbom.cdx.json"
+        (self.root / "package-osx-arm64/Solganis.Desilt-osx-arm64.sbom.cdx.json").write_bytes(other.read_bytes())
+        with self.assertRaisesRegex(ValueError, "SBOM"):
+            assemble(self.root, self.output, self.version)
+        self.assertFalse(self.output.exists())
+
+    def test_sbom_must_describe_the_verified_executable(self) -> None:
+        self.packages()
+        path = self.root / "package-win/Solganis.Desilt-win.sbom.cdx.json"
+        document = json.loads(path.read_bytes())
+        document["metadata"]["component"]["components"][0]["hashes"][0]["content"] = "0" * 64
+        path.write_text(json.dumps(document), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "SBOM"):
+            assemble(self.root, self.output, self.version)
+        self.assertFalse(self.output.exists())
 
     def test_missing_download(self) -> None:
         self.packages()
