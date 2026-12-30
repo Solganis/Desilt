@@ -141,7 +141,14 @@ class ReportTests(unittest.TestCase):
         ]
         return {"tag_name": TAG, "assets": assets, "id": 42, "body": "My notes"}
 
-    def test_candidate_and_published_use_the_same_six_files(self) -> None:
+    def assert_report_link(self, row: str, digest: str, verdict: str) -> None:
+        flagged, total = verdict.split("/")
+        color = "brightgreen" if flagged == "0" else "orange"
+        badge = f"https://img.shields.io/badge/-{flagged}%2F{total}-{color}?"
+        self.assertIn(f"[![VirusTotal {verdict}]({badge}", row)
+        self.assertIn(f")](https://www.virustotal.com/gui/file/{digest}/detection)", row)
+
+    def test_candidate_summary_and_preview_use_the_same_six_files(self) -> None:
         info = self.published_fixture()
         self.assertEqual(
             {name for name in release_files(TAG) if name.endswith(".sbom.cdx.json")},
@@ -155,22 +162,73 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(candidate_hashes(self.folder, TAG), expected)
         self.assertEqual(candidate_hashes(self.folder, TAG, digests(info)), expected)
         scores = {digest: f"{index}/62" for index, digest in enumerate(expected.values())}
-        for candidate in (False, True):
-            body = table(TAG, expected, scores, candidate=candidate)
+        for tag, candidate in ((TAG, True), (TAG + "-rc.1", False)):
+            body = table(tag, expected, scores, candidate=candidate)
+            header = "| Platform | Download | VirusTotal |"
+            self.assertEqual(body.count("## Downloads"), 1)
+            self.assertEqual(body.count(header), 1)
+            lines = body.splitlines()
+            first = lines.index(header) + 2
+            rows = lines[first : first + len(expected)]
+            self.assertTrue(all(row.startswith("| ") for row in rows))
             self.assertEqual(body.count("virustotal.com/gui/file/"), 6)
             for name, digest in expected.items():
                 platform, label = EXPECTED[name]
                 reference = (
                     name
                     if candidate
-                    else f"[**{label}**](https://github.com/Solganis/Desilt/releases/download/{TAG}/{name})"
+                    else f"[**{label}**](https://github.com/Solganis/Desilt/releases/download/{tag}/{name})"
                 )
-                (row,) = (line for line in body.splitlines() if reference in line)
+                (row,) = (line for line in rows if reference in line)
                 self.assertIn(f"| {platform} |", row)
-                self.assertIn(f"/{digest}/detection", row)
-                self.assertIn(f"VirusTotal {scores[digest]}]", row)
+                self.assert_report_link(row, digest, scores[digest])
             self.assertNotIn("nupkg", body)
             self.assertNotIn(".json", body)
+
+    def test_stable_downloads_match_each_platform_and_report(self) -> None:
+        self.published_fixture()
+        hashes = candidate_hashes(self.folder, TAG)
+        scores = {digest: f"{index}/62" for index, digest in enumerate(hashes.values())}
+        body = table(TAG, hashes, scores, candidate=False)
+        title, windows, linux, macos = body.split("### ")
+        self.assertEqual(title.strip(), "## Install")
+        for section, platform, instruction, filenames in (
+            (
+                windows,
+                "Windows",
+                "Run the installer or extract the ZIP and open `Desilt.exe`",
+                ("win-Setup.exe", "win-Portable.zip"),
+            ),
+            (
+                linux,
+                "Linux",
+                "Make the AppImage executable with `chmod +x` and run it",
+                ("linux-x64.AppImage", "linux-arm64.AppImage"),
+            ),
+            (
+                macos,
+                "macOS",
+                "Extract the ZIP, move `Desilt.app` to Applications and open it",
+                ("osx-arm64-Portable.zip", "osx-x64-Portable.zip"),
+            ),
+        ):
+            self.assertTrue(section.startswith(platform + "\n"))
+            self.assertTrue(section.rstrip().endswith(instruction))
+            header = "| Download | VirusTotal |\n| --- | :---: |\n"
+            self.assertEqual(section.count(header), 1)
+            rows = section.split(header)[1].split("\n\n")[0].splitlines()
+            for row, filename in zip(rows, filenames, strict=True):
+                name = f"Solganis.Desilt-{filename}"
+                platform_name, label = EXPECTED[name]
+                architecture = platform_name.removeprefix(platform + " ")
+                digest = hashes[name]
+                link = f"https://github.com/Solganis/Desilt/releases/download/{TAG}/{name}"
+                self.assertIn(f"[**{label} ({architecture})**]({link})", row)
+                self.assert_report_link(row, digest, scores[digest])
+        self.assertEqual(body.count("/releases/download/"), len(hashes))
+        self.assertEqual(body.count("/detection"), len(hashes))
+        self.assertNotIn("nupkg", body)
+        self.assertNotIn(".json", body)
 
     def test_preview_reports_cannot_modify_stable_releases(self) -> None:
         candidate = TAG + "-rc.1"

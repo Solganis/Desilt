@@ -18,12 +18,15 @@ from release import (
     assets,
     check_archive,
     main,
+    prepare,
     requested_version,
     verify_payload,
     verify_windows_setup,
     version_for,
+    workspace_version,
 )
 from test_sbom import inventory
+from test_update import next_patch, prepare_workspace
 
 
 class ReleaseTests(unittest.TestCase):
@@ -95,6 +98,32 @@ class ReleaseTests(unittest.TestCase):
         for ref in ["refs/tags/v0.0.0", "refs/heads/experimental"]:
             with self.subTest(ref=ref), self.assertRaises(ValueError):
                 version_for(ref)
+
+    def test_upgrade_uses_the_current_workspace_and_the_next_patch_in_an_isolated_copy(self) -> None:
+        work = self.root / "upgrade"
+        work.mkdir()
+        prepare_workspace(work)
+        self.assertEqual(workspace_version(work), self.version)
+        for name in ("Cargo.toml", "Cargo.lock"):
+            original = self.root / name
+            data = (work / name).read_bytes()
+            original.write_bytes(data)
+            self.addCleanup(lambda path=original, expected=data: self.assertEqual(path.read_bytes(), expected))
+        target = next_patch(self.version)
+        with patch("release.ROOT", self.root):
+            prepare(work, target)
+        self.assertEqual(workspace_version(work), target)
+        packages = tomllib.loads((work / "Cargo.lock").read_text(encoding="utf-8"))["package"]
+        local = {entry["name"]: entry["version"] for entry in packages if "source" not in entry}
+        self.assertEqual(local["desilt-gui"], target)
+        self.assertEqual(set(local.values()), {target})
+
+    def test_patch_increment_preserves_the_release_series(self) -> None:
+        self.assertEqual(next_patch("1.0.0"), "1.0.1")
+        self.assertEqual(next_patch("2.13.99"), "2.13.100")
+        for version in ("", "1.0", "1.0.01", "1.0.0-rc.1"):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                next_patch(version)
 
     def test_candidate_requires_main_and_an_exact_workspace_version(self) -> None:
         candidate = f"{self.version}-rc.12"

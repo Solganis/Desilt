@@ -1,21 +1,34 @@
 """Install and update a test copy of Desilt on a disposable GitHub-hosted runner."""
 
-import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
-import tomllib
 from contextlib import suppress
 from pathlib import Path
 from zipfile import ZipFile
 
-from pack import APP_ID, CHANNEL, MACHINE, ROOT, install_vpk, pack, payload_sha256
+from pack import (
+    APP_ID,
+    CHANNEL,
+    MACHINE,
+    ROOT,
+    install_vpk,
+    pack,
+    payload_sha256,
+    sha256,
+)
+from release import STABLE, prepare, verify_feed, workspace_version
 
-INITIAL = "0.1.0"
-TARGET = "0.2.0"
+
+def next_patch(version: str) -> str:
+    if not re.fullmatch(STABLE, version):
+        raise ValueError(f"Expected a stable version, got {version}")
+    series, patch = version.rsplit(".", 1)
+    return f"{series}.{int(patch) + 1}"
 
 
 def replace_once(path: Path, old: str, new: str) -> None:
@@ -55,24 +68,17 @@ def prepare_workspace(work: Path) -> None:
     )
 
 
-def set_version(work: Path, version: str) -> None:
-    locked = tomllib.loads((work / "Cargo.lock").read_text(encoding="utf-8"))
-    (previous,) = (entry["version"] for entry in locked["package"] if entry["name"] == "desilt-gui")
-    old = "version.workspace = true\n" if version == INITIAL else f'version = "{previous}"\n'
-    replace_once(work / "crates/gui/Cargo.toml", "\n" + old, f'\nversion = "{version}"\n')
-    prefix = 'name = "desilt-gui"\nversion = '
-    replace_once(work / "Cargo.lock", f'{prefix}"{previous}"', f'{prefix}"{version}"')
-
-
 def build_package(work: Path, tool: Path, version: str) -> Path:
-    set_version(work, version)
+    prepare(work, version)
     subprocess.run(
         ["cargo", "build", "--locked", "--bin", "desilt", "--target-dir", work / "target"],
         cwd=work,
         env={**os.environ, "CARGO_PROFILE_DEV_DEBUG": "0"},
         check=True,
     )
-    return pack(work, tool, version, work / "target/debug")
+    feed = pack(work, tool, version, work / "target/debug")
+    verify_feed(feed, CHANNEL, version)
+    return feed
 
 
 def install(feed: Path, directory: Path) -> Path:
@@ -91,7 +97,7 @@ def install(feed: Path, directory: Path) -> Path:
     return image
 
 
-def probe(executable: Path, feed: Path, version: str) -> None:
+def probe(executable: Path, feed: Path, version: str, target: str) -> None:
     if CHANNEL == "win" and executable.with_name("desilt-cli.exe").exists():
         raise RuntimeError("Unexpected CLI in desktop installation")
     result = feed.parent / f"result-{version}"
@@ -99,7 +105,7 @@ def probe(executable: Path, feed: Path, version: str) -> None:
         **os.environ,
         "DESILT_FEED": str(feed),
         "DESILT_RESULT": str(result),
-        "DESILT_TARGET": TARGET,
+        "DESILT_TARGET": target,
     }
     subprocess.run([executable], env=environment, check=True, timeout=120)
     if result.read_text(encoding="utf-8") != version:
@@ -119,9 +125,7 @@ def wait_for_payload(executable: Path, feed: Path) -> None:
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         try:
-            with executable.open("rb") as installed:
-                replaced = hashlib.file_digest(installed, "sha256").hexdigest() == checksum
-            if replaced:
+            if sha256(executable) == checksum:
                 if CHANNEL == "win":
                     # The installer holds an exclusive lock briefly after replacing the executable.
                     lock = executable.parents[1] / "packages" / ".velopack_lock"
@@ -143,13 +147,17 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as folder:
         work = Path(folder).resolve()
         prepare_workspace(work)
+        current = workspace_version(work)
+        target = next_patch(current)
+        print(f"Testing {CHANNEL} upgrade from {current} to {target}", flush=True)
         tool = install_vpk(work)
-        initial = build_package(work, tool, INITIAL)
-        update = build_package(work, tool, TARGET)
+        initial = build_package(work, tool, current)
+        update = build_package(work, tool, target)
         executable = install(initial, work / "installed")
-        probe(executable, update, INITIAL)
+        wait_for_payload(executable, initial)
+        probe(executable, update, current, target)
         wait_for_payload(executable, update)
-        probe(executable, update, TARGET)
+        probe(executable, update, target, target)
 
 
 if __name__ == "__main__":

@@ -252,10 +252,14 @@ fn every_rule_base_in_use_is_asked_about_at_the_start_and_one_that_is_off_is_not
 }
 
 #[test]
-fn check_now_asks_about_every_rule_base_at_hand_also_one_that_is_off() {
+fn check_now_includes_disabled_remote_bases_but_skips_bundled_developer_rules() {
     let folder = TempDir::new().unwrap();
     let remote = remote(newer, judged);
     let mut harness = asking_with(folder.path(), Updates::Never, remote, Some(false));
+    harness
+        .state_mut()
+        .bases
+        .push(on(Base::Developer, 24, Some("261227")));
 
     harness.run_steps(3);
     harness.get_by_label("Settings").click();
@@ -265,6 +269,42 @@ fn check_now_asks_about_every_rule_base_at_hand_also_one_that_is_off() {
 
     let asked_about: Vec<Base> = harness.state().news.keys().copied().collect();
     assert_eq!(asked_about, [Base::Winapp2, Base::Winapp3]);
+}
+
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn developer_documentation_alone_does_not_enable_remote_rule_controls(#[case] present: bool) {
+    let mut developer = on(Base::Developer, 24, Some("261227"));
+    if !present {
+        developer.standing = Standing::Absent;
+        developer.edition = None;
+    }
+    let app = App::new(
+        Base::Winapp2.parse(BASE).rules,
+        Environment::default(),
+        None,
+    )
+    .with_bases(vec![developer])
+    .with_updates(remote(newer, judged), None);
+    let mut harness = window(app);
+
+    harness.get_by_label("Settings").click();
+    harness.run();
+
+    harness.get_by_role_and_label(Role::Link, "Developer");
+    assert_eq!(
+        harness
+            .query_by_role_and_label(Role::CheckBox, "Use Developer")
+            .is_some(),
+        present
+    );
+    if !present {
+        harness.get_by_label("Not here");
+    }
+    for action in ["Check now", "Download", "Update", "Ask at start"] {
+        assert!(harness.query_by_label(action).is_none(), "{action}");
+    }
 }
 
 #[test]
@@ -534,7 +574,7 @@ fn rule_base_that_cannot_be_kept_is_not_taken(#[case] has_a_folder: bool, #[case
 }
 
 #[test]
-fn rule_base_that_is_published_nowhere_is_not_asked_about_at_the_start_and_says_so_when_it_is() {
+fn bundled_developer_rules_skip_startup_checks_and_refuse_direct_update_requests() {
     let context = egui::Context::default();
     let in_use = vec![
         on(Base::Winapp2, 1, Some("260915")),

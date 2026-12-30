@@ -15,8 +15,7 @@ pub(crate) const OPENING: usize = 256;
 const LARGEST: u64 = 8 * 1024 * 1024;
 const PATIENCE: Duration = Duration::from_secs(30);
 
-/// The page of the base at its authors', for a person to read. A base that comes with the
-/// program alone has none.
+/// Human-readable documentation. A link does not imply a separate update source.
 #[must_use]
 pub fn page(base: Base) -> Option<&'static str> {
     match base {
@@ -24,7 +23,9 @@ pub fn page(base: Base) -> Option<&'static str> {
         Base::Winapp3 => Some("https://github.com/MoscaDotTo/Winapp2/tree/master/Winapp3"),
         #[cfg(unix)]
         Base::System | Base::Applications => None,
-        Base::Developer => None,
+        Base::Developer => {
+            Some("https://github.com/Solganis/Desilt/blob/main/rules/README.md#developer-tools")
+        }
     }
 }
 
@@ -59,17 +60,26 @@ struct Limits {
 }
 
 impl Source {
-    /// Where the Winapp2 project publishes the base, over TLS as Windows does it and through
-    /// the proxy Windows is set to. A base that comes with the program alone has no source.
+    const fn official_file(base: Base) -> Option<&'static str> {
+        match base {
+            Base::Winapp2 => Some("Winapp2.ini"),
+            Base::Winapp3 => Some("Winapp3/Winapp3.ini"),
+            #[cfg(unix)]
+            Base::System | Base::Applications => None,
+            Base::Developer => None,
+        }
+    }
+
+    /// Whether the rule base can be updated independently of Desilt.
+    #[must_use]
+    pub const fn can_update(base: Base) -> bool {
+        Self::official_file(base).is_some()
+    }
+
+    /// Build an HTTPS source for the official rule file using the configured proxy.
     #[must_use]
     pub fn official(base: Base) -> Option<Self> {
-        let file = match base {
-            Base::Winapp2 => "Winapp2.ini",
-            Base::Winapp3 => "Winapp3/Winapp3.ini",
-            #[cfg(unix)]
-            Base::System | Base::Applications => return None,
-            Base::Developer => return None,
-        };
+        let file = Self::official_file(base)?;
         let limits = Limits {
             https_only: true,
             proxy: Proxy::try_from_env(),
@@ -362,12 +372,15 @@ mod tests {
         for base in [Base::System, Base::Applications] {
             assert!(Source::official(base).is_none());
             assert_eq!(page(base), None);
+            assert!(!Source::can_update(base));
         }
         let pages = [
             "https://github.com/MoscaDotTo/Winapp2",
             "https://github.com/MoscaDotTo/Winapp2/tree/master/Winapp3",
+            "https://github.com/Solganis/Desilt/blob/main/rules/README.md#developer-tools",
         ];
-        assert_eq!(Base::ALL.map(page), [Some(pages[0]), Some(pages[1]), None]);
+        assert_eq!(Base::ALL.map(page), pages.map(Some));
+        assert_eq!(Base::ALL.map(Source::can_update), [true, true, false]);
         assert_eq!(
             (official[0].largest, plain.base()),
             (8 * 1024 * 1024, Base::Winapp3)

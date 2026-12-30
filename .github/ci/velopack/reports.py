@@ -75,20 +75,61 @@ def candidate_hashes(directory: Path, tag: str, published_hashes: dict[str, str]
     return {name: hashes[name] for name in downloads(tag)}
 
 
+def report_badge(digest: str, verdict: str) -> str:
+    if not re.fullmatch(r"[a-f0-9]{64}", digest) or not re.fullmatch(r"[0-9]+/[1-9][0-9]*", verdict):
+        raise ValueError("Invalid scan result")
+    color = "brightgreen" if verdict.startswith("0/") else "orange"
+    badge = f"https://img.shields.io/badge/-{verdict.replace('/', '%2F')}-{color}"
+    image = f"![VirusTotal {verdict}]({badge}?style=flat-square&logo=virustotal&logoColor=white)"
+    return f"[{image}](https://www.virustotal.com/gui/file/{digest}/detection)"
+
+
+def install_tables(tag: str, badges: dict[str, str]) -> str:
+    version = tag[1:]
+    _, _, portable, installer = assets("win", version)
+    sections = (
+        (
+            "Windows",
+            ((installer, "Installer (x64)"), (portable, "Portable ZIP (x64)")),
+            "Run the installer or extract the ZIP and open `Desilt.exe`",
+        ),
+        (
+            "Linux",
+            (
+                (assets("linux-x64", version)[2], "AppImage (x64)"),
+                (assets("linux-arm64", version)[2], "AppImage (ARM64)"),
+            ),
+            "Make the AppImage executable with `chmod +x` and run it",
+        ),
+        (
+            "macOS",
+            (
+                (assets("osx-arm64", version)[2], "ZIP (Apple silicon)"),
+                (assets("osx-x64", version)[2], "ZIP (Intel)"),
+            ),
+            "Extract the ZIP, move `Desilt.app` to Applications and open it",
+        ),
+    )
+    lines = ["## Install"]
+    for platform, rows, instruction in sections:
+        lines.extend(["", f"### {platform}", "", "| Download | VirusTotal |", "| --- | :---: |"])
+        for name, label in rows:
+            link = f"https://github.com/{REPO}/releases/download/{tag}/{name}"
+            lines.append(f"| [**{label}**]({link}) | {badges[name]} |")
+        lines.extend(["", instruction])
+    return "\n".join(lines)
+
+
 def table(tag: str, hashes: dict[str, str], scores: dict[str, str], *, candidate: bool) -> str:
+    files = downloads(tag)
+    badges = {name: report_badge(hashes[name], scores[hashes[name]]) for name in files}
+    if not candidate and re.fullmatch(rf"v{STABLE}", tag):
+        return install_tables(tag, badges)
     lines = ["## Downloads", "", "| Platform | Download | VirusTotal |", "| --- | --- | :---: |"]
-    for name, (platform, label) in downloads(tag).items():
-        digest = hashes[name]
-        verdict = scores[digest]
-        if not re.fullmatch(r"[a-f0-9]{64}", digest) or not re.fullmatch(r"[0-9]+/[1-9][0-9]*", verdict):
-            raise ValueError("Invalid scan result")
-        color = "brightgreen" if verdict.startswith("0/") else "orange"
-        badge = f"https://img.shields.io/badge/-{verdict.replace('/', '%2F')}-{color}"
-        image = f"![VirusTotal {verdict}]({badge}?style=flat-square&logo=virustotal&logoColor=white)"
+    for name, (platform, label) in files.items():
         link = f"https://github.com/{REPO}/releases/download/{tag}/{name}"
-        report = f"https://www.virustotal.com/gui/file/{digest}/detection"
         download = f"`{name}`" if candidate else f"[**{label}**]({link})"
-        lines.append(f"| {platform} | {download} | [{image}]({report}) |")
+        lines.append(f"| {platform} | {download} | {badges[name]} |")
     lines.extend(["", "VirusTotal shows the number of engines that flagged each file as malicious or suspicious."])
     return "\n".join(lines)
 

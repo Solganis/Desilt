@@ -255,16 +255,21 @@ mod tests {
     fn start_does_not_take_another_program_on_its_name_for_a_first() {
         let name = own_name("other");
         let of_the_system = name.as_str().to_ns_name::<GenericNamespaced>().unwrap();
-        let other = ListenerOptions::new().name(of_the_system).create_sync();
-        let other = other.unwrap();
-        thread::spawn(move || {
-            for mut asking in other.incoming().map_while(Result::ok) {
-                asking.write_all(b"?").ok();
-            }
+        let other = ListenerOptions::new()
+            .name(of_the_system)
+            .create_sync()
+            .unwrap();
+        let (answered, reply) = mpsc::channel();
+        let responder = thread::spawn(move || {
+            let mut asking = other.accept().unwrap();
+            asking.write_all(b"?").unwrap();
+            answered.send(()).unwrap();
         });
 
         let start = claim_as(&name, PATIENCE);
 
+        reply.recv_timeout(PATIENCE).unwrap();
+        responder.join().unwrap();
         assert_eq!(has_a_way_in(start.as_ref()), Some(false));
     }
 

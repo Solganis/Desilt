@@ -1120,8 +1120,16 @@ printf '%s%s\n' "$prefix" "$1" >> "$(dirname "$0")/opened.txt"
         note.to_str().unwrap().to_owned().leak()
     }
 
-    #[test]
-    fn name_of_a_rule_base_opens_its_page_with_the_program_that_opens_things() {
+    #[rstest]
+    #[case("Winapp3", "https://github.com/MoscaDotTo/Winapp2/tree/master/Winapp3")]
+    #[case(
+        "Developer",
+        "https://github.com/Solganis/Desilt/blob/main/rules/README.md#developer-tools"
+    )]
+    fn name_of_a_rule_base_opens_its_page_with_the_program_that_opens_things(
+        #[case] name: &str,
+        #[case] page: &str,
+    ) {
         let folder = TempDir::new().unwrap();
         let opener = recording_opener(folder.path());
         let (_directory, loaded) = two_files_of_a_base();
@@ -1130,9 +1138,15 @@ printf '%s%s\n' "$prefix" "$1" >> "$(dirname "$0")/opened.txt"
         let (_other, mut without) = kept_in(folder.path());
 
         for harness in [&mut with_an_opener, &mut without] {
+            harness.state_mut().bases.push(Held {
+                base: Base::Developer,
+                file: None,
+                edition: None,
+                standing: Standing::Off,
+            });
             harness.get_by_label("Settings").click();
             harness.run();
-            harness.get_by_role_and_label(Role::Link, "Winapp3").click();
+            harness.get_by_role_and_label(Role::Link, name).click();
             harness.run();
         }
 
@@ -1143,7 +1157,6 @@ printf '%s%s\n' "$prefix" "$1" >> "$(dirname "$0")/opened.txt"
             !said().trim().is_empty()
         });
         assert!(has_said, "the program that opens things was not started");
-        let page = "https://github.com/MoscaDotTo/Winapp2/tree/master/Winapp3";
         assert_eq!(said().trim(), page);
         for harness in [&with_an_opener, &without] {
             assert!(harness.query_by_label("Own rules").is_some());

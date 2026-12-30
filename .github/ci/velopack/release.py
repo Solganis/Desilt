@@ -34,12 +34,12 @@ NATIVE_DIGEST = "desilt.sha256"
 STABLE = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
-def workspace_version() -> str:
-    return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+def workspace_version(root: Path) -> str:
+    return tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
 
 
 def version_for(ref: str) -> str:
-    version = workspace_version()
+    version = workspace_version(ROOT)
     if not re.fullmatch(STABLE, version):
         raise ValueError(f"Expected a stable version, got {version}")
     if ref not in ("refs/heads/main", f"refs/tags/v{version}"):
@@ -51,18 +51,18 @@ def requested_version(ref: str, value: str) -> str:
     if not value:
         return version_for(ref)
     candidate = re.fullmatch(rf"({STABLE})-rc\.[1-9][0-9]*", value)
-    if ref != "refs/heads/main" or not candidate or workspace_version() not in (candidate[1], value):
+    if ref != "refs/heads/main" or not candidate or workspace_version(ROOT) not in (candidate[1], value):
         raise ValueError("Select main and enter <workspace-version>-rc.N with a positive number and no leading zeros")
     return value
 
 
-def prepare(version: str) -> None:
-    """Set the workspace and local package versions in a disposable runner checkout."""
-    current = workspace_version()
+def prepare(root: Path, version: str) -> None:
+    """Set the workspace and local package versions in a disposable checkout."""
+    current = workspace_version(root)
     if current == version:
         return
-    manifest = ROOT / "Cargo.toml"
-    lock = ROOT / "Cargo.lock"
+    manifest = root / "Cargo.toml"
+    lock = root / "Cargo.lock"
     packages = tomllib.loads(lock.read_text(encoding="utf-8"))["package"]
     local = [entry["name"] for entry in packages if "source" not in entry]
     if sorted(local) != ["desilt-cli", "desilt-core", "desilt-gui", "desilt-update"]:
@@ -269,11 +269,11 @@ def main() -> None:
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
             output.write(f"version={version}\n")
     elif operation == "prepare":
-        prepare(version)
+        prepare(ROOT, version)
     elif operation == "assemble":
         assemble(ROOT / "target/packages", OUTPUT, version)
     else:
-        if workspace_version() != version:
+        if workspace_version(ROOT) != version:
             raise ValueError("Run prepare before building the release binaries")
         build(operation, version)
 

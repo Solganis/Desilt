@@ -313,15 +313,10 @@ fn show_rows(ui: &mut Ui, shown: &Shown<'_>) -> Option<Asked> {
     let mut of_a_base = None;
     for listed in shown.bases {
         let of_this = listed.held.base;
-        let row = row(ui, of_this.name());
-        let asked = if desilt_update::page(of_this).is_some() {
-            let (is_pressed, asked) =
-                row.show_linked(crate::locale::tr(PAGE), |ui| base(ui, *listed));
-            is_pressed.then_some(Asked::Page(of_this)).or(asked)
-        } else {
-            row.show(|ui| base(ui, *listed))
-        };
-        of_a_base = of_a_base.or(asked);
+        let tip = desilt_update::page(of_this).map(|_| crate::locale::tr(PAGE));
+        let (name, asked) = row(ui, of_this.name()).show_named(tip, |ui| base(ui, *listed));
+        let opened = (tip.is_some() && name.clicked()).then_some(Asked::Page(of_this));
+        of_a_base = of_a_base.or(opened).or(asked);
     }
     let own = row(ui, "Own rules").show(|ui| {
         let none = || {
@@ -403,30 +398,30 @@ fn row<'ui>(ui: &'ui mut Ui, name: &'ui str) -> Row<'ui> {
 
 impl Row<'_> {
     fn show<R>(self, add: impl FnOnce(&mut Ui) -> R) -> R {
-        self.show_named(add).1
+        self.show_named(None, add).1
     }
 
-    fn show_named<R>(self, add: impl FnOnce(&mut Ui) -> R) -> (eframe::egui::Response, R) {
-        let palette = Palette::of(self.ui.ctx().theme());
-        let name = RichText::new(crate::locale::tr(self.name)).color(palette.text_muted);
-        self.with(|cell| cell.add(Label::new(name).wrap()), add)
+    fn name_cell(cell: &mut Ui, name: &str, link_tip: Option<&str>) -> eframe::egui::Response {
+        if let Some(tip) = link_tip {
+            label::tip(link(cell, name), tip)
+        } else {
+            let palette = Palette::of(cell.ctx().theme());
+            let name = RichText::new(crate::locale::tr(name)).color(palette.text_muted);
+            cell.add(Label::new(name).wrap())
+        }
     }
 
-    /// The name is a link that says `tip` under the pointer. The first of the pair tells
-    /// whether it was pressed.
-    fn show_linked<R>(self, tip: &str, add: impl FnOnce(&mut Ui) -> R) -> (bool, R) {
-        let name = self.name;
-        let linked = |cell: &mut Ui| label::tip(link(cell, name), tip).clicked();
-        self.with(linked, add)
-    }
-
-    fn with<N, R>(self, name: impl FnOnce(&mut Ui) -> N, add: impl FnOnce(&mut Ui) -> R) -> (N, R) {
+    fn show_named<R>(
+        self,
+        link_tip: Option<&str>,
+        add: impl FnOnce(&mut Ui) -> R,
+    ) -> (eframe::egui::Response, R) {
         let in_a_row = Layout::left_to_right(Align::Center);
         strip(self.ui, ROW_HEIGHT, in_a_row, |ui| {
             let size = Vec2::new(NAME_WIDTH, ROW_HEIGHT);
             let (place, _) = ui.allocate_exact_size(size, Sense::hover());
             let mut cell = ui.new_child(UiBuilder::new().max_rect(place).layout(in_a_row));
-            let named = name(&mut cell);
+            let named = Self::name_cell(&mut cell, self.name, link_tip);
             (named, add(ui))
         })
     }
@@ -450,7 +445,9 @@ fn base(ui: &mut Ui, listed: Listed<'_>) -> Option<Asked> {
         .map(|edition| format!(" · {}", crate::text::edition_day(edition)));
     let edition = edition.unwrap_or_default();
     let (at_hand, is_on) = match &held.standing {
-        Standing::Absent if desilt_update::page(base).is_none() => ("Not here".to_owned(), None),
+        Standing::Absent if !desilt_update::Source::can_update(base) => {
+            ("Not here".to_owned(), None)
+        }
         Standing::Absent => ("Not downloaded".to_owned(), None),
         Standing::Off => (
             format!("{}{edition}", crate::locale::tr("Off")),
@@ -567,7 +564,7 @@ fn log_folder(ui: &mut Ui, shown: &Shown<'_>) -> Option<Asked> {
         })
         .inner
     };
-    let (name, (open, change)) = row(ui, "Log folder").show_named(controls);
+    let (name, (open, change)) = row(ui, "Log folder").show_named(None, controls);
     if let Ok(folder) = shown.logs {
         label::path_tip(&name, [&open, &change], folder, shown.unopened.is_some());
     }
@@ -766,7 +763,7 @@ mod tests {
                 held,
                 told: stand
                     .told
-                    .filter(|_| desilt_update::page(held.base).is_some()),
+                    .filter(|_| desilt_update::Source::can_update(held.base)),
             });
             let listed: Vec<Listed<'_>> = listed.collect();
             let shown = Shown {
@@ -957,7 +954,7 @@ mod tests {
     }
 
     #[test]
-    fn rule_base_that_comes_with_the_program_alone_has_its_switch_and_no_link_and_no_asking() {
+    fn developer_links_to_documentation_without_offering_rule_updates() {
         let own = |standing: Standing| Held {
             edition: Some("261013".parse().unwrap()),
             ..held(Base::Developer, standing)
@@ -977,11 +974,11 @@ mod tests {
         harness.get_by_label("Select developer tool caches manually");
         missing.get_by_label("Not here");
         for harness in [&harness, &missing] {
-            harness.get_by_role_and_label(Role::Label, "Developer");
+            harness.get_by_role_and_label(Role::Link, "Developer");
             assert!(
-                harness
-                    .query_by_role_and_label(Role::Link, "Developer")
-                    .is_none()
+                painted_whole(harness)
+                    .iter()
+                    .any(|text| text == "Developer")
             );
             for action in ["Browse rules", "Preferences", "History"] {
                 harness.get_by_role_and_label(Role::Button, action);
@@ -989,6 +986,10 @@ mod tests {
             assert_eq!(harness.query_all_by_label("Check now").count(), 1);
             assert_eq!(harness.query_all_by_label("Download").count(), 1);
         }
+        harness
+            .get_by_role_and_label(Role::Link, "Developer")
+            .click();
+        harness.run();
         let switches = missing.query_all_by_role(Role::CheckBox).count();
         harness
             .get_by_role_and_label(Role::CheckBox, "Use Developer")
@@ -996,7 +997,13 @@ mod tests {
         harness.run();
 
         assert_eq!(switches, 2);
-        assert_eq!(harness.state().asked, [Asked::Turn(Base::Developer, false)]);
+        assert_eq!(
+            harness.state().asked,
+            [
+                Asked::Page(Base::Developer),
+                Asked::Turn(Base::Developer, false)
+            ]
+        );
     }
 
     #[test]

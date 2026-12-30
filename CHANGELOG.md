@@ -1,10 +1,8 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## [1.0.0](https://github.com/Solganis/Desilt/releases/tag/v1.0.0)
 
-Desilt's first version lets you review removable files before cleaning on Windows, Linux and macOS.
-
-## At a glance
+In the first release of Desilt, you can review files before removing them on Windows, Linux and macOS.
 
 | Feature | What you can do |
 | --- | --- |
@@ -14,4 +12,4 @@ Desilt's first version lets you review removable files before cleaning on Window
 | [Developer tools](rules/README.md#developer-tools) | Inspect optional tool caches and old build artifacts in selected projects |
 | [Managed caches](rules/README.md#managed-caches) | Review and separately confirm operations through uv, Conda, Docker and Ollama |
 
-This is the first planned release. No upgrade or migration is required. Permanent deletion cannot be undone. Application and rule update checks are opt-in.
+Permanent deletion cannot be undone. Automatic checks for app and rule updates are off by default.

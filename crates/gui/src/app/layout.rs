@@ -159,7 +159,7 @@ impl App {
                 let (news, can_ask) = (&self.news, self.remote.is_some());
                 let listed = self.bases.iter().map(|held| Listed {
                     held,
-                    told: (can_ask && desilt_update::page(held.base).is_some())
+                    told: (can_ask && desilt_update::Source::can_update(held.base))
                         .then(|| updates::told(news, held.base)),
                 });
                 let listed: Vec<Listed<'_>> = listed.collect();

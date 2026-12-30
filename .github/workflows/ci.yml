@@ -34,6 +34,10 @@ jobs:
 
   native:
     name: Rust / ${{ matrix.platform }}
+    outputs:
+      windows: ${{ matrix.platform == 'windows' && steps.lcov.outputs.artifact-id || '' }}
+      linux: ${{ matrix.platform == 'linux' && steps.lcov.outputs.artifact-id || '' }}
+      macos: ${{ matrix.platform == 'macos' && steps.lcov.outputs.artifact-id || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -98,6 +102,7 @@ jobs:
           fi
           "${launch[@]}" cargo llvm-cov nextest --workspace --locked --lcov --output-path lcov.info
       - name: Save coverage for Codecov
+        id: lcov
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lcov-${{ matrix.platform }}
@@ -169,17 +174,25 @@ jobs:
       fail-fast: false
       matrix:
         platform: [linux, windows, macos]
+    env:
+      EXPECT_REPORT: ${{ needs.native.result == 'success' || needs.native.outputs[matrix.platform] != '' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Explain missing coverage after a failed or cancelled native job
+        if: env.EXPECT_REPORT != 'true'
+        run: echo "::notice::No LCOV artifact was produced for this platform. Check the native Rust job."
+      - if: env.EXPECT_REPORT == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Retrieve coverage from the native test run
+        if: env.EXPECT_REPORT == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lcov-${{ matrix.platform }}
           path: target/ci-coverage
           digest-mismatch: error
       - name: Require at least one complete LCOV record with line counts
+        if: env.EXPECT_REPORT == 'true'
         run: |
           awk '
             { sub(/\r$/, "") }
@@ -189,6 +202,7 @@ jobs:
             END { exit !found }
           ' target/ci-coverage/lcov.info
       - name: Upload only the current platform report
+        if: env.EXPECT_REPORT == 'true'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           version: v11.4.0

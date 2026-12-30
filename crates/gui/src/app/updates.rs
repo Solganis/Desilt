@@ -103,7 +103,7 @@ impl App {
         let asked = self
             .bases
             .iter()
-            .filter(|held| is_asked_about(held) && desilt_update::page(held.base).is_some());
+            .filter(|held| is_asked_about(held) && desilt_update::Source::can_update(held.base));
         let asked: Vec<Base> = asked.map(|held| held.base).collect();
         for base in asked {
             self.ask_for_news(base, context);

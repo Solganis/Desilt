@@ -2,19 +2,19 @@
 
 ## Install and start
 
-Desilt 1.0.0 is in development. To try it now, clone [the repository](https://github.com/Solganis/Desilt), install the [build prerequisites](CONTRIBUTING.md#build) and run this command from the checkout.
+Download the package for your operating system and processor from [GitHub Releases](https://github.com/Solganis/Desilt/releases/latest). Before opening it, compare its SHA-256 hash with the entry in `SHA256SUMS` from the same release.
+
+| Platform | Package | Start |
+| --- | --- | --- |
+| Windows x64 | Installer or portable ZIP | Run Setup or extract the whole ZIP and open `Desilt.exe` in the top-level folder |
+| Linux x64 or ARM64 | AppImage | Make the file executable with `chmod +x` and run it from a writable folder |
+| macOS Intel or Apple silicon | ZIP | Extract Desilt.app and move it to a writable Applications folder |
+
+To run from source, clone [the repository](https://github.com/Solganis/Desilt), install the [build prerequisites](CONTRIBUTING.md#build) and run this command from the repository root.
 
 ```sh
 cargo run --release --locked -p desilt-gui
 ```
-
-Cargo builds the desktop app in `target/release` and starts it. For future binary downloads use [GitHub Releases](https://github.com/Solganis/Desilt/releases). Match your operating system and CPU. Check the file against the SHA-256 in `SHA256SUMS` before opening it.
-
-| Platform | Package | Start |
-| --- | --- | --- |
-| Windows x64 | Installer or portable ZIP | Run Setup or extract the whole ZIP and use the top-level Desilt launcher |
-| Linux x64 or ARM64 | AppImage | Make the file executable with `chmod +x` and run it from a writable folder |
-| macOS Intel or Apple silicon | ZIP | Extract Desilt.app and move it to a writable Applications folder |
 
 ## Scan and clean
 
