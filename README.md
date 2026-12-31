@@ -1,5 +1,12 @@
 <p align="center">
-  <b>Free up disk space on Windows, Linux, and macOS</b><br>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+    <img src="assets/banner-light.svg" alt="Desilt · Free up disk space on Windows, Linux, and macOS" width="720">
+  </picture>
+</p>
+
+<p align="center">
   <a href="https://github.com/MoscaDotTo/Winapp2">Winapp2</a> rules on Windows · Built-in rules for <a href="rules/linux">Linux</a> and <a href="rules/macos">macOS</a><br>
   Optional <a href="rules/README.md#developer-tools">Developer rules</a> for tool caches and old build artifacts<br>
   <img src="assets/screenshot.png" alt="Desilt showing sample scan results in the dark and light themes" width="720"><br>
