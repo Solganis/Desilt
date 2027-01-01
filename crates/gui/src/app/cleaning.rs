@@ -226,7 +226,7 @@ mod tests {
         harness.run();
         harness.get_by_label("Permanently delete 2 files?");
         let before = (left(&directory), logs_in(logs.path()));
-        harness.get_by_label("Delete 2 files").click();
+        harness.get_by_label("Delete permanently").click();
         run_until(&mut harness, is_cleaned);
 
         let written = logs_in(logs.path());
@@ -330,15 +330,8 @@ mod tests {
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
         harness.get_by_label("Permanently delete 3 files?");
-        harness.get_by_label("Delete 3 files").click();
-        harness.run_steps(3);
         let without_consent = (left(&directory).len(), is_cleaned(harness.state()));
-        let consent = "Also delete personal data";
-        harness
-            .get_by_role_and_label(Role::CheckBox, consent)
-            .click();
-        harness.run();
-        harness.get_by_label("Delete 3 files").click();
+        harness.get_by_label("Delete permanently").click();
         run_until(&mut harness, is_cleaned);
 
         assert_eq!(without_consent, (3, false));
@@ -367,11 +360,7 @@ mod tests {
         harness.run();
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
-        harness
-            .get_by_role_and_label(Role::CheckBox, "Also delete personal data")
-            .click();
-        harness.run();
-        harness.get_by_label("Delete 1 file").click();
+        harness.get_by_label("Delete permanently").click();
         run_until(&mut harness, is_cleaned);
 
         let names = fs::read_dir(&folder).unwrap();
@@ -389,7 +378,7 @@ mod tests {
 
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
-        harness.get_by_label("Delete 2 files").click();
+        harness.get_by_label("Delete permanently").click();
         let refusal = "Nothing was deleted: cannot create the journal `";
         let deadline = Instant::now() + Duration::from_secs(10);
         while harness.query_by_label_contains(refusal).is_none() && Instant::now() < deadline {
@@ -410,7 +399,7 @@ mod tests {
 
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
-        harness.get_by_label("Delete 2 files").click();
+        harness.get_by_label("Delete permanently").click();
         harness.run();
 
         harness.get_by_label("Nothing was deleted: no folder was named for the log");
@@ -636,11 +625,12 @@ mod tests {
 
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
-        harness.get_by_label(
-            "Desilt deletes only files from this scan and folders left empty where rules allow, \
-             skipping new, replaced or resized files",
-        );
-        harness.get_by_label("Delete 2 files").click();
+        harness.get_by_label_contains("View selection").click();
+        harness.run();
+        harness.get_by_label_contains("Desilt deletes only files from this scan");
+        harness.key_press(Key::Escape);
+        harness.run();
+        harness.get_by_label("Delete permanently").click();
         run_until(&mut harness, is_cleaned);
 
         assert_eq!(left(&directory), ["c.db", "new.tmp"]);

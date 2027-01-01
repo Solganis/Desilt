@@ -21,7 +21,10 @@ cargo run --release --locked -p desilt-gui
 1. Run as your regular user. Close applications whose files you plan to clean.
 2. Select **Scan**. Review each selected rule and its file list. Scanning does not remove files.
 3. Clear anything you want to keep. Use **Settings → Preferences** to exclude files and folders across scans. The information icon beside the selected size explains automatic selection.
-4. Before cleaning, choose whether to use **Desilt Trash**. Review the final selection and confirm only the intended operation.
+4. New profiles use **Desilt Trash** by default. You can change this in **Settings → Preferences**. Existing profiles keep their previous choice.
+5. Select **Clean**, then **View selection** to review the selected groups and warnings. Use **Back** or Esc to return. **Cancel** lets you change the selection. Confirm with **Move to Trash** or **Delete permanently**.
+
+You can leave apps open. Desilt skips files it cannot access and continues with the others. It can still clean accessible files used by running apps. Select the process count to see which apps were detected when the window opened.
 
 Permanent deletion cannot be undone in Desilt. Keep a separate backup of important data. Desilt Trash keeps eligible files on the same volume and does not free space until you delete them permanently. Open **Settings → History** to restore a file or discard it. To restore, the original folder must still exist and the original name must be available. History also shows the cleanup journal. Review paths and remove personal information before sharing a log.
 

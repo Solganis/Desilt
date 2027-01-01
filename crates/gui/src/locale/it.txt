@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|I totali potrebbero essere inferiori perché vengono eliminati solo i file elencati nell’analisi
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|I file nel cestino di Desilt occupano ancora spazio e puoi ripristinarli o eliminarli definitivamente dalla cronologia
 Only files on this drive with the same ID and size are moved, leaving folders in place|Desilt lascia le cartelle al loro posto e sposta solo i file di questa unità con ID e dimensioni invariati
-I’ve closed the tools and stopped all builds|Ho chiuso gli strumenti e interrotto tutte le build
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Elimina anche i dati personali, come accessi ai siti, cronologia e contenuto del cestino, da:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Ho verificato cosa eliminano queste regole e accetto di usarle anche se gli autori le considerano pericolose:
 Scan again to check for new or changed files and those no longer eligible for cleaning|Ripeti l’analisi per controllare i file nuovi, modificati o non più idonei alla pulizia
 Unprocessed files were left in place|I file non ancora elaborati sono rimasti al loro posto
 Use these rules|Usa queste regole
@@ -213,9 +210,23 @@ Clean {}|Pulisci {}
 {} in {} · Found {}, {} in {}|{} in {} · Trovati {}, {} in {}
 Move {} to Desilt Trash?|Spostare {} nel cestino di Desilt?
 Permanently delete {}?|Eliminare definitivamente {}?
-Move to Trash · {}|Nel cestino · {}
-Delete {}|Elimina {}
-Close matching apps first|Chiudi prima le app interessate
+Move to Trash|Sposta nel cestino
+Space is freed when you empty Desilt Trash|Lo spazio si libera svuotando il cestino di Desilt
+Files will bypass the Recycle Bin|I file non passeranno dal cestino
+You can leave apps open|Puoi lasciare le applicazioni aperte
+Desilt will skip inaccessible files|Desilt ignorerà i file inaccessibili
+process|processo/processi
+Open apps|Applicazioni aperte
+Closing apps may let you clean more files|Chiudere le applicazioni può rendere accessibili più file
+Clearing caches may interrupt builds or installs|Svuotare la cache può interrompere compilazioni o installazioni
+View selection|Vedi selezione
+Selection details|Dettagli della selezione
+Back|Indietro
+Dangerous rules|Regole pericolose
+I agree to use rules the authors consider dangerous|Accetto di usare regole che gli autori considerano pericolose
+Personal data|Dati personali
+Files to review|File da verificare
+Developer files|File di sviluppo
 Nothing was deleted: {}|Nessun file eliminato: {}
 Last cleanup|Ultima pulizia
 Manage|Gestisci
@@ -280,8 +291,6 @@ Auto-update Desilt|Aggiorna Desilt automaticamente
 Ask at start|Verifica all’avvio
 Keep in the tray|Mantieni nell’area di notifica
 Use {}|Usa {}
-Also delete personal data|Elimina anche i dati personali
-Also delete with rules called dangerous|Usa anche le regole dichiarate pericolose
 Incomplete results|Risultati incompleti
 Could not read local data|Impossibile leggere i dati locali
 No log folder|Cartella dei log assente
@@ -294,7 +303,6 @@ Select all|Seleziona tutte
 Deselect all|Deseleziona tutte
 Select shown|Seleziona visibili
 Deselect shown|Deseleziona visibili
-Also delete developer files|Elimina anche i file di sviluppo
 View rule details|Dettagli della regola
 Opens its page on GitHub|Apri la pagina su GitHub
 Show / Hide|Mostra / Nascondi
@@ -465,8 +473,6 @@ Operation complete|Operazione completata
 Could not refresh|Impossibile aggiornare i dati
 Could not finish the record|Impossibile completare la registrazione
 Only ordinary caches are eligible for automatic selection|Solo le cache ordinarie vengono selezionate automaticamente
-Review sensitive files|Conferma i file sensibili
-I reviewed the selected files, which may include site data, settings or recovery files|Ho verificato i file selezionati, che possono includere dati dei siti, impostazioni o file di ripristino
 Back to preferences|Torna alle preferenze
 Enable Developer in Settings to inspect caches|Attiva Developer nelle impostazioni per verificare le cache
 Cleanup is disabled because this uv cache contains project environments|La pulizia è disattivata perché questa cache di uv contiene ambienti di progetto

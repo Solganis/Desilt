@@ -47,7 +47,7 @@ pub fn name(rule: &str) -> &str {
         )
 }
 
-pub fn active<'a>(rules: impl Iterator<Item = &'a str>, processes: &[String]) -> String {
+pub fn active<'a>(rules: impl Iterator<Item = &'a str>, processes: &[String]) -> Vec<String> {
     let mut running = BTreeSet::new();
     for rule in rules {
         let app = name(rule);
@@ -64,7 +64,7 @@ pub fn active<'a>(rules: impl Iterator<Item = &'a str>, processes: &[String]) ->
             }
         }
     }
-    running.into_iter().collect::<Vec<_>>().join(", ")
+    running.into_iter().map(str::to_owned).collect()
 }
 
 pub fn warning(rule: &Rule) -> Option<&str> {
@@ -165,7 +165,7 @@ mod tests {
         ];
         assert_eq!(
             active(rules.into_iter(), &processes),
-            "chrome.exe, editor.exe, node.exe"
+            ["chrome.exe", "editor.exe", "node.exe"]
         );
         for word in ["Cookies", "Cache", "Logs", "History", "Other"] {
             assert!(!effect(word).ends_with('.'));

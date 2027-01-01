@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|只删除扫描列出的文件，实际清理量可能较少
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt 回收站中的文件仍占用此驱动器的空间，可在历史记录中恢复或永久删除
 Only files on this drive with the same ID and size are moved, leaving folders in place|只能移动同一驱动器上文件 ID 和大小均未变化的文件，文件夹保留在原处
-I’ve closed the tools and stopped all builds|我已关闭工具并停止所有构建
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|同时清除以下来源的个人数据，如网站登录信息、历史记录和回收站内容：
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|我已确认以下规则会删除哪些内容，并同意使用作者标为危险的规则：
 Scan again to check for new or changed files and those no longer eligible for cleaning|请重新扫描以查看新增、已更改或不再符合清理条件的文件
 Unprocessed files were left in place|未处理的文件保持原样
 Use these rules|使用这些规则
@@ -213,9 +210,23 @@ Clean {}|清理 {}
 {} in {} · Found {}, {} in {}|已选 {}（{}），找到 {}，{}（{}）
 Move {} to Desilt Trash?|将 {} 移到 Desilt 回收站？
 Permanently delete {}?|永久删除 {}？
-Move to Trash · {}|移到回收站 · {}
-Delete {}|删除 {}
-Close matching apps first|请先关闭相关应用
+Move to Trash|移至回收站
+Space is freed when you empty Desilt Trash|清空 Desilt 回收站后才会释放空间
+Files will bypass the Recycle Bin|文件将不经过回收站直接删除
+You can leave apps open|应用可以保持打开状态
+Desilt will skip inaccessible files|Desilt 将跳过无法访问的文件
+process|个进程
+Open apps|已打开的应用
+Closing apps may let you clean more files|关闭应用后可能可以清理更多文件
+Clearing caches may interrupt builds or installs|清理缓存可能会中断构建或安装
+View selection|查看所选内容
+Selection details|所选内容详情
+Back|返回
+Dangerous rules|危险规则
+I agree to use rules the authors consider dangerous|我同意使用作者认为有危险的规则
+Personal data|个人数据
+Files to review|需检查的文件
+Developer files|开发者文件
 Nothing was deleted: {}|未删除任何文件：{}
 Last cleanup|上次清理
 Manage|管理
@@ -280,8 +291,6 @@ Auto-update Desilt|自动更新 Desilt
 Ask at start|启动时检查
 Keep in the tray|保留在系统托盘
 Use {}|使用 {}
-Also delete personal data|同时删除个人数据
-Also delete with rules called dangerous|也使用标为危险的规则删除
 Incomplete results|结果不完整
 Could not read local data|无法读取本地数据
 No log folder|没有日志文件夹
@@ -294,7 +303,6 @@ Select all|全选
 Deselect all|取消全选
 Select shown|选择显示的规则
 Deselect shown|取消选择显示的规则
-Also delete developer files|同时删除开发文件
 View rule details|查看规则详情
 Opens its page on GitHub|打开 GitHub 页面
 Show / Hide|显示 / 隐藏
@@ -465,8 +473,6 @@ Operation complete|操作完成
 Could not refresh|无法刷新
 Could not finish the record|无法完成日志记录
 Only ordinary caches are eligible for automatic selection|仅自动选择常规缓存
-Review sensitive files|确认敏感文件
-I reviewed the selected files, which may include site data, settings or recovery files|我已检查所选文件，其中可能包含网站数据、设置或恢复文件
 Back to preferences|返回偏好设置
 Enable Developer in Settings to inspect caches|请在设置中启用 Developer 以检查缓存
 Cleanup is disabled because this uv cache contains project environments|uv 缓存包含项目环境，已禁用清理

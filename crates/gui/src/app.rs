@@ -871,7 +871,7 @@ mod tests {
     }
 
     #[test]
-    fn long_file_list_keeps_sensitive_consent_and_buttons_below_the_title_bar() {
+    fn long_file_list_keeps_selection_details_and_buttons_below_the_title_bar() {
         let caches = Rule::new("Example Caches");
         let logs = Rule::new("Example Logs");
         let mut view = sized(
@@ -906,9 +906,9 @@ mod tests {
             dialog.top() >= crate::chrome::BAR_HEIGHT && dialog.bottom() <= 420.0,
             "{dialog:?}"
         );
-        let checkbox = view.get_by_label("Review sensitive files").rect();
-        assert!(dialog.contains_rect(checkbox));
-        assert!(painted_whole(&view).contains(&"Delete 424 files".to_owned()));
+        let summary = view.get_by_label_contains("View selection").rect();
+        assert!(dialog.contains_rect(summary));
+        assert!(painted_whole(&view).contains(&"Delete permanently".to_owned()));
     }
 
     #[test]

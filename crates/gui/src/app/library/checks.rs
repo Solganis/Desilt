@@ -110,7 +110,7 @@ fn preferences_persist_and_translate_the_window() {
     view.get_by_label("Очистить 2,0 KiB");
     view.key_press(Key::Delete);
     view.run();
-    view.get_by_label("Переместить в корзину Desilt 2 файла?");
+    view.get_by_label("Переместить 2 файла в корзину Desilt?");
     crate::locale::set(Language::English);
 }
 
@@ -299,7 +299,7 @@ fn quarantine_through_the_window_records_restores_and_discards_only_after_confir
     view.key_press(Key::F5);
     run_until(&mut view, is_done);
     press(&mut view, "Clean 2.0 KiB");
-    press(&mut view, "Move to Trash · 2 files");
+    press(&mut view, "Move to Trash");
     run_until(&mut view, |app| matches!(app.state, State::Cleaned(_)));
     view.state_mut().settings.preferences.quarantine = false;
     view.run_steps(2);
@@ -354,7 +354,7 @@ fn a_failed_discard_keeps_the_item_in_history_and_explains_the_failure() {
     view.key_press(Key::F5);
     run_until(&mut view, is_done);
     press(&mut view, "Clean 2.0 KiB");
-    press(&mut view, "Move to Trash · 2 files");
+    press(&mut view, "Move to Trash");
     run_until(&mut view, |app| matches!(app.state, State::Cleaned(_)));
     press(&mut view, "Settings");
     let blocked = dir.path().join("wrong");
@@ -402,7 +402,7 @@ fn search_and_partial_clean_preserve_the_unticked_file() {
     );
     press(&mut view, "Select file 1");
     press(&mut view, "Clean 10 B");
-    press(&mut view, "Delete 1 file");
+    press(&mut view, "Delete permanently");
     run_until(&mut view, |app| matches!(app.state, State::Cleaned(_)));
     assert!(dir.path().join("Cache/b-large.tmp").exists());
     assert!(!dir.path().join("Cache/a-small.tmp").exists());
@@ -689,7 +689,7 @@ fn changing_profile_invalidates_results_and_does_not_enable_project_deletion() {
         .click();
     view.run_steps(3);
     press(&mut view, "Clean 2.0 KiB");
-    press(&mut view, "Move to Trash · 2 files");
+    press(&mut view, "Move to Trash");
     view.get_by_label_contains("Desilt Trash unavailable");
     assert!(dir.path().join("Cache/b-large.tmp").exists());
 }
@@ -801,8 +801,14 @@ fn localized_controls_are_painted_inside_the_window(
     let painted = painted_whole(&view);
     let files = crate::text::counted(2, "file");
     let question = message("Move {} to Desilt Trash?", &[&files]);
-    let action = message("Move to Trash · {}", &[&files]);
-    for expected in [question.as_str(), action.as_str(), tr("Cancel")] {
+    let action = tr("Move to Trash");
+    for expected in [
+        question.as_str(),
+        action,
+        tr("Cancel"),
+        tr("View selection"),
+        tr("Space is freed when you empty Desilt Trash"),
+    ] {
         assert!(
             painted.iter().any(|text| text == expected),
             "{expected}: {painted:?}"

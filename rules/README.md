@@ -10,15 +10,15 @@
 
 ## Selection of Winapp2 files
 
-Only ordinary cache directories at known browser profile locations are eligible for preselection. Selecting extra browser data requires separate consent even after Select all. Browser telemetry, browser crash reports, Windows Logs, Windows Temporary Files, Nuclear Dawn Cache, Microsoft NuGet Package Cache and rules with warnings require manual review.
+Only ordinary cache directories at known browser profile locations are eligible for preselection. Select all can include extra browser data, settings and recovery files. Review the selected items before confirming cleanup. View selection in the confirmation window groups personal data, additional files and developer rules with their warnings. Rules flagged as dangerous by their authors still require explicit approval.
 
 ## Linux and macOS
 
-Desilt ships its own system and application catalogs for [Linux](linux/README.md) and [macOS](macos/README.md). Only the system catalog is enabled by default. Application caches need manual selection. To import supported CleanerML rules from a local XML file, open Settings → Own rules → Add. Each imported option requires explicit consent.
+Desilt ships its own system and application catalogs for [Linux](linux/README.md) and [macOS](macos/README.md). Only the system catalog is enabled by default. Application caches need manual selection. To import supported CleanerML rules from a local XML file, open Settings → Own rules → Add. Imported options start unchecked. Their warnings are available under View selection before cleanup.
 
 ## Developer tools
 
-`Developer.ini` ships with Desilt. It is off by default. Each rule starts unticked and deleting developer files needs a separate confirmation. Close tools and stop builds before cleaning. Removing caches can break offline builds. Other rule bases may have their own rules for the same tools.
+`Developer.ini` ships with Desilt. It is off by default. Each rule starts unticked. Selected developer files are included in the main cleanup confirmation. Desilt leaves tools open. Let builds and installs finish before clearing their caches to avoid interrupting work. Removing caches can break offline builds. Other rule bases may have their own rules for the same tools.
 
 The 24 rules use Winapp2 syntax with a Desilt extension. Keep `DesiltFilter` with each rule. It narrows the file masks by checking directory structure, names and, where appropriate, timestamps at scan and cleanup. Older Desilt versions skip rules with an unknown key.
 

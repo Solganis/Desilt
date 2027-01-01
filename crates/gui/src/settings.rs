@@ -384,7 +384,17 @@ impl Settings {
 
     /// A file that is not there or cannot be read gives the settings of a first run.
     pub fn load(file: &Path) -> Self {
-        fs::read_to_string(file).map_or_else(|_| Self::default(), |text| Self::parse(&text))
+        // Older profiles omit quarantine when permanent deletion is selected.
+        fs::read_to_string(file).map_or_else(
+            |_| Self {
+                preferences: Preferences {
+                    quarantine: true,
+                    ..Preferences::default()
+                },
+                ..Self::default()
+            },
+            |text| Self::parse(&text),
+        )
     }
 
     /// Written beside the file and put in its place whole, so that a write that fails leaves
@@ -577,7 +587,8 @@ mod tests {
         let replaced = Settings::default().save(&file);
         fs::set_permissions(&file, original).unwrap();
 
-        assert_eq!((at_first, kept), (Settings::default(), chosen()));
+        assert!(at_first.preferences.quarantine);
+        assert_eq!(kept, chosen());
         assert!(onto_a_folder.is_err());
         // Unix rename checks the directory's write permission even when the file is read-only.
         assert_eq!(replaced.is_ok(), cfg!(unix));
@@ -589,6 +600,19 @@ mod tests {
         let left: Vec<_> = fs::read_dir(file.parent().unwrap()).unwrap().collect();
         assert_eq!(fs::read_to_string(sibling).unwrap(), "untouched");
         assert_eq!(left.len(), 2);
+    }
+
+    #[test]
+    fn trash_is_on_for_new_profiles_and_off_stays_off_after_reopening() {
+        let folder = TempDir::new().unwrap();
+        let file = folder.path().join("settings.txt");
+        let mut settings = Settings::load(&file);
+        settings.save(&file).unwrap();
+        assert!(Settings::load(&file).preferences.quarantine);
+        settings.preferences.quarantine = false;
+        settings.save(&file).unwrap();
+        assert!(!Settings::load(&file).preferences.quarantine);
+        assert!(!Settings::parse("look=Light\n").preferences.quarantine);
     }
 
     #[test]

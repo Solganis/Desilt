@@ -57,7 +57,11 @@ pub fn counted(number: usize, noun: &str) -> String {
     if let Some(word) = crate::locale::count(number, noun) {
         return format!("{} {word}", grouped(number));
     }
-    let plural = if number == 1 { "" } else { "s" };
+    let plural = match (number, noun) {
+        (1, _) => "",
+        (_, "process") => "es",
+        _ => "s",
+    };
     format!("{} {noun}{plural}", grouped(number))
 }
 

@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|スキャンで列挙したファイルのみ削除するため、合計が減ることがあります
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt のごみ箱内のファイルは引き続き容量を占めますが、履歴から復元または完全に削除できます
 Only files on this drive with the same ID and size are moved, leaving folders in place|フォルダーは残し、このドライブ上で ID とサイズが変わっていないファイルだけを移動します
-I’ve closed the tools and stopped all builds|ツールを閉じ、すべてのビルドを停止しました
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|次の対象からサイトのログイン情報、履歴、ごみ箱の中身などの個人データも削除：
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|次の各ルールの削除対象を確認し、作者が危険と明記したルールの使用に同意します：
 Scan again to check for new or changed files and those no longer eligible for cleaning|もう一度スキャンして、新規作成、変更、または削除対象外となったファイルを確認してください
 Unprocessed files were left in place|未処理のファイルはそのまま残っています
 Use these rules|このルールを使用
@@ -213,9 +210,23 @@ Clean {}|{} を削除
 {} in {} · Found {}, {} in {}|選択：{}（{}） · 検出：{}、{}（{}）
 Move {} to Desilt Trash?|{} を Desilt のごみ箱に移動しますか？
 Permanently delete {}?|{} を完全に削除しますか？
-Move to Trash · {}|ごみ箱に移動 · {}
-Delete {}|削除 · {}
-Close matching apps first|先に関連アプリを閉じてください
+Move to Trash|ゴミ箱に移動
+Space is freed when you empty Desilt Trash|Desilt のゴミ箱を空にすると空き容量が増えます
+Files will bypass the Recycle Bin|ファイルはゴミ箱に移動せずに削除されます
+You can leave apps open|アプリは開いたままでもかまいません
+Desilt will skip inaccessible files|アクセスできないファイルはスキップします
+process|プロセス
+Open apps|開いているアプリ
+Closing apps may let you clean more files|アプリを閉じると、さらに多くのファイルをクリーンアップできる場合があります
+Clearing caches may interrupt builds or installs|キャッシュの削除によりビルドやインストールが中断する場合があります
+View selection|選択内容を確認
+Selection details|選択内容の詳細
+Back|戻る
+Dangerous rules|危険なルール
+I agree to use rules the authors consider dangerous|作者が危険と判断したルールの使用に同意します
+Personal data|個人データ
+Files to review|確認が必要なファイル
+Developer files|開発者ファイル
 Nothing was deleted: {}|削除したファイルはありません：{}
 Last cleanup|前回のクリーンアップ
 Manage|管理
@@ -280,8 +291,6 @@ Auto-update Desilt|Desilt を自動更新
 Ask at start|起動時に確認
 Keep in the tray|トレイに常駐
 Use {}|{} を使用
-Also delete personal data|個人データも削除
-Also delete with rules called dangerous|危険とされるルールでも削除
 Incomplete results|結果は不完全です
 Could not read local data|ローカルデータを読み取れません
 No log folder|ログフォルダーがありません
@@ -294,7 +303,6 @@ Select all|すべて選択
 Deselect all|すべて解除
 Select shown|表示中の項目を選択
 Deselect shown|表示中の項目を解除
-Also delete developer files|開発用ファイルも削除
 View rule details|ルールの詳細を表示
 Opens its page on GitHub|GitHub のページを開く
 Show / Hide|表示 / 非表示
@@ -465,8 +473,6 @@ Operation complete|操作が完了しました
 Could not refresh|情報を更新できません
 Could not finish the record|ログの記録を完了できません
 Only ordinary caches are eligible for automatic selection|通常のキャッシュだけが自動的に選択されます
-Review sensitive files|重要なファイルの選択を確認
-I reviewed the selected files, which may include site data, settings or recovery files|サイトのデータ、設定、復元用ファイルが含まれる可能性を踏まえ、選択したファイルを確認しました
 Back to preferences|環境設定に戻る
 Enable Developer in Settings to inspect caches|キャッシュを確認するには設定で Developer を有効にしてください
 Cleanup is disabled because this uv cache contains project environments|uv キャッシュにプロジェクト環境があるため、クリーンアップできません

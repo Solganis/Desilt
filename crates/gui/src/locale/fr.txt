@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Les totaux peuvent être inférieurs aux estimations, car seuls les fichiers recensés par l’analyse sont supprimés
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Les fichiers de la corbeille de Desilt occupent toujours de l’espace et vous pouvez les restaurer ou les supprimer définitivement dans l’historique
 Only files on this drive with the same ID and size are moved, leaving folders in place|Desilt laisse les dossiers en place et déplace uniquement les fichiers de ce volume dont l’identifiant et la taille n’ont pas changé
-I’ve closed the tools and stopped all builds|J’ai fermé les outils et arrêté toutes les compilations
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|J’accepte aussi de supprimer des données personnelles, dont les sessions de sites web, l’historique et le contenu de la Corbeille, avec les règles suivantes :
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|J’ai vérifié ce que suppriment ces règles et j’accepte de les utiliser même si leurs auteurs les jugent dangereuses :
 Scan again to check for new or changed files and those no longer eligible for cleaning|Relancez l’analyse pour vérifier les fichiers nouveaux, modifiés ou qui ne répondent plus aux critères de nettoyage
 Unprocessed files were left in place|Les fichiers non traités sont restés en place
 Use these rules|Utiliser ces règles
@@ -213,9 +210,23 @@ Clean {}|Nettoyer {}
 {} in {} · Found {}, {} in {}|Sélection · {} dans {} · Résultats · {}, {} dans {}
 Move {} to Desilt Trash?|Déplacer {} dans la corbeille de Desilt ?
 Permanently delete {}?|Supprimer définitivement {} ?
-Move to Trash · {}|À la corbeille · {}
-Delete {}|Supprimer {}
-Close matching apps first|Fermez d’abord ces applications
+Move to Trash|Mettre à la corbeille
+Space is freed when you empty Desilt Trash|Videz la corbeille de Desilt pour libérer de l’espace
+Files will bypass the Recycle Bin|Les fichiers ne passeront pas par la corbeille
+You can leave apps open|Les applications peuvent rester ouvertes
+Desilt will skip inaccessible files|Desilt ignorera les fichiers inaccessibles
+process|processus/processus
+Open apps|Applications ouvertes
+Closing apps may let you clean more files|Fermer les applications peut rendre plus de fichiers accessibles
+Clearing caches may interrupt builds or installs|Vider le cache peut interrompre une compilation ou une installation
+View selection|Voir la sélection
+Selection details|Détails de la sélection
+Back|Retour
+Dangerous rules|Règles dangereuses
+I agree to use rules the authors consider dangerous|J’accepte d’utiliser les règles que leurs auteurs jugent dangereuses
+Personal data|Données personnelles
+Files to review|Fichiers à vérifier
+Developer files|Fichiers de développement
 Nothing was deleted: {}|Aucune suppression · {}
 Last cleanup|Dernier nettoyage
 Manage|Gérer
@@ -280,8 +291,6 @@ Auto-update Desilt|Mettre à jour Desilt automatiquement
 Ask at start|Vérifier au démarrage
 Keep in the tray|Garder en zone de notification
 Use {}|Utiliser {}
-Also delete personal data|Supprimer aussi les données personnelles
-Also delete with rules called dangerous|Appliquer aussi les règles dangereuses
 Incomplete results|Résultats incomplets
 Could not read local data|Lecture des données locales impossible
 No log folder|Aucun dossier de journaux
@@ -294,7 +303,6 @@ Select all|Tout cocher
 Deselect all|Tout décocher
 Select shown|Cocher les visibles
 Deselect shown|Décocher les visibles
-Also delete developer files|Supprimer aussi les fichiers de développement
 View rule details|Voir le détail des règles
 Opens its page on GitHub|Ouvrir sa page sur GitHub
 Show / Hide|Afficher / Masquer
@@ -464,8 +472,6 @@ Operation complete|Opération terminée
 Could not refresh|Actualisation impossible
 Could not finish the record|Impossible de terminer l’écriture du journal
 Only ordinary caches are eligible for automatic selection|Seuls les caches ordinaires sont sélectionnés automatiquement
-Review sensitive files|Confirmer les fichiers sensibles
-I reviewed the selected files, which may include site data, settings or recovery files|J’ai vérifié les fichiers sélectionnés, qui peuvent inclure des données de sites, des paramètres ou des fichiers de récupération
 Required font: {}|Police requise · {}
 Back to preferences|Retour aux préférences
 Enable Developer in Settings to inspect caches|Activez Developer dans les paramètres pour examiner les caches

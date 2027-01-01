@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|검사에 나온 파일만 삭제하므로 실제 합계가 더 적을 수 있습니다
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt 휴지통의 파일은 계속 공간을 차지하며 기록에서 복원하거나 영구 삭제할 수 있습니다
 Only files on this drive with the same ID and size are moved, leaving folders in place|폴더는 그대로 두고 이 드라이브에서 ID와 크기가 바뀌지 않은 파일만 이동합니다
-I’ve closed the tools and stopped all builds|도구를 닫고 모든 빌드를 중지했습니다
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|다음 항목에서 웹사이트 로그인 정보, 기록, 휴지통 내용 등 개인 데이터도 삭제:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|다음 규칙이 삭제하는 항목을 확인했으며 작성자가 위험하다고 명시한 규칙 사용에 동의합니다:
 Scan again to check for new or changed files and those no longer eligible for cleaning|다시 검사하여 새로 생겼거나 변경되었거나 정리 대상에서 제외된 파일을 확인하세요
 Unprocessed files were left in place|처리하지 않은 파일은 그대로 남아 있습니다
 Use these rules|이 규칙 사용
@@ -213,9 +210,23 @@ Clean {}|{} 정리
 {} in {} · Found {}, {} in {}|선택: {} ({}) · 발견: {}, {} ({})
 Move {} to Desilt Trash?|{} 항목을 Desilt 휴지통으로 이동할까요?
 Permanently delete {}?|{} 항목을 영구 삭제할까요?
-Move to Trash · {}|휴지통으로 · {}
-Delete {}|삭제 · {}
-Close matching apps first|먼저 관련 앱을 닫으세요
+Move to Trash|휴지통으로 이동
+Space is freed when you empty Desilt Trash|Desilt 휴지통을 비우면 공간이 확보됩니다
+Files will bypass the Recycle Bin|파일이 휴지통을 거치지 않고 삭제됩니다
+You can leave apps open|앱을 열어 두어도 됩니다
+Desilt will skip inaccessible files|접근할 수 없는 파일은 건너뜁니다
+process|개 프로세스
+Open apps|열려 있는 앱
+Closing apps may let you clean more files|앱을 닫으면 더 많은 파일을 정리할 수 있습니다
+Clearing caches may interrupt builds or installs|캐시를 지우면 빌드 또는 설치가 중단될 수 있습니다
+View selection|선택 항목 보기
+Selection details|선택 항목 세부 정보
+Back|뒤로
+Dangerous rules|위험한 규칙
+I agree to use rules the authors consider dangerous|작성자가 위험하다고 판단한 규칙을 사용하는 데 동의합니다
+Personal data|개인 데이터
+Files to review|검토할 파일
+Developer files|개발자 파일
 Nothing was deleted: {}|삭제된 파일 없음: {}
 Last cleanup|마지막 정리
 Manage|관리
@@ -280,8 +291,6 @@ Auto-update Desilt|Desilt 자동 업데이트
 Ask at start|시작 시 확인
 Keep in the tray|트레이에 유지
 Use {}|{} 사용
-Also delete personal data|개인 데이터도 삭제
-Also delete with rules called dangerous|위험 표시된 규칙으로도 삭제
 Incomplete results|불완전한 결과
 Could not read local data|로컬 데이터 읽기 실패
 No log folder|로그 폴더 없음
@@ -294,7 +303,6 @@ Select all|모두 선택
 Deselect all|모두 선택 해제
 Select shown|표시된 항목 선택
 Deselect shown|표시된 항목 선택 해제
-Also delete developer files|개발 파일도 삭제
 View rule details|규칙 세부 정보 보기
 Opens its page on GitHub|GitHub 페이지 열기
 Show / Hide|표시 / 숨기기
@@ -465,8 +473,6 @@ Operation complete|작업 완료
 Could not refresh|새로 고칠 수 없습니다
 Could not finish the record|로그 기록을 완료할 수 없습니다
 Only ordinary caches are eligible for automatic selection|일반 캐시만 자동으로 선택됩니다
-Review sensitive files|민감한 파일 선택 확인
-I reviewed the selected files, which may include site data, settings or recovery files|선택한 파일에 사이트 데이터, 설정 또는 복구 파일이 포함될 수 있음을 알고 파일을 검토했습니다
 Back to preferences|환경 설정으로 돌아가기
 Enable Developer in Settings to inspect caches|캐시를 확인하려면 설정에서 Developer를 켜세요
 Cleanup is disabled because this uv cache contains project environments|uv 캐시에 프로젝트 환경이 있어 정리를 사용할 수 없습니다

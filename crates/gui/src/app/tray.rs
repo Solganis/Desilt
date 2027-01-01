@@ -699,7 +699,7 @@ mod tests {
         let cache = directory.path().join("Cache");
         fs::write(cache.join("new.tmp"), b"keep").unwrap();
         after(&mut harness, Wake::Show);
-        harness.get_by_label("Delete 2 files").click();
+        harness.get_by_label("Delete permanently").click();
         run_until(&mut harness, |app| matches!(app.state, State::Cleaned(_)));
         assert!(!harness.state().rules.is_expanded());
         assert_eq!(fs::read(cache.join("new.tmp")).unwrap(), b"keep");

@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Las cifras finales pueden ser menores porque solo se eliminan los archivos que figuran en el análisis
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Los archivos de la papelera de Desilt siguen ocupando espacio y puedes restaurarlos o eliminarlos definitivamente desde el historial
 Only files on this drive with the same ID and size are moved, leaving folders in place|Desilt deja las carpetas en su sitio y solo mueve archivos de esta unidad que conservan su identificador y tamaño
-I’ve closed the tools and stopped all builds|He cerrado las herramientas y detenido todas las compilaciones
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|También acepto eliminar datos personales, como sesiones de sitios web, el historial y el contenido de la Papelera, con estas reglas:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|He revisado qué eliminan estas reglas y acepto usarlas aunque sus autores las consideren peligrosas:
 Scan again to check for new or changed files and those no longer eligible for cleaning|Repite el análisis para revisar los archivos nuevos, los modificados y los que ya no cumplen los criterios de limpieza
 Unprocessed files were left in place|Los archivos pendientes quedaron intactos
 Use these rules|Usar estas reglas
@@ -213,9 +210,23 @@ Clean {}|Limpiar {}
 {} in {} · Found {}, {} in {}|Selección · {} en {} · Resultados · {}, {} en {}
 Move {} to Desilt Trash?|¿Mover {} a la papelera de Desilt?
 Permanently delete {}?|¿Eliminar definitivamente {}?
-Move to Trash · {}|A la papelera · {}
-Delete {}|Eliminar {}
-Close matching apps first|Cierra primero estas aplicaciones
+Move to Trash|Mover a la papelera
+Space is freed when you empty Desilt Trash|El espacio se libera al vaciar la papelera de Desilt
+Files will bypass the Recycle Bin|Los archivos no pasarán por la papelera
+You can leave apps open|Puedes dejar las aplicaciones abiertas
+Desilt will skip inaccessible files|Desilt omitirá los archivos inaccesibles
+process|proceso/procesos
+Open apps|Aplicaciones abiertas
+Closing apps may let you clean more files|Si cierras las aplicaciones, podrás limpiar más archivos en algunos casos
+Clearing caches may interrupt builds or installs|Vaciar la caché puede interrumpir compilaciones o instalaciones
+View selection|Ver selección
+Selection details|Detalles de la selección
+Back|Volver
+Dangerous rules|Reglas peligrosas
+I agree to use rules the authors consider dangerous|Acepto usar reglas que sus autores consideran peligrosas
+Personal data|Datos personales
+Files to review|Archivos para revisar
+Developer files|Archivos de desarrollo
 Nothing was deleted: {}|No se eliminó nada · {}
 Last cleanup|Última limpieza
 Manage|Gestionar
@@ -280,8 +291,6 @@ Auto-update Desilt|Actualizar Desilt automáticamente
 Ask at start|Buscar al iniciar
 Keep in the tray|Mantener en la bandeja
 Use {}|Usar {}
-Also delete personal data|Eliminar también datos personales
-Also delete with rules called dangerous|Aplicar también las reglas peligrosas
 Incomplete results|Resultados incompletos
 Could not read local data|No se pudieron leer los datos locales
 No log folder|No hay carpeta de registros
@@ -294,7 +303,6 @@ Select all|Marcar todas
 Deselect all|Desmarcar todas
 Select shown|Marcar visibles
 Deselect shown|Desmarcar visibles
-Also delete developer files|Eliminar también archivos de desarrollo
 View rule details|Ver detalles de las reglas
 Opens its page on GitHub|Abrir su página en GitHub
 Show / Hide|Mostrar / Ocultar
@@ -464,8 +472,6 @@ Operation complete|Operación finalizada
 Could not refresh|No se pudieron actualizar los datos
 Could not finish the record|No se pudo completar el registro
 Only ordinary caches are eligible for automatic selection|Solo las cachés normales se seleccionan automáticamente
-Review sensitive files|Confirmar archivos sensibles
-I reviewed the selected files, which may include site data, settings or recovery files|He revisado los archivos seleccionados, que pueden incluir datos de sitios web, ajustes o archivos de recuperación
 Required font: {}|Se necesita la fuente {}
 Back to preferences|Volver a preferencias
 Enable Developer in Settings to inspect caches|Activa Developer en los ajustes para revisar las cachés

@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Die Gesamtwerte können niedriger ausfallen, da nur Dateien aus diesem Scan gelöscht werden
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Die Dateien im Desilt-Papierkorb belegen weiterhin Platz und lassen sich im Verlauf wiederherstellen oder endgültig löschen
 Only files on this drive with the same ID and size are moved, leaving folders in place|Desilt lässt Ordner an ihrem Platz und verschiebt nur Dateien auf diesem Laufwerk mit unveränderter ID und Größe
-I’ve closed the tools and stopped all builds|Ich habe die Entwicklungswerkzeuge geschlossen und alle Builds gestoppt
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Auch persönliche Daten löschen, etwa Website-Anmeldungen, Verlauf und Papierkorbinhalt:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Ich habe geprüft, was diese Regeln löschen, und stimme ihrer Verwendung zu, obwohl die Autoren sie als gefährlich einstufen:
 Scan again to check for new or changed files and those no longer eligible for cleaning|Starten Sie einen neuen Scan, um neue oder geänderte Dateien und solche zu prüfen, die nicht mehr für die Bereinigung infrage kommen
 Unprocessed files were left in place|Noch nicht bearbeitete Dateien blieben unverändert
 Use these rules|Regeln übernehmen
@@ -213,9 +210,23 @@ Clean {}|Bereinigen · {}
 {} in {} · Found {}, {} in {}|Ausgewählt · {} ({}) · Gefunden · {}, {} ({})
 Move {} to Desilt Trash?|{} in den Desilt-Papierkorb verschieben?
 Permanently delete {}?|{} endgültig löschen?
-Move to Trash · {}|In den Papierkorb · {}
-Delete {}|Löschen · {}
-Close matching apps first|Betroffene Programme schließen
+Move to Trash|In den Papierkorb
+Space is freed when you empty Desilt Trash|Speicherplatz wird erst beim Leeren des Desilt-Papierkorbs frei
+Files will bypass the Recycle Bin|Die Dateien werden ohne Papierkorb gelöscht
+You can leave apps open|Programme können geöffnet bleiben
+Desilt will skip inaccessible files|Desilt überspringt nicht zugängliche Dateien
+process|Prozess/Prozesse
+Open apps|Geöffnete Programme
+Closing apps may let you clean more files|Wenn Sie Programme schließen, lassen sich eventuell mehr Dateien bereinigen
+Clearing caches may interrupt builds or installs|Das Leeren des Caches kann Builds oder Installationen unterbrechen
+View selection|Auswahl anzeigen
+Selection details|Details zur Auswahl
+Back|Zurück
+Dangerous rules|Gefährliche Regeln
+I agree to use rules the authors consider dangerous|Ich stimme der Verwendung von Regeln zu, die ihre Autoren als gefährlich einstufen
+Personal data|Persönliche Daten
+Files to review|Zu prüfende Dateien
+Developer files|Entwicklerdateien
 Nothing was deleted: {}|Es wurde nichts gelöscht · {}
 Last cleanup|Letzte Bereinigung
 Manage|Verwalten
@@ -280,8 +291,6 @@ Auto-update Desilt|Desilt automatisch aktualisieren
 Ask at start|Beim Start prüfen
 Keep in the tray|Im Infobereich behalten
 Use {}|{} verwenden
-Also delete personal data|Auch persönliche Daten löschen
-Also delete with rules called dangerous|Auch gefährliche Regeln anwenden
 Incomplete results|Unvollständige Ergebnisse
 Could not read local data|Lokale Daten nicht lesbar
 No log folder|Kein Protokollordner
@@ -294,7 +303,6 @@ Select all|Alle auswählen
 Deselect all|Auswahl aufheben
 Select shown|Sichtbare auswählen
 Deselect shown|Sichtbare abwählen
-Also delete developer files|Auch Entwicklerdateien löschen
 View rule details|Regeldetails anzeigen
 Opens its page on GitHub|Seite auf GitHub öffnen
 Show / Hide|Anzeigen / Ausblenden
@@ -464,8 +472,6 @@ Operation complete|Vorgang abgeschlossen
 Could not refresh|Aktualisierung fehlgeschlagen
 Could not finish the record|Protokolleintrag konnte nicht abgeschlossen werden
 Only ordinary caches are eligible for automatic selection|Nur gewöhnliche Caches werden automatisch ausgewählt
-Review sensitive files|Auswahl sensibler Dateien bestätigen
-I reviewed the selected files, which may include site data, settings or recovery files|Ich habe die ausgewählten Dateien geprüft, die Websitedaten, Einstellungen oder Wiederherstellungsdateien enthalten können
 Required font: {}|Benötigte Schriftart · {}
 Back to preferences|Zurück zu den Optionen
 Enable Developer in Settings to inspect caches|Aktivieren Sie Developer in den Einstellungen, um Caches zu prüfen

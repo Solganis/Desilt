@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Usuwane są tylko pliki znalezione w skanowaniu, więc wynik może być mniejszy
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Pliki w koszu Desilt nadal zajmują miejsce, a w historii możesz je przywrócić lub trwale usunąć
 Only files on this drive with the same ID and size are moved, leaving folders in place|Przenoszone są tylko pliki na tym samym dysku o niezmienionym identyfikatorze i rozmiarze, a foldery pozostają na miejscu
-I’ve closed the tools and stopped all builds|Potwierdzam zamknięcie narzędzi deweloperskich i zatrzymanie wszystkich kompilacji
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Zgadzam się też na usunięcie danych osobistych, w tym sesji logowania w witrynach, historii i zawartości Kosza, według tych reguł:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Po sprawdzeniu, co usuwają te reguły, zgadzam się ich użyć mimo ostrzeżenia autorów o zagrożeniu
 Scan again to check for new or changed files and those no longer eligible for cleaning|Powtórz skanowanie, aby sprawdzić pliki nowe, zmienione i te, które przestały pasować do reguł
 Unprocessed files were left in place|Nieprzetworzone pliki pozostają na miejscu
 Use these rules|Użyj tych reguł
@@ -213,9 +210,23 @@ Clean {}|Wyczyść · {}
 {} in {} · Found {}, {} in {}|Zaznaczono {} ({}) · Znaleziono {}, {} ({})
 Move {} to Desilt Trash?|Przenieść {} do kosza Desilt?
 Permanently delete {}?|Trwale usunąć {}?
-Move to Trash · {}|Do kosza · {}
-Delete {}|Usuń · {}
-Close matching apps first|Najpierw zamknij powiązane aplikacje
+Move to Trash|Przenieś do kosza
+Space is freed when you empty Desilt Trash|Miejsce zwolni się po opróżnieniu kosza Desilt
+Files will bypass the Recycle Bin|Pliki nie trafią do kosza
+You can leave apps open|Aplikacje mogą pozostać otwarte
+Desilt will skip inaccessible files|Desilt pominie niedostępne pliki
+process|proces/procesy/procesów
+Open apps|Otwarte aplikacje
+Closing apps may let you clean more files|Po zamknięciu aplikacji więcej plików może być dostępnych do czyszczenia
+Clearing caches may interrupt builds or installs|Czyszczenie pamięci podręcznej może przerwać kompilację lub instalację
+View selection|Pokaż wybór
+Selection details|Szczegóły wyboru
+Back|Wstecz
+Dangerous rules|Niebezpieczne reguły
+I agree to use rules the authors consider dangerous|Zgadzam się użyć reguł uznanych przez autorów za niebezpieczne
+Personal data|Dane osobiste
+Files to review|Pliki do sprawdzenia
+Developer files|Pliki programistyczne
 Nothing was deleted: {}|Nie usunięto żadnych plików · {}
 Last cleanup|Ostatnie czyszczenie
 Manage|Zarządzaj
@@ -280,8 +291,6 @@ Auto-update Desilt|Automatycznie aktualizuj Desilt
 Ask at start|Sprawdzaj przy uruchomieniu
 Keep in the tray|Pozostaw w zasobniku
 Use {}|Użyj {}
-Also delete personal data|Usuń też dane osobiste
-Also delete with rules called dangerous|Użyj też niebezpiecznych reguł
 Incomplete results|Wyniki są niepełne
 Could not read local data|Nie można odczytać danych lokalnych
 No log folder|Brak folderu dzienników
@@ -294,7 +303,6 @@ Select all|Zaznacz wszystkie
 Deselect all|Odznacz wszystkie
 Select shown|Zaznacz widoczne
 Deselect shown|Odznacz widoczne
-Also delete developer files|Usuń też pliki deweloperskie
 View rule details|Pokaż szczegóły reguł
 Opens its page on GitHub|Otwórz stronę w serwisie GitHub
 Show / Hide|Pokaż / Ukryj
@@ -464,8 +472,6 @@ Operation complete|Operacja zakończona
 Could not refresh|Nie udało się odświeżyć danych
 Could not finish the record|Nie udało się dokończyć zapisu w dzienniku
 Only ordinary caches are eligible for automatic selection|Automatycznie wybierane są tylko zwykłe pliki pamięci podręcznej
-Review sensitive files|Potwierdź wybór poufnych plików
-I reviewed the selected files, which may include site data, settings or recovery files|Potwierdzam sprawdzenie plików, które mogą zawierać dane witryn, ustawienia lub pliki odzyskiwania
 Required font: {}|Wymagana czcionka · {}
 Back to preferences|Do preferencji
 Enable Developer in Settings to inspect caches|Aby sprawdzić pamięć podręczną, włącz Developer w ustawieniach

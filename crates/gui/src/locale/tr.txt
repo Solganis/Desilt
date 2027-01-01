@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Yalnızca taramada listelenen dosyalar silindiğinden toplamlar daha düşük olabilir
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Desilt çöp kutusunda hâlâ yer kaplayan dosyaları Geçmiş bölümünden geri yükleyebilir veya kalıcı olarak silebilirsiniz
 Only files on this drive with the same ID and size are moved, leaving folders in place|Yalnızca bu sürücüdeki kimliği ve boyutu değişmeyen dosyalar taşınır, klasörler yerinde kalır
-I’ve closed the tools and stopped all builds|Araçları kapattım ve tüm derlemeleri durdurdum
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Şu kaynaklardan site oturumları, geçmiş ve geri dönüşüm kutusu içeriği gibi kişisel verileri de sil:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Aşağıdaki kuralların neleri sildiğini kontrol ettim ve yazarlarının tehlikeli saydığı bu kuralları kullanmayı kabul ediyorum:
 Scan again to check for new or changed files and those no longer eligible for cleaning|Yeni, değişmiş veya artık temizlemeye uygun olmayan dosyaları incelemek için yeniden tarayın
 Unprocessed files were left in place|Henüz işlenmeyen dosyalara dokunulmadı
 Use these rules|Bu kuralları kullan
@@ -213,9 +210,23 @@ Clean {}|Temizle · {}
 {} in {} · Found {}, {} in {}|{} · {} · Bulunan: {}, {} · {}
 Move {} to Desilt Trash?|{} Desilt çöp kutusuna taşınsın mı?
 Permanently delete {}?|{} kalıcı olarak silinsin mi?
-Move to Trash · {}|Çöpe taşı · {}
-Delete {}|Sil · {}
-Close matching apps first|Önce ilgili uygulamaları kapatın
+Move to Trash|Çöp kutusuna taşı
+Space is freed when you empty Desilt Trash|Desilt çöp kutusunu boşalttığınızda yer açılır
+Files will bypass the Recycle Bin|Dosyalar çöp kutusuna gönderilmez
+You can leave apps open|Uygulamaları açık bırakabilirsiniz
+Desilt will skip inaccessible files|Desilt erişilemeyen dosyaları atlar
+process|işlem
+Open apps|Açık uygulamalar
+Closing apps may let you clean more files|Uygulamaları kapatmak daha fazla dosyanın temizlenmesini sağlayabilir
+Clearing caches may interrupt builds or installs|Önbelleği temizlemek derleme veya kurulum işlemlerini kesintiye uğratabilir
+View selection|Seçimi göster
+Selection details|Seçim ayrıntıları
+Back|Geri
+Dangerous rules|Tehlikeli kurallar
+I agree to use rules the authors consider dangerous|Yazarlarının tehlikeli gördüğü kuralları kullanmayı kabul ediyorum
+Personal data|Kişisel veriler
+Files to review|İncelenecek dosyalar
+Developer files|Geliştirici dosyaları
 Nothing was deleted: {}|Hiçbir şey silinmedi: {}
 Last cleanup|Son temizlik
 Manage|Yönet
@@ -280,8 +291,6 @@ Auto-update Desilt|Desilt’i otomatik güncelle
 Ask at start|Başlangıçta denetle
 Keep in the tray|Tepside tut
 Use {}|{} kullan
-Also delete personal data|Kişisel verileri de sil
-Also delete with rules called dangerous|Tehlikeli sayılan kuralları da kullan
 Incomplete results|Sonuçlar eksik
 Could not read local data|Yerel veriler okunamadı
 No log folder|Günlük klasörü yok
@@ -294,7 +303,6 @@ Select all|Tümünü seç
 Deselect all|Seçimi kaldır
 Select shown|Görünenleri seç
 Deselect shown|Görünenlerin seçimini kaldır
-Also delete developer files|Geliştirici dosyalarını da sil
 View rule details|Kural ayrıntılarını göster
 Opens its page on GitHub|GitHub sayfasını açar
 Show / Hide|Göster / Gizle
@@ -465,8 +473,6 @@ Operation complete|İşlem tamamlandı
 Could not refresh|Veriler yenilenemedi
 Could not finish the record|Günlük kaydı tamamlanamadı
 Only ordinary caches are eligible for automatic selection|Yalnızca normal önbellekler otomatik olarak seçilir
-Review sensitive files|Hassas dosyaları onayla
-I reviewed the selected files, which may include site data, settings or recovery files|Site verileri, ayarlar veya kurtarma dosyaları içerebilecek seçili dosyaları inceledim
 Back to preferences|Tercihlere dön
 Enable Developer in Settings to inspect caches|Önbellekleri incelemek için ayarlardan Developer’ı etkinleştirin
 Cleanup is disabled because this uv cache contains project environments|Bu uv önbelleğinde proje ortamları bulunduğu için temizleme devre dışı

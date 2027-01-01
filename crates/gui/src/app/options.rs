@@ -725,7 +725,7 @@ FileKey2=C:\Logs|*.txt|MISSPELLED
         harness.get_by_label("Clean 2.0 KiB").click();
         harness.run();
         let is_cancel_focused = harness.get_by_label("Cancel").is_focused();
-        harness.get_by_label("Delete 2 files").click();
+        harness.get_by_label("Delete permanently").click();
         run_until(&mut harness, |app| matches!(app.state, State::Cleaned(_)));
 
         assert!(is_close_focused && is_cancel_focused);

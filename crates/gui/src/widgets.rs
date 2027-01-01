@@ -58,7 +58,7 @@ pub enum Title {
     Sorted,
 }
 
-fn click_target(ui: &mut Ui, size: Vec2) -> (Rect, Response) {
+pub(super) fn click_target(ui: &mut Ui, size: Vec2) -> (Rect, Response) {
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     (
         rect,
@@ -149,19 +149,15 @@ fn navigation_button(ui: &mut Ui, text: &str, size: Vec2, framed: bool) -> Respo
     let truncated = label.elided;
     let start = rect.left_center() + Vec2::new(padding, -label.size().y / 2.0);
     painter.galley_with_override_text_color(start, label, ink);
-    let tip = rect.right_center() - Vec2::new(13.0, 0.0);
-    let arrow = [tip + Vec2::new(-4.0, -4.0), tip, tip + Vec2::new(-4.0, 4.0)];
-    painter.add(Shape::line(
-        arrow.to_vec(),
-        Stroke::new(
-            1.5,
-            if framed || response.hovered() {
-                palette.accent
-            } else {
-                palette.text_muted
-            },
-        ),
-    ));
+    chevron(
+        painter,
+        rect,
+        if framed || response.hovered() {
+            palette.accent
+        } else {
+            palette.text_muted
+        },
+    );
     if shows_focus(&response) {
         focus_ring(
             painter,
@@ -177,6 +173,12 @@ fn navigation_button(ui: &mut Ui, text: &str, size: Vec2, framed: bool) -> Respo
     }
 }
 
+pub(super) fn chevron(painter: &eframe::egui::Painter, rect: Rect, color: Color32) {
+    let tip = rect.right_center() - Vec2::new(13.0, 0.0);
+    let arrow = [tip + Vec2::new(-4.0, -4.0), tip, tip + Vec2::new(-4.0, 4.0)];
+    painter.add(Shape::line(arrow.to_vec(), Stroke::new(1.5, color)));
+}
+
 /// A secondary button of the height of a field.
 pub fn small_button(ui: &mut Ui, text: &str) -> Response {
     labeled(
@@ -189,7 +191,7 @@ pub fn small_button(ui: &mut Ui, text: &str) -> Response {
 }
 
 /// `least` is the width the button takes at least, and its height.
-fn labeled(ui: &mut Ui, kind: Kind, text: &str, least: Vec2, padding: f32) -> Response {
+pub(super) fn labeled(ui: &mut Ui, kind: Kind, text: &str, least: Vec2, padding: f32) -> Response {
     let text = crate::locale::tr(text);
     let palette = Palette::of(ui.ctx().theme());
     let is_enabled = ui.is_enabled();
@@ -411,11 +413,6 @@ fn icon_control(ui: &mut Ui, glyph: &str, name: &str, size: Vec2) -> Response {
         focus_ring(painter, rect, RADIUS, palette);
     }
     response
-}
-
-/// A box in the middle of `target`, all of which takes the press. `name` says what it ticks.
-pub fn tick_box(ui: &mut Ui, target: Vec2, ticked: Ticked, name: &str) -> Response {
-    tick_control(ui, target, target.x / 2.0, ticked, name, None)
 }
 
 pub fn table_tick_box(ui: &mut Ui, height: f32, ticked: Ticked, name: &str) -> Response {
@@ -821,7 +818,7 @@ mod tests {
             pressed.small += u32::from(small_button(ui, "Clear").clicked());
             let back = icon_button(ui, icon::ARROW_BACK, "Back", Vec2::splat(32.0));
             pressed.back += u32::from(back.clicked());
-            if tick_box(ui, CELL, pressed.ticked, "Everything").clicked() {
+            if tick_control(ui, CELL, CELL.x / 2.0, pressed.ticked, "Everything", None).clicked() {
                 pressed.ticked = match pressed.ticked {
                     Ticked::No => Ticked::Partly,
                     Ticked::Partly => Ticked::Yes,

@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Новые и изменённые файлы остаются, итоговый объём может быть меньше
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Файлы в корзине Desilt занимают место на диске, а в «Истории» их можно восстановить или удалить навсегда
 Only files on this drive with the same ID and size are moved, leaving folders in place|Перемещаются только файлы на этом диске с прежним идентификатором и размером, а папки остаются на месте
-I’ve closed the tools and stopped all builds|Я закрыл инструменты разработки и остановил сборки
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Подтверждаю очистку личных данных, включая сеансы, историю и корзину
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Я проверил правила, которые авторы считают опасными, и согласен их применить
 Scan again to check for new or changed files and those no longer eligible for cleaning|Повторите сканирование, чтобы проверить новые и изменённые файлы и уточнить, что можно очистить
 Unprocessed files were left in place|Необработанные файлы остались на месте
 Use these rules|Применить правила
@@ -211,11 +208,25 @@ Off|Отключено
 {} selected|Выбрано {}
 Clean {}|Очистить {}
 {} in {} · Found {}, {} in {}|Выбрано {} ({}) · Найдено {}, {} ({})
-Move {} to Desilt Trash?|Переместить в корзину Desilt {}?
-Permanently delete {}?|Удалить навсегда {}?
-Move to Trash · {}|В корзину · {}
-Delete {}|Удалить · {}
-Close matching apps first|Закройте приложения
+Move {} to Desilt Trash?|Переместить {} в корзину Desilt?
+Permanently delete {}?|Удалить {} навсегда?
+Move to Trash|В корзину Desilt
+Space is freed when you empty Desilt Trash|Место освободится после очистки корзины
+Files will bypass the Recycle Bin|Файлы не попадут в корзину
+You can leave apps open|Приложения можно оставить открытыми
+Desilt will skip inaccessible files|Desilt пропустит недоступные файлы
+process|процесс/процесса/процессов
+Open apps|Открытые приложения
+Closing apps may let you clean more files|Если закрыть приложения, для очистки может стать доступно больше файлов
+Clearing caches may interrupt builds or installs|Очистка кеша может прервать сборку или установку пакетов
+View selection|Состав очистки
+Selection details|Состав очистки
+Back|Назад
+Dangerous rules|Опасные правила
+I agree to use rules the authors consider dangerous|Разрешаю применить правила, которые авторы считают опасными
+Personal data|Личные данные
+Files to review|Стоит проверить
+Developer files|Файлы разработчика
 Nothing was deleted: {}|Ничего не удалено · {}
 Last cleanup|Последняя очистка
 Manage|Управление
@@ -280,8 +291,6 @@ Auto-update Desilt|Автообновление Desilt
 Ask at start|Проверять при запуске
 Keep in the tray|Оставлять в трее
 Use {}|Использовать {}
-Also delete personal data|Также удалить личные данные
-Also delete with rules called dangerous|Также применить опасные правила
 Incomplete results|Результаты неполные
 Could not read local data|Не удалось прочитать локальные данные
 No log folder|Нет папки журналов
@@ -294,7 +303,6 @@ Select all|Выбрать все
 Deselect all|Снять выбор
 Select shown|Выбрать показанные
 Deselect shown|Снять выбор с показанных
-Also delete developer files|Также удалить файлы разработчика
 View rule details|Подробнее о правилах
 Opens its page on GitHub|Открывает страницу на GitHub
 Show / Hide|Показать / скрыть
@@ -464,8 +472,6 @@ Operation complete|Операция выполнена
 Could not refresh|Не удалось обновить данные
 Could not finish the record|Не удалось завершить запись в журнал
 Only ordinary caches are eligible for automatic selection|Автоматически выбираются только обычные кеши
-Review sensitive files|Подтвердить выбор важных файлов
-I reviewed the selected files, which may include site data, settings or recovery files|Я проверил выбранные файлы, среди которых могут быть данные сайтов, настройки и файлы восстановления
 Required font: {}|Нужен шрифт {}
 Back to preferences|К параметрам
 Enable Developer in Settings to inspect caches|Для проверки кешей включите Developer в настройках

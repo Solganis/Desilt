@@ -160,9 +160,6 @@ Desilt deletes only files from this scan and folders left empty where rules allo
 Only the files the scan listed are deleted, so the totals can be lower than it showed|Видаляються лише знайдені файли, тому підсумковий обсяг може бути меншим
 Files in Desilt Trash still use disk space and can be restored or permanently deleted in History|Файли в кошику Desilt досі займають місце на диску, а в «Історії» їх можна відновити або видалити назавжди
 Only files on this drive with the same ID and size are moved, leaving folders in place|Переміщуються лише файли на цьому диску з тим самим ідентифікатором і розміром, а папки залишаються на місці
-I’ve closed the tools and stopped all builds|Підтверджую, що інструменти розробки закрито, а всі збірки зупинено
-Also delete personal data, such as logins on websites, history and what is in the Recycle Bin, from:|Погоджуюся також видалити особисті дані, зокрема сеанси входу на сайтах, історію та вміст кошика, за цими правилами:
-I’ve checked what these rules delete and agree to use rules the authors consider dangerous:|Я перевірив, що видаляють ці правила, і погоджуюся застосувати їх попри попередження авторів про небезпеку
 Scan again to check for new or changed files and those no longer eligible for cleaning|Повторіть сканування, щоб перевірити нові та змінені файли й ті, що вже не відповідають правилам
 Unprocessed files were left in place|Необроблені файли залишилися на місці
 Use these rules|Застосувати правила
@@ -213,9 +210,23 @@ Clean {}|Очистити · {}
 {} in {} · Found {}, {} in {}|Вибрано {} ({}) · Знайдено {}, {} ({})
 Move {} to Desilt Trash?|Перемістити до кошика Desilt {}?
 Permanently delete {}?|Видалити назавжди {}?
-Move to Trash · {}|До кошика · {}
-Delete {}|Видалити · {}
-Close matching apps first|Спочатку закрийте ці програми
+Move to Trash|До кошика Desilt
+Space is freed when you empty Desilt Trash|Місце звільниться після очищення кошика Desilt
+Files will bypass the Recycle Bin|Файли не потраплять до кошика
+You can leave apps open|Застосунки можна залишити відкритими
+Desilt will skip inaccessible files|Desilt пропустить недоступні файли
+process|процес/процеси/процесів
+Open apps|Відкриті застосунки
+Closing apps may let you clean more files|Якщо закрити застосунки, для очищення може стати доступно більше файлів
+Clearing caches may interrupt builds or installs|Очищення кешу може перервати збирання або встановлення
+View selection|Переглянути вибране
+Selection details|Склад очищення
+Back|Назад
+Dangerous rules|Небезпечні правила
+I agree to use rules the authors consider dangerous|Дозволяю застосувати правила, які автори вважають небезпечними
+Personal data|Особисті дані
+Files to review|Варто перевірити
+Developer files|Файли розробника
 Nothing was deleted: {}|Файли не видалено · {}
 Last cleanup|Останнє очищення
 Manage|Керування
@@ -280,8 +291,6 @@ Auto-update Desilt|Оновлювати Desilt автоматично
 Ask at start|Перевіряти під час запуску
 Keep in the tray|Залишати в області сповіщень
 Use {}|Використовувати {}
-Also delete personal data|Також видалити особисті дані
-Also delete with rules called dangerous|Також застосувати небезпечні правила
 Incomplete results|Результати неповні
 Could not read local data|Не вдалося прочитати локальні дані
 No log folder|Немає папки журналів
@@ -294,7 +303,6 @@ Select all|Вибрати всі
 Deselect all|Зняти вибір
 Select shown|Вибрати показані
 Deselect shown|Зняти вибір із показаних
-Also delete developer files|Також видалити файли розробника
 View rule details|Переглянути відомості про правила
 Opens its page on GitHub|Відкрити сторінку на GitHub
 Show / Hide|Показати / сховати
@@ -464,8 +472,6 @@ Operation complete|Операцію завершено
 Could not refresh|Не вдалося оновити дані
 Could not finish the record|Не вдалося завершити запис у журнал
 Only ordinary caches are eligible for automatic selection|Автоматично вибираються лише звичайні кеші
-Review sensitive files|Підтвердити вибір важливих файлів
-I reviewed the selected files, which may include site data, settings or recovery files|Я перевірив вибрані файли, серед яких можуть бути дані сайтів, налаштування або файли відновлення
 Required font: {}|Потрібен шрифт {}
 Back to preferences|До параметрів
 Enable Developer in Settings to inspect caches|Увімкніть Developer у налаштуваннях, щоб перевірити кеші
